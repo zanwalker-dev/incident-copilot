@@ -1,0 +1,9 @@
+lint	Ruff	2026-12-10T12:00:00.0000001Z ##[group]Run ruff check .
+lint	Ruff	2026-12-10T12:00:00.0000002Z ruff check .
+lint	Ruff	2026-12-10T12:00:00.0000003Z ##[endgroup]
+lint	Ruff	2026-12-10T12:00:00.0000004Z src/shop/cart.py:12:5: F841 Local variable `unused` is assigned to but never used
+lint	Ruff	2026-12-10T12:00:00.0000005Z    |
+lint	Ruff	2026-12-10T12:00:00.0000006Z 12 |     unused = compute()
+lint	Ruff	2026-12-10T12:00:00.0000007Z    |     ^^^^^^ F841
+lint	Ruff	2026-12-10T12:00:00.0000008Z Found 1 error.
+lint	Ruff	2026-12-10T12:00:00.0000009Z ##[error]Process completed with exit code 1.

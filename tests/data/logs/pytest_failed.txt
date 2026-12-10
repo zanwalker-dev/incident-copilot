@@ -1,0 +1,127 @@
+ci	Tests	2026-12-10T12:00:00.0000001Z ##[group]Set up job
+ci	Tests	2026-12-10T12:00:00.0000002Z Current runner version: '2.320.0'
+ci	Tests	2026-12-10T12:00:00.0000003Z Runner Image Provisioner
+ci	Tests	2026-12-10T12:00:00.0000004Z Operating System
+ci	Tests	2026-12-10T12:00:00.0000005Z Ubuntu 24.04 LTS
+ci	Tests	2026-12-10T12:00:00.0000006Z Runner Image
+ci	Tests	2026-12-10T12:00:00.0000007Z Version: 20261201.1
+ci	Tests	2026-12-10T12:00:00.0000008Z Included Software: item 0
+ci	Tests	2026-12-10T12:00:00.0000009Z Included Software: item 1
+ci	Tests	2026-12-10T12:00:00.0000010Z Included Software: item 2
+ci	Tests	2026-12-10T12:00:00.0000011Z Included Software: item 3
+ci	Tests	2026-12-10T12:00:00.0000012Z Included Software: item 4
+ci	Tests	2026-12-10T12:00:00.0000013Z Included Software: item 5
+ci	Tests	2026-12-10T12:00:00.0000014Z Included Software: item 6
+ci	Tests	2026-12-10T12:00:00.0000015Z Included Software: item 7
+ci	Tests	2026-12-10T12:00:00.0000016Z Included Software: item 8
+ci	Tests	2026-12-10T12:00:00.0000017Z Included Software: item 9
+ci	Tests	2026-12-10T12:00:00.0000018Z Included Software: item 10
+ci	Tests	2026-12-10T12:00:00.0000019Z Included Software: item 11
+ci	Tests	2026-12-10T12:00:00.0000020Z Included Software: item 12
+ci	Tests	2026-12-10T12:00:00.0000021Z Included Software: item 13
+ci	Tests	2026-12-10T12:00:00.0000022Z Included Software: item 14
+ci	Tests	2026-12-10T12:00:00.0000023Z ##[endgroup]
+ci	Tests	2026-12-10T12:00:00.0000024Z ##[group]Run actions/checkout@v4
+ci	Tests	2026-12-10T12:00:00.0000025Z with: option0: value0
+ci	Tests	2026-12-10T12:00:00.0000026Z with: option1: value1
+ci	Tests	2026-12-10T12:00:00.0000027Z with: option2: value2
+ci	Tests	2026-12-10T12:00:00.0000028Z with: option3: value3
+ci	Tests	2026-12-10T12:00:00.0000029Z with: option4: value4
+ci	Tests	2026-12-10T12:00:00.0000030Z with: option5: value5
+ci	Tests	2026-12-10T12:00:00.0000031Z with: option6: value6
+ci	Tests	2026-12-10T12:00:00.0000032Z with: option7: value7
+ci	Tests	2026-12-10T12:00:00.0000033Z with: option8: value8
+ci	Tests	2026-12-10T12:00:00.0000034Z with: option9: value9
+ci	Tests	2026-12-10T12:00:00.0000035Z ##[endgroup]
+ci	Tests	2026-12-10T12:00:00.0000036Z ##[group]Run astral-sh/setup-uv@v5
+ci	Tests	2026-12-10T12:00:00.0000037Z Downloading uv step 0
+ci	Tests	2026-12-10T12:00:00.0000038Z Downloading uv step 1
+ci	Tests	2026-12-10T12:00:00.0000039Z Downloading uv step 2
+ci	Tests	2026-12-10T12:00:00.0000040Z Downloading uv step 3
+ci	Tests	2026-12-10T12:00:00.0000041Z Downloading uv step 4
+ci	Tests	2026-12-10T12:00:00.0000042Z Downloading uv step 5
+ci	Tests	2026-12-10T12:00:00.0000043Z Downloading uv step 6
+ci	Tests	2026-12-10T12:00:00.0000044Z Downloading uv step 7
+ci	Tests	2026-12-10T12:00:00.0000045Z ##[endgroup]
+ci	Tests	2026-12-10T12:00:00.0000046Z ##[group]Run uv sync --all-extras
+ci	Tests	2026-12-10T12:00:00.0000047Z shell: /usr/bin/bash -e {0}
+ci	Tests	2026-12-10T12:00:00.0000048Z ##[endgroup]
+ci	Tests	2026-12-10T12:00:00.0000049Z Installed package-0==1.0.0
+ci	Tests	2026-12-10T12:00:00.0000050Z Installed package-1==1.1.0
+ci	Tests	2026-12-10T12:00:00.0000051Z Installed package-2==1.2.0
+ci	Tests	2026-12-10T12:00:00.0000052Z Installed package-3==1.3.0
+ci	Tests	2026-12-10T12:00:00.0000053Z Installed package-4==1.4.0
+ci	Tests	2026-12-10T12:00:00.0000054Z Installed package-5==1.5.0
+ci	Tests	2026-12-10T12:00:00.0000055Z Installed package-6==1.6.0
+ci	Tests	2026-12-10T12:00:00.0000056Z Installed package-7==1.7.0
+ci	Tests	2026-12-10T12:00:00.0000057Z Installed package-8==1.8.0
+ci	Tests	2026-12-10T12:00:00.0000058Z Installed package-9==1.9.0
+ci	Tests	2026-12-10T12:00:00.0000059Z Installed package-10==1.10.0
+ci	Tests	2026-12-10T12:00:00.0000060Z Installed package-11==1.11.0
+ci	Tests	2026-12-10T12:00:00.0000061Z Installed package-12==1.12.0
+ci	Tests	2026-12-10T12:00:00.0000062Z Installed package-13==1.13.0
+ci	Tests	2026-12-10T12:00:00.0000063Z Installed package-14==1.14.0
+ci	Tests	2026-12-10T12:00:00.0000064Z Installed package-15==1.15.0
+ci	Tests	2026-12-10T12:00:00.0000065Z Installed package-16==1.16.0
+ci	Tests	2026-12-10T12:00:00.0000066Z Installed package-17==1.17.0
+ci	Tests	2026-12-10T12:00:00.0000067Z Installed package-18==1.18.0
+ci	Tests	2026-12-10T12:00:00.0000068Z Installed package-19==1.19.0
+ci	Tests	2026-12-10T12:00:00.0000069Z Installed package-20==1.20.0
+ci	Tests	2026-12-10T12:00:00.0000070Z Installed package-21==1.21.0
+ci	Tests	2026-12-10T12:00:00.0000071Z Installed package-22==1.22.0
+ci	Tests	2026-12-10T12:00:00.0000072Z Installed package-23==1.23.0
+ci	Tests	2026-12-10T12:00:00.0000073Z Installed package-24==1.24.0
+ci	Tests	2026-12-10T12:00:00.0000074Z Installed package-25==1.25.0
+ci	Tests	2026-12-10T12:00:00.0000075Z Installed package-26==1.26.0
+ci	Tests	2026-12-10T12:00:00.0000076Z Installed package-27==1.27.0
+ci	Tests	2026-12-10T12:00:00.0000077Z Installed package-28==1.28.0
+ci	Tests	2026-12-10T12:00:00.0000078Z Installed package-29==1.29.0
+ci	Tests	2026-12-10T12:00:00.0000079Z Installed package-30==1.30.0
+ci	Tests	2026-12-10T12:00:00.0000080Z Installed package-31==1.31.0
+ci	Tests	2026-12-10T12:00:00.0000081Z Installed package-32==1.32.0
+ci	Tests	2026-12-10T12:00:00.0000082Z Installed package-33==1.33.0
+ci	Tests	2026-12-10T12:00:00.0000083Z Installed package-34==1.34.0
+ci	Tests	2026-12-10T12:00:00.0000084Z Installed package-35==1.35.0
+ci	Tests	2026-12-10T12:00:00.0000085Z Installed package-36==1.36.0
+ci	Tests	2026-12-10T12:00:00.0000086Z Installed package-37==1.37.0
+ci	Tests	2026-12-10T12:00:00.0000087Z Installed package-38==1.38.0
+ci	Tests	2026-12-10T12:00:00.0000088Z Installed package-39==1.39.0
+ci	Tests	2026-12-10T12:00:00.0000089Z Installed package-40==1.40.0
+ci	Tests	2026-12-10T12:00:00.0000090Z Installed package-41==1.41.0
+ci	Tests	2026-12-10T12:00:00.0000091Z Installed package-42==1.42.0
+ci	Tests	2026-12-10T12:00:00.0000092Z Installed package-43==1.43.0
+ci	Tests	2026-12-10T12:00:00.0000093Z Installed package-44==1.44.0
+ci	Tests	2026-12-10T12:00:00.0000094Z ##[group]Run pytest -q
+ci	Tests	2026-12-10T12:00:00.0000095Z pytest -q
+ci	Tests	2026-12-10T12:00:00.0000096Z ##[endgroup]
+ci	Tests	2026-12-10T12:00:00.0000097Z ============================= test session starts ==============================
+ci	Tests	2026-12-10T12:00:00.0000098Z collected 42 items
+ci	Tests	2026-12-10T12:00:00.0000099Z 
+ci	Tests	2026-12-10T12:00:00.0000100Z tests/test_cart.py ..........                                            [ 24%]
+ci	Tests	2026-12-10T12:00:00.0000101Z tests/test_coupons.py ....F.....                                         [ 48%]
+ci	Tests	2026-12-10T12:00:00.0000102Z tests/test_orders.py ................                                    [ 86%]
+ci	Tests	2026-12-10T12:00:00.0000103Z tests/test_shipping.py ......                                            [100%]
+ci	Tests	2026-12-10T12:00:00.0000104Z 
+ci	Tests	2026-12-10T12:00:00.0000105Z =================================== FAILURES ===================================
+ci	Tests	2026-12-10T12:00:00.0000106Z _______________________ test_discount_never_negative _________________________
+ci	Tests	2026-12-10T12:00:00.0000107Z 
+ci	Tests	2026-12-10T12:00:00.0000108Z     def test_discount_never_negative():
+ci	Tests	2026-12-10T12:00:00.0000109Z         total = apply_coupon(10.0, Coupon(code='BIG', percent=150))
+ci	Tests	2026-12-10T12:00:00.0000110Z >       assert total >= 0
+ci	Tests	2026-12-10T12:00:00.0000111Z E       assert -5.0 >= 0
+ci	Tests	2026-12-10T12:00:00.0000112Z 
+ci	Tests	2026-12-10T12:00:00.0000113Z tests/test_coupons.py:42: AssertionError
+ci	Tests	2026-12-10T12:00:00.0000114Z Traceback (most recent call last):
+ci	Tests	2026-12-10T12:00:00.0000115Z   File "/home/runner/work/sandbox/tests/test_coupons.py", line 42, in test_discount_never_negative
+ci	Tests	2026-12-10T12:00:00.0000116Z     assert total >= 0
+ci	Tests	2026-12-10T12:00:00.0000117Z E   assert -10 >= 0
+ci	Tests	2026-12-10T12:00:00.0000118Z =========================== short test summary info ============================
+ci	Tests	2026-12-10T12:00:00.0000119Z FAILED tests/test_coupons.py::test_discount_never_negative - assert -5.0 >= 0
+ci	Tests	2026-12-10T12:00:00.0000120Z ========================= 1 failed, 41 passed in 0.88s =========================
+ci	Tests	2026-12-10T12:00:00.0000121Z ##[error]Process completed with exit code 1.
+ci	Tests	2026-12-10T12:00:00.0000122Z ##[group]Post Run actions/checkout@v4
+ci	Tests	2026-12-10T12:00:00.0000123Z Post job cleanup.
+ci	Tests	2026-12-10T12:00:00.0000124Z ##[endgroup]
+ci	Tests	2026-12-10T12:00:00.0000125Z ##[group]Complete job
+ci	Tests	2026-12-10T12:00:00.0000126Z Cleaning up orphan processes
+ci	Tests	2026-12-10T12:00:00.0000127Z ##[endgroup]

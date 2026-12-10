@@ -1,0 +1,59 @@
+build	Install	2026-12-10T12:00:00.0000001Z ##[group]Run pip install -r requirements.txt
+build	Install	2026-12-10T12:00:00.0000002Z pip install -r requirements.txt
+build	Install	2026-12-10T12:00:00.0000003Z ##[endgroup]
+build	Install	2026-12-10T12:00:00.0000004Z Collecting requests==2.32.0
+build	Install	2026-12-10T12:00:00.0000005Z   Using cached requests-2.32.0-py3-none-any.whl
+build	Install	2026-12-10T12:00:00.0000006Z Collecting fastapi==0.0.999
+build	Install	2026-12-10T12:00:00.0000007Z   Downloading fastapi-0.0.999.tar.gz
+build	Install	2026-12-10T12:00:00.0000008Z Could not find a version that satisfies the requirement fastapi==0.0.999 (from versions: 0.1.0, 0.2.0)
+build	Install	2026-12-10T12:00:00.0000009Z No matching distribution found for fastapi==0.0.999
+build	Install	2026-12-10T12:00:00.0000010Z Retrying step 0
+build	Install	2026-12-10T12:00:00.0000011Z Retrying step 1
+build	Install	2026-12-10T12:00:00.0000012Z Retrying step 2
+build	Install	2026-12-10T12:00:00.0000013Z Retrying step 3
+build	Install	2026-12-10T12:00:00.0000014Z Retrying step 4
+build	Install	2026-12-10T12:00:00.0000015Z Retrying step 5
+build	Install	2026-12-10T12:00:00.0000016Z Retrying step 6
+build	Install	2026-12-10T12:00:00.0000017Z Retrying step 7
+build	Install	2026-12-10T12:00:00.0000018Z Retrying step 8
+build	Install	2026-12-10T12:00:00.0000019Z Retrying step 9
+build	Install	2026-12-10T12:00:00.0000020Z Retrying step 10
+build	Install	2026-12-10T12:00:00.0000021Z Retrying step 11
+build	Install	2026-12-10T12:00:00.0000022Z Retrying step 12
+build	Install	2026-12-10T12:00:00.0000023Z Retrying step 13
+build	Install	2026-12-10T12:00:00.0000024Z Retrying step 14
+build	Install	2026-12-10T12:00:00.0000025Z Retrying step 15
+build	Install	2026-12-10T12:00:00.0000026Z Retrying step 16
+build	Install	2026-12-10T12:00:00.0000027Z Retrying step 17
+build	Install	2026-12-10T12:00:00.0000028Z Retrying step 18
+build	Install	2026-12-10T12:00:00.0000029Z Retrying step 19
+build	Install	2026-12-10T12:00:00.0000030Z Retrying step 20
+build	Install	2026-12-10T12:00:00.0000031Z Retrying step 21
+build	Install	2026-12-10T12:00:00.0000032Z Retrying step 22
+build	Install	2026-12-10T12:00:00.0000033Z Retrying step 23
+build	Install	2026-12-10T12:00:00.0000034Z Retrying step 24
+build	Install	2026-12-10T12:00:00.0000035Z Retrying step 25
+build	Install	2026-12-10T12:00:00.0000036Z Retrying step 26
+build	Install	2026-12-10T12:00:00.0000037Z Retrying step 27
+build	Install	2026-12-10T12:00:00.0000038Z Retrying step 28
+build	Install	2026-12-10T12:00:00.0000039Z Retrying step 29
+build	Install	2026-12-10T12:00:00.0000040Z Retrying step 30
+build	Install	2026-12-10T12:00:00.0000041Z Retrying step 31
+build	Install	2026-12-10T12:00:00.0000042Z Retrying step 32
+build	Install	2026-12-10T12:00:00.0000043Z Retrying step 33
+build	Install	2026-12-10T12:00:00.0000044Z Retrying step 34
+build	Install	2026-12-10T12:00:00.0000045Z Retrying step 35
+build	Install	2026-12-10T12:00:00.0000046Z Retrying step 36
+build	Install	2026-12-10T12:00:00.0000047Z Retrying step 37
+build	Install	2026-12-10T12:00:00.0000048Z Retrying step 38
+build	Install	2026-12-10T12:00:00.0000049Z Retrying step 39
+build	Install	2026-12-10T12:00:00.0000050Z Retrying step 40
+build	Install	2026-12-10T12:00:00.0000051Z Retrying step 41
+build	Install	2026-12-10T12:00:00.0000052Z Retrying step 42
+build	Install	2026-12-10T12:00:00.0000053Z Retrying step 43
+build	Install	2026-12-10T12:00:00.0000054Z Retrying step 44
+build	Install	2026-12-10T12:00:00.0000055Z Retrying step 45
+build	Install	2026-12-10T12:00:00.0000056Z Retrying step 46
+build	Install	2026-12-10T12:00:00.0000057Z Retrying step 47
+build	Install	2026-12-10T12:00:00.0000058Z Retrying step 48
+build	Install	2026-12-10T12:00:00.0000059Z Retrying step 49
