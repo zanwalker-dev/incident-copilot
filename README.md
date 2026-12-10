@@ -28,6 +28,52 @@ uv run ruff check && uv run ruff format --check && uv run mypy && uv run pytest
 
 Os testes rodam sem rede (`--disable-socket`) e em modo `replay`.
 
+## Uso
+
+Requisitos: Python 3.12 (via uv), `git` e, para coletar falhas, a CLI `gh` autenticada.
+
+### Chave e privacidade (OpenRouter)
+
+Para os modos `record` e `live`, exporte `OPENROUTER_API_KEY`. Em `replay` a chave não é necessária.
+Endpoints gratuitos do OpenRouter podem registrar prompts: nas configurações de privacidade da conta
+(openrouter.ai/settings/privacy), habilite o uso de endpoints gratuitos que publicam/treinam com
+prompts apenas se aceitar isso; sem essa opção os modelos `:free` podem responder 404. Use somente
+dados sintéticos e o repositório cobaia público.
+
+### Modos do LLM (`--mode`)
+
+- `replay` (padrão em testes e CI): só lê gravações de `llm.recordings_dir`; sem rede e sem cota.
+- `record`: usa a gravação se existir; senão chama o modelo e grava.
+- `live`: sempre chama o modelo.
+
+### Comandos
+
+```bash
+# 1. Coleta log, diff e SHAs da falha mais recente da branch no cobaia
+uv run incident-copilot collect --branch fail/t002-lint --case-id t002-lint
+#    (preencha truth.yaml; --force sobrescreve um log existente)
+
+# 2. Planta segredos falsos (github, aws, url) no log do caso; idempotente
+uv run incident-copilot plant-secrets fixtures/failures/t002-lint --kind github --kind url
+
+# 3. Diagnostica um caso e imprime o JSON (fallback de modelo permitido)
+uv run incident-copilot diagnose fixtures/failures/t002-lint --mode record
+
+# 4. Avalia todos os casos e grava report.md com o veredito go/no-go
+uv run incident-copilot eval --mode replay
+uv run incident-copilot eval --only t002-lint --only t003-pip   # usa pasta de relatório própria
+```
+
+### Cota e retomada
+
+A cota gratuita do OpenRouter é de 50 requisições por dia (20 por minuto). Ao atingir o limite
+(ou um 429), o `eval` para com código de saída 0 e `stopped_reason` no relatório. Rode o mesmo
+comando de novo depois: os casos concluídos em `results.json` são pulados e a execução continua.
+Em `replay`, uma gravação ausente encerra com código 1.
+
+Regerar as gravações sintéticas dos testes (sem rede):
+`uv run python scripts/make_test_recordings.py`.
+
 ## Limites
 
 Não há usuários reais nem operação em produção. As falhas usadas nos testes vêm de uma aplicação de demonstração com falhas plantadas e de bases públicas de falhas de CI.
