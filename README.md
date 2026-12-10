@@ -16,6 +16,18 @@ Projeto de portfólio para demonstrar engenharia de IA em produção, com result
 - Langfuse (self-hosted) e OpenTelemetry
 - Docker Compose e GitHub Actions
 
+## Como rodar
+
+Requer [uv](https://docs.astral.sh/uv/) (ele instala o Python 3.12).
+
+```bash
+uv sync
+uv run incident-copilot --version
+uv run ruff check && uv run ruff format --check && uv run mypy && uv run pytest
+```
+
+Os testes rodam sem rede (`--disable-socket`) e em modo `replay`.
+
 ## Limites
 
 Não há usuários reais nem operação em produção. As falhas usadas nos testes vêm de uma aplicação de demonstração com falhas plantadas e de bases públicas de falhas de CI.

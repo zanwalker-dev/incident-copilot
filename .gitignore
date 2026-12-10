@@ -228,3 +228,7 @@ __marimo__/
 .env
 .claude/settings.local.json
 data/cache/
+
+# Estado local e relatórios gerados
+.incident-copilot/
+reports/selection/
