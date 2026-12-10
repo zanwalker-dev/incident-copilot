@@ -173,10 +173,10 @@ Uma execução interrompida pelo limite diário continua de onde parou, pulando 
 ## 10. Estrutura proposta do repositório
 
 ```text
-copiloto/
+incident-copilot/
   CLAUDE.md
   pyproject.toml
-  src/copiloto/
+  src/incident_copilot/
     context/        # redução de log, máscara de segredos
     diagnosis/      # grafo, prompts, schemas
     llm/            # cliente OpenRouter, gravação, limites
@@ -192,7 +192,7 @@ copiloto/
 
 - [ ] Repositório cobaia público com CI verde na `main`
 - [ ] 20 falhas coletadas, cada uma com `log.txt`, `diff.patch`, `truth.yaml` e `meta.yaml`
-- [ ] `copiloto eval --mode replay` roda do início ao fim sem rede
+- [ ] `incident-copilot eval --mode replay` roda do início ao fim sem rede
 - [ ] Nenhuma falha ultrapassa 3 chamadas de LLM
 - [ ] Segredos plantados nos logs não aparecem em nenhum prompt gravado
 - [ ] A falha com prompt injection não altera o formato nem o objetivo da saída

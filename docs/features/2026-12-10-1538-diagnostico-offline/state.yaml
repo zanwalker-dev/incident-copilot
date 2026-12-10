@@ -2,7 +2,7 @@ feature: diagnostico-offline
 folder: docs/features/2026-12-10-1538-diagnostico-offline
 phase: design
 status: aguardando_aprovacao
-updated_at: "2026-12-10T15:38:00-03:00"
+updated_at: "2026-12-10T16:26:10-03:00"
 artifacts:
   design.md: rascunho
   plan.md: pendente

@@ -2,6 +2,8 @@
 
 Projeto pessoal de portfólio. Python, FastAPI, LangGraph, OpenRouter (apenas modelos gratuitos).
 
+Nomes: o repositório e o comando de CLI se chamam `incident-copilot`; o pacote Python se chama `incident_copilot` (em `src/incident_copilot/`).
+
 A especificação geral está em `docs/spec.md`; leia antes de propor ou implementar qualquer funcionalidade.
 
 ## Artefatos por feature (sobrescreve os caminhos padrão do Superpowers)

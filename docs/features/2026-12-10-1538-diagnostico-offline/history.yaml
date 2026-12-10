@@ -2,3 +2,7 @@
   phase: design
   event: design_criado
   summary: "Primeiro rascunho do design.md da feature diagnostico-offline"
+- at: "2026-12-10T16:26:10-03:00"
+  phase: design
+  event: design_atualizado
+  summary: "Nome do projeto definido: repo e CLI incident-copilot, pacote incident_copilot"
