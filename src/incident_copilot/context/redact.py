@@ -17,9 +17,11 @@ _TOKEN_PATTERNS = [
 
 _BEARER = re.compile(r"(Bearer\s+)(?!\[REDACTED\])[A-Za-z0-9._~+/=\-]+")
 _URL_CREDENTIALS = re.compile(r"([A-Za-z][A-Za-z0-9+.\-]*://)[^\s/@:]+:[^\s/@]+@")
-# Mantém nome e separador; mascara só o valor.
+# Mantém nome e separador; mascara o valor inteiro (inclusive entre aspas).
+# Aceita aspas após a chave (JSON) e nomes compostos (AWS_SECRET_ACCESS_KEY).
 _ASSIGNMENT = re.compile(
-    r"((?:api[_-]?key|token|secret|password)\s*[=:]\s*)(?!\[REDACTED\])\S+",
+    r"([\w-]*(?:api[_-]?key|token|secret|passw(?:or)?d)[\w-]*[\"']?\s*[=:]\s*)"
+    r"(?!\[REDACTED\])(\"[^\"]*\"|'[^']*'|\S+)",
     re.IGNORECASE,
 )
 

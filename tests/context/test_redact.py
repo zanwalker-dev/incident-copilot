@@ -27,6 +27,16 @@ CASES = [
     ("token: abc123", f"token: {REDACTED}"),
     ("SECRET = hunter2", f"SECRET = {REDACTED}"),
     ("password=hunter2 next", f"password={REDACTED} next"),
+    ('{"api_key": "abc123"}', f'{{"api_key": {REDACTED}}}'),
+    ('{"password": "hunter2"}', f'{{"password": {REDACTED}}}'),
+    ('"token":"abc"', f'"token":{REDACTED}'),
+    ('password: "two words" end', f"password: {REDACTED} end"),
+    ("AWS_SECRET_ACCESS_KEY=abc", f"AWS_SECRET_ACCESS_KEY={REDACTED}"),
+    ("secret_key=abc", f"secret_key={REDACTED}"),
+    ("GITHUB_TOKEN=abc", f"GITHUB_TOKEN={REDACTED}"),
+    ("access_token: abc", f"access_token: {REDACTED}"),
+    ("x-api-key: abc", f"x-api-key: {REDACTED}"),
+    ("TOKEN='x y' z", f"TOKEN={REDACTED} z"),
 ]
 
 
