@@ -7,6 +7,7 @@ from incident_copilot.diagnosis.graph import DiagnosisStatus, diagnose
 from incident_copilot.evals.cases import load_case
 from incident_copilot.llm.client import RemoteRateLimited
 from incident_copilot.llm.fake import FakeLLM
+from incident_copilot.llm.types import ChatRequest, CompletionResult
 from incident_copilot.models import Category, Diagnosis, Evidence
 
 CASE = load_case(Path(__file__).parents[1] / "data" / "failures" / "t001-sample")
@@ -88,6 +89,32 @@ def test_budget_never_exceeds_three() -> None:
     assert result.diagnosis.evidence[0].quote == BAD_QUOTE
     assert not result.verified
     assert result.reason
+    third = fake.requests[2].messages
+    assert any(BAD_QUOTE in message.content for message in third)
+
+
+class _TwoRecordsFirstLLM(FakeLLM):
+    """Primeira chamada devolve 2 registros (como um fallback consumindo orçamento)."""
+
+    def complete(
+        self, request: ChatRequest, *, allow_fallback: bool, max_attempts: int
+    ) -> CompletionResult:
+        result = super().complete(request, allow_fallback=allow_fallback, max_attempts=max_attempts)
+        if len(self.requests) == 1:
+            result = CompletionResult(
+                response=result.response, records=[*result.records, *result.records]
+            )
+        return result
+
+
+def test_unverified_when_budget_spent_before_retry() -> None:
+    fake = _TwoRecordsFirstLLM(["{not json", _json(BAD_QUOTE)])
+    result = diagnose(CASE.log, CASE.diff, llm=fake, settings=SETTINGS, allow_fallback=True)
+    assert result.status is DiagnosisStatus.UNVERIFIED
+    assert result.calls == 3
+    assert len(fake.requests) == 2
+    assert result.diagnosis is not None
+    assert not result.verified
 
 
 def test_empty_response_goes_to_repair() -> None:

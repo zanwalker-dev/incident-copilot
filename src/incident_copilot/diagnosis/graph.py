@@ -130,6 +130,12 @@ def diagnose(
                 "status": DiagnosisStatus.UNVERIFIED,
                 "reason": "evidence quotes not found in the context after one retry",
             }
+        if len(state["records"]) >= max_calls:
+            return {
+                **state,
+                "status": DiagnosisStatus.UNVERIFIED,
+                "reason": "evidence quotes not found and no call budget left for a retry",
+            }
         messages = build_messages(context, feedback=evidence_feedback(invalid))
         return {**state, "evidence_retried": True, "messages": messages}
 
