@@ -1,0 +1,10 @@
+id: t001-sample
+category: test_assertion
+accepted_categories: []
+root_cause: >-
+  A validação do percentual do cupom (0 a 100) foi removida de apply_coupon, então
+  percentuais negativos deixam de lançar ValueError e o teste falha.
+files:
+  - path: src/freight/coupons.py
+    lines: [40, 48]
+fix_hint: Restaurar a checagem `0 <= coupon.percent <= 100` que lança ValueError.

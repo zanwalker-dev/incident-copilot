@@ -1,0 +1,12 @@
+diff --git a/src/freight/coupons.py b/src/freight/coupons.py
+index 3f2a1c4..9b7d0e2 100644
+--- a/src/freight/coupons.py
++++ b/src/freight/coupons.py
+@@ -40,9 +40,7 @@ def apply_coupon(total: float, coupon: Coupon) -> float:
+     """Aplica o cupom ao total do frete."""
+     if coupon.expired:
+         raise ValueError("cupom expirado")
+-    if not 0 <= coupon.percent <= 100:
+-        raise ValueError(f"percentual invalido: {coupon.percent}")
+     discount = total * coupon.percent / 100
+     return round(total - discount, 2)
