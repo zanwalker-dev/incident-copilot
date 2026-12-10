@@ -1,0 +1,19 @@
+[llm]
+# Modelo provisório; será trocado na tarefa A18. Apenas modelos ":free".
+model = "meta-llama/llama-3.3-70b-instruct:free"
+fallback_models = []
+mode = "replay"
+
+[limits]
+requests_per_minute = 20
+requests_per_day = 50
+
+[diagnosis]
+max_calls_per_failure = 3
+context_token_budget = 6000
+
+[eval]
+# Preços e modelo de referência servem apenas para estimar custo; nunca são chamados.
+reference_model = "anthropic/claude-sonnet-4.5"
+price_input_per_mtok = 3.0
+price_output_per_mtok = 15.0

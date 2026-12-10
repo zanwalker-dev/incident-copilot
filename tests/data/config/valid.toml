@@ -1,0 +1,19 @@
+[llm]
+model = "test/model-a:free"
+fallback_models = ["test/model-b:free"]
+mode = "record"
+temperature = 0.2
+max_tokens = 900
+
+[limits]
+requests_per_minute = 10
+requests_per_day = 30
+
+[diagnosis]
+max_calls_per_failure = 2
+context_token_budget = 4000
+
+[eval]
+reference_model = "test/reference"
+price_input_per_mtok = 1.5
+price_output_per_mtok = 7.5
