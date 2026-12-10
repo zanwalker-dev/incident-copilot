@@ -1,0 +1,12 @@
+feature: diagnostico-offline
+folder: docs/features/2026-12-10-1538-diagnostico-offline
+phase: design
+status: aguardando_aprovacao
+updated_at: "2026-12-10T15:38:00-03:00"
+artifacts:
+  design.md: rascunho
+  plan.md: pendente
+  implementation-concerns.md: pendente
+  review.md: pendente
+  completion.md: pendente
+next_step: "Aprovar o design e gerar o plan.md com o Superpowers"
