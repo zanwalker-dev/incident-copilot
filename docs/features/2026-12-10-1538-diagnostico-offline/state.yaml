@@ -1,12 +1,15 @@
 feature: diagnostico-offline
 folder: docs/features/2026-12-10-1538-diagnostico-offline
-phase: design
-status: aguardando_aprovacao
-updated_at: "2026-12-10T16:26:10-03:00"
+phase: implement
+status: em_andamento
+updated_at: "2026-12-10T17:09:24-03:00"
+branch: feature/diagnostico-offline
+execution: subagent-driven
+current_task: A1
 artifacts:
-  design.md: rascunho
-  plan.md: pendente
-  implementation-concerns.md: pendente
+  design.md: aprovado
+  plan.md: aprovado
+  implementation-concerns.md: em_uso
   review.md: pendente
   completion.md: pendente
-next_step: "Aprovar o design e gerar o plan.md com o Superpowers"
+next_step: "Executar a Task A1 (esqueleto do projeto e CI)"
