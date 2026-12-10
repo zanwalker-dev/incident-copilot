@@ -61,7 +61,9 @@ def score_case(case: FailureCase, result: DiagnosisResult, *, line_tolerance: in
         )
 
     truth = case.truth
-    truth_files = {normalize_path(f.path): f.lines for f in truth.files}
+    truth_files: dict[str, list[tuple[int, int]]] = {}
+    for truth_file in truth.files:
+        truth_files.setdefault(normalize_path(truth_file.path), []).append(truth_file.lines)
     suspected = diagnosis.suspected_files
     matches = [f for f in suspected if normalize_path(f.path) in truth_files]
 
@@ -69,9 +71,12 @@ def score_case(case: FailureCase, result: DiagnosisResult, *, line_tolerance: in
     for ref in matches:
         if ref.line_start is None:
             continue
-        start, end = truth_files[normalize_path(ref.path)]
         ref_end = ref.line_end if ref.line_end is not None else ref.line_start
-        if ref.line_start <= end + line_tolerance and ref_end >= start - line_tolerance:
+        ranges = truth_files[normalize_path(ref.path)]
+        if any(
+            ref.line_start <= end + line_tolerance and ref_end >= start - line_tolerance
+            for start, end in ranges
+        ):
             line_near = True
             break
 

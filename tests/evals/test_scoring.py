@@ -149,3 +149,22 @@ def test_sums_tokens_and_latency() -> None:
     assert score.latency_ms == 210.5
     assert score.calls == 3
     assert score.evidence_valid is False
+
+
+def test_line_near_with_two_hunks_in_same_file() -> None:
+    case = _case(lines=(10, 12))
+    truth = case.truth.model_copy(
+        update={
+            "files": [
+                TruthFile(path="src/freight/coupons.py", lines=(10, 12)),
+                TruthFile(path="src/freight/coupons.py", lines=(80, 85)),
+            ]
+        }
+    )
+    case = FailureCase(
+        id=case.id, path=case.path, log=case.log, diff=case.diff, truth=truth, meta=case.meta
+    )
+    path = "src/freight/coupons.py"
+    assert score_case(case, _result([FileRef(path=path, line_start=11)])).line_near
+    assert score_case(case, _result([FileRef(path=path, line_start=83)])).line_near
+    assert not score_case(case, _result([FileRef(path=path, line_start=50)])).line_near
