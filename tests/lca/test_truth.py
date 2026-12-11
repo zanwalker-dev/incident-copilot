@@ -187,3 +187,16 @@ def test_fix_kind_test_only() -> None:
 
 def test_fix_kind_other() -> None:
     assert fix_kind(["requirements.txt"]) == "other"
+
+
+def test_form_feed_in_context_line_does_not_shift_lines() -> None:
+    diff = "diff --git a/a.py b/a.py\n--- a/a.py\n+++ b/a.py\n@@ -1,3 +1,2 @@\n a\n \x0c\n-old\n"
+    assert derive_files(diff) == [DerivedFile("a.py", (3, 3))]
+
+
+def test_unicode_separator_and_lone_cr_inside_line_do_not_shift_lines() -> None:
+    diff = (
+        "diff --git a/a.py b/a.py\n--- a/a.py\n+++ b/a.py\n"
+        "@@ -1,3 +1,2 @@\n x\u2028y\n a\rb\n-old\n"
+    )
+    assert derive_files(diff) == [DerivedFile("a.py", (3, 3))]

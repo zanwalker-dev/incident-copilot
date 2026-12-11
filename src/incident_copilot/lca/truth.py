@@ -82,7 +82,10 @@ def _parse_hunk(
 
 def derive_files(fix_diff: str) -> list[DerivedFile]:
     """Faixas de linhas do lado "antes" de cada arquivo alterado pela correção."""
-    lines = fix_diff.splitlines()
+    # Só `\n` separa linhas: `splitlines()` também quebraria em \x0c, U+2028, `\r` solto etc.
+    lines = fix_diff.split("\n")
+    if lines and lines[-1] == "":
+        lines.pop()
     result: list[DerivedFile] = []
     i = 0
     while i < len(lines):
@@ -94,7 +97,7 @@ def derive_files(fix_diff: str) -> list[DerivedFile]:
         ranges: list[tuple[int, int]] = []
         i += 1
         while i < len(lines) and not lines[i].startswith("diff --git "):
-            line = lines[i]
+            line = lines[i].rstrip("\r")
             hunk = _HUNK.match(line)
             if hunk:
                 old_count = int(hunk.group(2)) if hunk.group(2) is not None else 1
