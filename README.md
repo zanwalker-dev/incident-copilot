@@ -66,7 +66,9 @@ uv run incident-copilot eval --only t002-lint --only t003-pip   # usa pasta de r
 
 ### Cota e retomada
 
-A cota gratuita do OpenRouter é de 50 requisições por dia (20 por minuto). Ao atingir o limite
+A cota dos modelos gratuitos do OpenRouter é de 20 requisições por minuto e 50 por dia, ou 1000 por dia
+em contas com pelo menos US$ 10 em créditos. Ajuste `limits.requests_per_day` no TOML conforme a conta.
+Os créditos não são usados: a configuração só aceita modelos `:free`. Ao atingir o limite
 (ou um 429), o `eval` para com código de saída 0 e `stopped_reason` no relatório. Rode o mesmo
 comando de novo depois: os casos concluídos em `results.json` são pulados e a execução continua.
 Em `replay`, uma gravação ausente encerra com código 1.

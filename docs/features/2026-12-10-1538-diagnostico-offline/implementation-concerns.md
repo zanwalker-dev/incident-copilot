@@ -185,3 +185,12 @@ Itens marcados com dependem de resposta do André antes do plano.
   - Empata em acerto com o nemotron.
   - Gasta cerca de metade dos tokens de saída e responde em metade do tempo, o que dá mais folga dentro do teto.
 - **Status:** resolvido — André aprovou meta/muse-ember-1.1:free em 2026-12-11
+
+### C27 — Conta com créditos: limite diário de 1000 chamadas
+- **Tipo:** decisão
+- **Descrição:** em 2026-12-11 o André colocou US$ 10 de créditos na conta do OpenRouter. Com isso, o limite diário dos modelos `:free` sobe de 50 para 1000 requisições. O limite por minuto continua em 20.
+- **Decisão:**
+  - `limits.requests_per_day` passou para 1000 no `incident-copilot.toml`. O hash da configuração não inclui os limites, então as execuções já gravadas continuam valendo.
+  - Os créditos não são usados para pagar chamadas: o validador `:free` da configuração continua barrando qualquer modelo pago.
+  - Como camada extra, recomenda-se limitar a chave a US$ 0 no painel do OpenRouter.
+- **Status:** resolvido

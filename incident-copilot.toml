@@ -9,7 +9,8 @@ supports_json_schema = true
 
 [limits]
 requests_per_minute = 20
-requests_per_day = 50
+# 1000 com créditos comprados na conta (C27); 50 sem créditos.
+requests_per_day = 1000
 
 [diagnosis]
 max_calls_per_failure = 3
