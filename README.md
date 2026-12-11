@@ -44,7 +44,7 @@ dados sintéticos e o repositório cobaia público.
 
 - `replay` (padrão em testes e CI): só lê gravações de `llm.recordings_dir`; sem rede e sem cota.
 - `record`: usa a gravação se existir; senão chama o modelo e grava.
-- `live`: sempre chama o modelo.
+- `live`: sempre chama o modelo, sem ler as gravações existentes, e grava a resposta em `llm.recordings_dir`.
 
 ### Comandos
 
@@ -85,6 +85,8 @@ Viabilidade em falhas sintéticas (não é uma medida de acurácia geral). Model
 - Veredito: **go** (limiares: categoria >= 70% e arquivo no topo >= 60%)
 
 Relatório completo: [`reports/c4ff8232f58b-meta_muse-ember-1.1_free/report.md`](reports/c4ff8232f58b-meta_muse-ember-1.1_free/report.md).
+
+Caso novo (fora dos 20 e não usado na escolha do modelo): `f021-coupon-code-normalization`, diagnosticado ao vivo com acerto de categoria, arquivo, linha e evidência. Relatório: [`reports/a41ccce75128-meta_muse-ember-1.1_free/report.md`](reports/a41ccce75128-meta_muse-ember-1.1_free/report.md). Os casos novos ficam em `fixtures/holdout/` e não entram nos números acima.
 
 Ressalvas:
 

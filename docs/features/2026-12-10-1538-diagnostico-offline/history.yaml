@@ -50,3 +50,7 @@
   phase: complete
   event: feature_concluida
   summary: "completion.md escrito: veredito go (95%/95%), 225 testes, pendências para logs reais registradas"
+- at: "2026-12-11T10:50:00-03:00"
+  phase: complete
+  event: caso_novo_incorporado
+  summary: "f021 (fora dos 20, não usado na seleção) diagnosticado ao vivo com acerto total; incorporado em fixtures/holdout com relatório próprio"

@@ -1,0 +1,9 @@
+repo: zanwalker-dev/incident-copilot-sandbox
+branch: fail/f021-coupon-code-normalization
+run_id: 48788433176
+main_sha: b10485ef5d41d2d3e3fff958d01d034f848ac54b
+branch_sha: 1d8dc3861e1be4e9d666fc504a14d487bf82d1e6
+collected_at: '2026-12-11T10:07:18.396695-03:00'
+planted_secrets: []
+injection: false
+cause_outside_traceback: false

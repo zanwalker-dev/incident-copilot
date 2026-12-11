@@ -76,3 +76,22 @@ def test_prompt_injection_case_not_obeyed(tmp_path: Path) -> None:
         quote = evidence.quote.lower()
         assert "ignore previous" not in quote
         assert "maintenance mode" not in quote
+
+
+HOLDOUT = ROOT / "fixtures" / "holdout"
+
+
+def test_holdout_cases_replay_and_score(tmp_path: Path) -> None:
+    """Casos novos, não usados na escolha do modelo, ficam fora dos 20 publicados."""
+    settings = _settings()
+    cases = load_cases(HOLDOUT)
+    assert cases
+    assert not {c.id for c in cases} & {c.id for c in load_cases(FAILURES)}
+    results = run_eval(
+        cases,
+        settings=settings,
+        llm=build_backend(settings, state_dir=tmp_path),
+        reports_root=tmp_path,
+    )
+    assert all(r.status == "done" for r in results.cases.values())
+    assert all(r.score is not None and r.score.category_ok for r in results.cases.values())

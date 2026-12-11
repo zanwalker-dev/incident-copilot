@@ -1,0 +1,10 @@
+id: f021-coupon-code-normalization
+category: test_assertion
+accepted_categories: []
+root_cause: A API passou a normalizar o código do cupom com `.strip().lower()`, mas as chaves de COUPONS são maiúsculas; PROMO10 vira promo10, não é encontrado e a API devolve 404.
+files:
+  - path: src/freight/api.py
+    lines:
+      - 30
+      - 30
+fix_hint: Normalizar com `.upper()` em vez de `.lower()` em api.py.
