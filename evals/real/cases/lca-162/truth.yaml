@@ -1,0 +1,7 @@
+id: lca-162
+files:
+- path: tests/test_octodns_manager.py
+  lines:
+  - 87
+  - 87
+fix_kind: test_only

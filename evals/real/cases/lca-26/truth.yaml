@@ -1,0 +1,71 @@
+id: lca-26
+files:
+- path: cloudinit/net/dhcp.py
+  lines:
+  - 177
+  - 177
+- path: cloudinit/net/dhcp.py
+  lines:
+  - 203
+  - 210
+- path: cloudinit/net/dhcp.py
+  lines:
+  - 301
+  - 301
+- path: cloudinit/net/dhcp.py
+  lines:
+  - 539
+  - 546
+- path: cloudinit/net/dhcp.py
+  lines:
+  - 575
+  - 575
+- path: cloudinit/net/dhcp.py
+  lines:
+  - 577
+  - 577
+- path: cloudinit/net/dhcp.py
+  lines:
+  - 586
+  - 586
+- path: cloudinit/net/dhcp.py
+  lines:
+  - 595
+  - 595
+- path: cloudinit/net/dhcp.py
+  lines:
+  - 659
+  - 659
+- path: cloudinit/net/dhcp.py
+  lines:
+  - 670
+  - 675
+- path: cloudinit/net/dhcp.py
+  lines:
+  - 705
+  - 705
+- path: tests/unittests/net/test_dhcp.py
+  lines:
+  - 10
+  - 10
+- path: tests/unittests/net/test_dhcp.py
+  lines:
+  - 441
+  - 441
+- path: tests/unittests/net/test_dhcp.py
+  lines:
+  - 449
+  - 452
+- path: tests/unittests/net/test_dhcp.py
+  lines:
+  - 476
+  - 476
+- path: tests/unittests/net/test_dhcp.py
+  lines:
+  - 978
+  - 995
+- path: tests/unittests/net/test_dhcp.py
+  lines:
+  - 1137
+  - 1137
+fix_kind: code

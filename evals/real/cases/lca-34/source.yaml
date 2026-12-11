@@ -1,0 +1,7 @@
+repo_owner: skypilot-org
+repo_name: skypilot
+head_branch: continuous-sync-alpha-1
+sha_fail: edaf59b69f96acdf155c4514061ea648ea6df122
+sha_success: 8e88eeea59eb9cb2e877a4bdcf6cd5dab15b78c8
+commit_link: https://github.com/skypilot-org/skypilot/tree/edaf59b69f96acdf155c4514061ea648ea6df122
+difficulty: 0

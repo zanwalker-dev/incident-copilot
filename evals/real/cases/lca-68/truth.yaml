@@ -1,0 +1,11 @@
+id: lca-68
+files:
+- path: optuna/samplers/_tpe/sampler.py
+  lines:
+  - 80
+  - 80
+- path: optuna/samplers/_tpe/sampler.py
+  lines:
+  - 104
+  - 104
+fix_kind: code

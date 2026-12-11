@@ -1,0 +1,11 @@
+id: lca-40
+files:
+- path: test/plugins/test_smartplaylist.py
+  lines:
+  - 244
+  - 244
+- path: test/plugins/test_smartplaylist.py
+  lines:
+  - 266
+  - 266
+fix_kind: test_only

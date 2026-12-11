@@ -1,0 +1,7 @@
+repo_owner: pwndbg
+repo_name: pwndbg
+head_branch: uaf
+sha_fail: f2f8b63c3d579f9e8f1d4319592e44e39591ee38
+sha_success: 96dd5d5cb608c0e501d61a569ddb2ddaea52c938
+commit_link: https://github.com/pwndbg/pwndbg/tree/f2f8b63c3d579f9e8f1d4319592e44e39591ee38
+difficulty: 2

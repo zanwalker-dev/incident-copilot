@@ -1,0 +1,7 @@
+repo_owner: mwaskom
+repo_name: seaborn
+head_branch: enh/weighted_functions
+sha_fail: 785242b646b54a33547ff1298cb945a05c24aa4c
+sha_success: 872c7fce09397bbfc8bf5f0f7d1a0c501086e3c1
+commit_link: https://github.com/mwaskom/seaborn/tree/785242b646b54a33547ff1298cb945a05c24aa4c
+difficulty: 3

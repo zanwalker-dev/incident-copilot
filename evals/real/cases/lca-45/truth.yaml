@@ -1,0 +1,123 @@
+id: lca-45
+files:
+- path: src/diffusers/loaders/__init__.py
+  lines:
+  - 56
+  - 56
+- path: src/diffusers/loaders/__init__.py
+  lines:
+  - 59
+  - 59
+- path: src/diffusers/loaders/__init__.py
+  lines:
+  - 70
+  - 70
+- path: src/diffusers/loaders/autoencoder.py
+  lines: null
+- path: src/diffusers/loaders/controlnet.py
+  lines: null
+- path: src/diffusers/loaders/single_file.py
+  lines:
+  - 14
+  - 15
+- path: src/diffusers/loaders/single_file.py
+  lines:
+  - 18
+  - 18
+- path: src/diffusers/loaders/single_file.py
+  lines:
+  - 20
+  - 24
+- path: src/diffusers/loaders/single_file.py
+  lines:
+  - 26
+  - 26
+- path: src/diffusers/loaders/single_file.py
+  lines:
+  - 31
+  - 31
+- path: src/diffusers/loaders/single_file.py
+  lines:
+  - 38
+  - 39
+- path: src/diffusers/loaders/single_file.py
+  lines:
+  - 48
+  - 63
+- path: src/diffusers/loaders/single_file.py
+  lines:
+  - 70
+  - 70
+- path: src/diffusers/loaders/single_file.py
+  lines:
+  - 119
+  - 119
+- path: src/diffusers/loaders/single_file.py
+  lines:
+  - 236
+  - 270
+- path: src/diffusers/loaders/single_file.py
+  lines:
+  - 272
+  - 279
+- path: src/diffusers/loaders/single_file_utils.py
+  lines:
+  - 17
+  - 17
+- path: src/diffusers/loaders/single_file_utils.py
+  lines:
+  - 24
+  - 29
+- path: src/diffusers/loaders/single_file_utils.py
+  lines:
+  - 31
+  - 31
+- path: src/diffusers/loaders/single_file_utils.py
+  lines:
+  - 42
+  - 42
+- path: src/diffusers/loaders/single_file_utils.py
+  lines:
+  - 43
+  - 43
+- path: src/diffusers/loaders/single_file_utils.py
+  lines:
+  - 189
+  - 189
+- path: src/diffusers/loaders/single_file_utils.py
+  lines:
+  - 441
+  - 441
+- path: src/diffusers/loaders/single_file_utils.py
+  lines:
+  - 459
+  - 459
+- path: src/diffusers/loaders/single_file_utils.py
+  lines:
+  - 1031
+  - 1031
+- path: src/diffusers/loaders/single_file_utils.py
+  lines:
+  - 1066
+  - 1069
+- path: src/diffusers/loaders/single_file_utils.py
+  lines:
+  - 1076
+  - 1076
+- path: src/diffusers/models/autoencoders/autoencoder_kl.py
+  lines:
+  - 20
+  - 20
+- path: src/diffusers/models/autoencoders/autoencoder_kl.py
+  lines:
+  - 35
+  - 35
+- path: src/diffusers/models/controlnet.py
+  lines:
+  - 22
+  - 22
+- path: src/diffusers/models/controlnet.py
+  lines:
+  - 105
+  - 105
+fix_kind: code

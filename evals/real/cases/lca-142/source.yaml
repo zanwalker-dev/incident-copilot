@@ -1,0 +1,7 @@
+repo_owner: encode
+repo_name: starlette
+head_branch: use-future-annotations
+sha_fail: e21f666b44b5c2ddf22f9a9d057787811dc92a30
+sha_success: 8a72f6337b0620d7ec9e9d89cf116055c9aa52a1
+commit_link: https://github.com/encode/starlette/tree/e21f666b44b5c2ddf22f9a9d057787811dc92a30
+difficulty: 2

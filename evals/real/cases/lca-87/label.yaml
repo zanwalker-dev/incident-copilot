@@ -1,0 +1,4 @@
+status: labeled
+category: lint
+accepted_categories: []
+note: pre-commit black reformatou import_export/admin.py

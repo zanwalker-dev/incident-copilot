@@ -1,0 +1,7 @@
+repo_owner: beetbox
+repo_name: beets
+head_branch: lb
+sha_fail: 454164496177fd8b9d6aad4f106e68e816becb6c
+sha_success: 0ed65564b30e002d7f5884e32132098542c3c7dd
+commit_link: https://github.com/beetbox/beets/tree/454164496177fd8b9d6aad4f106e68e816becb6c
+difficulty: 0

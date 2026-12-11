@@ -1,0 +1,7 @@
+id: lca-180
+files:
+- path: errbot/core_plugins/vcheck.py
+  lines:
+  - 50
+  - 52
+fix_kind: code

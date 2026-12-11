@@ -1,0 +1,7 @@
+repo_owner: yt-dlp
+repo_name: yt-dlp
+head_branch: elemental_tv_to_upstream
+sha_fail: e29a1f6d5a51a55349b025c23fa01bddb8858a71
+sha_success: 96e3af9c5cdc78606196e9b04023eb263f85821a
+commit_link: https://github.com/yt-dlp/yt-dlp/tree/e29a1f6d5a51a55349b025c23fa01bddb8858a71
+difficulty: 1

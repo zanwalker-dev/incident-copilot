@@ -1,0 +1,4 @@
+status: labeled
+category: lint
+accepted_categories: []
+note: 'ruff F401: imports não usados em src/diffusers/loaders/single_file_utils.py'

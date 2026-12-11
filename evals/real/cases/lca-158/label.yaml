@@ -1,0 +1,5 @@
+status: labeled
+category: test_assertion
+accepted_categories:
+- dependency
+note: 'pytest: ValueError Invalid frequency ME com pandas fixado, em tests/test_categorical.py'

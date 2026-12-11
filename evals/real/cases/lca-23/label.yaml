@@ -1,0 +1,5 @@
+status: labeled
+category: test_assertion
+accepted_categories: []
+note: 'tornado.test: erro em iostream_test test_no_match no Windows (log esperado
+  ausente)'

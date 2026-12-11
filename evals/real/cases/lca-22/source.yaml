@@ -1,0 +1,7 @@
+repo_owner: sanic-org
+repo_name: sanic
+head_branch: py312
+sha_fail: 2e41e783672597e2e0c7b2842b5934d879374028
+sha_success: c3fa036f4b8a8b7bccc0c967fb94de809ef0e320
+commit_link: https://github.com/sanic-org/sanic/tree/2e41e783672597e2e0c7b2842b5934d879374028
+difficulty: 2

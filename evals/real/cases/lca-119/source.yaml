@@ -1,0 +1,7 @@
+repo_owner: wandb
+repo_name: wandb
+head_branch: main
+sha_fail: c99ead9542bde331497f2456537fdbb0e37706d0
+sha_success: f9797b6e9463cc3601791dc42178c2436f13a2fb
+commit_link: https://github.com/wandb/wandb/tree/c99ead9542bde331497f2456537fdbb0e37706d0
+difficulty: 0

@@ -1,0 +1,4 @@
+status: labeled
+category: lint
+accepted_categories: []
+note: 'yapf --diff: quebra de linha a reformatar em sky/resources.py'

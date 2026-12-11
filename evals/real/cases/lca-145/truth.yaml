@@ -1,0 +1,11 @@
+id: lca-145
+files:
+- path: uvicorn/protocols/websockets/websockets_impl.py
+  lines:
+  - 273
+  - 273
+- path: uvicorn/protocols/websockets/websockets_impl.py
+  lines:
+  - 278
+  - 278
+fix_kind: code

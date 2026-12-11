@@ -1,0 +1,4 @@
+status: labeled
+category: test_assertion
+accepted_categories: []
+note: 'pytest: testes de websockets falham com servidor desconectando sem resposta'

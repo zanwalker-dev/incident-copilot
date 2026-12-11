@@ -1,0 +1,7 @@
+id: lca-55
+files:
+- path: tests/repositories/test_remove_repository.py
+  lines:
+  - 23
+  - 23
+fix_kind: test_only

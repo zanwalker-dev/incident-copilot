@@ -1,0 +1,4 @@
+status: labeled
+category: lint
+accepted_categories: []
+note: 'pylint W0612: variáveis não usadas em cloudinit/net/dhcp.py; black também falha'

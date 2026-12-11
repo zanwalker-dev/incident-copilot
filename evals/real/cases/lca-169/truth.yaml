@@ -1,0 +1,7 @@
+id: lca-169
+files:
+- path: pylint/checkers/nested_min_max.py
+  lines:
+  - 70
+  - 70
+fix_kind: code

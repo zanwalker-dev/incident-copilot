@@ -1,0 +1,4 @@
+status: labeled
+category: type_error
+accepted_categories: []
+note: 'mypy [call-arg]/[name-defined]: argumentos verify e cert inválidos em httpx/_client.py'

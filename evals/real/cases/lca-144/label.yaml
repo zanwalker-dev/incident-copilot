@@ -1,0 +1,5 @@
+status: labeled
+category: test_assertion
+accepted_categories:
+- type_error
+note: 'pytest: TypeError unhashable type dict em tests/test_responses.py'

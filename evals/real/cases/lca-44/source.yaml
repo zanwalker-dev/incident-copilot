@@ -1,0 +1,7 @@
+repo_owner: huggingface
+repo_name: diffusers
+head_branch: refactor-single-file
+sha_fail: 68ddb2559e616656301858d441a523ebd64a710f
+sha_success: 7395283f23a66b634d0d316fdceadf17ed5f4f97
+commit_link: https://github.com/huggingface/diffusers/tree/68ddb2559e616656301858d441a523ebd64a710f
+difficulty: 0

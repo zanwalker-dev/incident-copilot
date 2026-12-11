@@ -1,0 +1,4 @@
+status: labeled
+category: import_error
+accepted_categories: []
+note: 'ModuleNotFoundError: yt_dlp.extractor.elevensports ao gerar lazy extractors'

@@ -1,0 +1,7 @@
+id: lca-5
+files:
+- path: src/diffusers/loaders/ip_adapter.py
+  lines:
+  - 15
+  - 15
+fix_kind: code

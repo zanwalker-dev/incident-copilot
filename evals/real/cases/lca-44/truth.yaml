@@ -1,0 +1,19 @@
+id: lca-44
+files:
+- path: src/diffusers/loaders/single_file_utils.py
+  lines:
+  - 23
+  - 23
+- path: src/diffusers/loaders/single_file_utils.py
+  lines:
+  - 25
+  - 25
+- path: src/diffusers/loaders/single_file_utils.py
+  lines:
+  - 1120
+  - 1120
+- path: src/diffusers/loaders/single_file_utils.py
+  lines:
+  - 1162
+  - 1162
+fix_kind: code

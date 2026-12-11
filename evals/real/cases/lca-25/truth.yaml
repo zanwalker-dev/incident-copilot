@@ -1,0 +1,27 @@
+id: lca-25
+files:
+- path: tests/unittests/test_net_activators.py
+  lines:
+  - 329
+  - 331
+- path: tests/unittests/test_net_activators.py
+  lines:
+  - 337
+  - 337
+- path: tests/unittests/test_net_activators.py
+  lines:
+  - 346
+  - 346
+- path: tests/unittests/test_net_activators.py
+  lines:
+  - 379
+  - 379
+- path: tests/unittests/test_net_activators.py
+  lines:
+  - 391
+  - 391
+- path: tests/unittests/test_net_activators.py
+  lines:
+  - 400
+  - 400
+fix_kind: test_only

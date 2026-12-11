@@ -1,0 +1,6 @@
+status: labeled
+category: type_error
+accepted_categories:
+- syntax_error
+note: 'mypy: erro de desempacotamento em starlette/concurrency.py e sintaxe X | Y
+  exige Python 3.10'

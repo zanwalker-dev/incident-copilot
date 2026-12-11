@@ -1,0 +1,4 @@
+status: labeled
+category: lint
+accepted_categories: []
+note: 'codespell: erro de grafia ''instad'' em tests/repositories/test_remove_repository.py'

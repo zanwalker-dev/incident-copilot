@@ -1,0 +1,7 @@
+id: lca-188
+files:
+- path: tools/accuracy_checker/openvino/tools/accuracy_checker/annotation_converters/amazon.py
+  lines:
+  - 42
+  - 42
+fix_kind: code

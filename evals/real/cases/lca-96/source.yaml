@@ -1,0 +1,7 @@
+repo_owner: mosaicml
+repo_name: composer
+head_branch: error_logging_callback
+sha_fail: 4410203c56984c613d23f29a81ecd1b96c57b1ee
+sha_success: e4eb7eeac2e76c3287bdd650407e4067ad3a7625
+commit_link: https://github.com/mosaicml/composer/tree/4410203c56984c613d23f29a81ecd1b96c57b1ee
+difficulty: 1

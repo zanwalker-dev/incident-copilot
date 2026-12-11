@@ -1,0 +1,23 @@
+id: lca-129
+files:
+- path: src/accelerate/utils/__init__.py
+  lines:
+  - 62
+  - 62
+- path: src/accelerate/utils/__init__.py
+  lines:
+  - 72
+  - 72
+- path: src/accelerate/utils/__init__.py
+  lines:
+  - 84
+  - 84
+- path: src/accelerate/utils/__init__.py
+  lines:
+  - 98
+  - 98
+- path: src/accelerate/utils/modeling.py
+  lines:
+  - 33
+  - 33
+fix_kind: code

@@ -1,0 +1,39 @@
+id: lca-4
+files:
+- path: examples/community/README.md
+  lines:
+  - 3310
+  - 3310
+- path: examples/community/ip_adapter_face_id.py
+  lines:
+  - 17
+  - 17
+- path: examples/community/ip_adapter_face_id.py
+  lines:
+  - 22
+  - 22
+- path: examples/community/ip_adapter_face_id.py
+  lines:
+  - 30
+  - 30
+- path: examples/community/ip_adapter_face_id.py
+  lines:
+  - 33
+  - 33
+- path: examples/community/ip_adapter_face_id.py
+  lines:
+  - 34
+  - 34
+- path: examples/community/ip_adapter_face_id.py
+  lines:
+  - 41
+  - 43
+- path: examples/community/ip_adapter_face_id.py
+  lines:
+  - 558
+  - 558
+- path: examples/community/ip_adapter_face_id.py
+  lines:
+  - 1441
+  - 1441
+fix_kind: code

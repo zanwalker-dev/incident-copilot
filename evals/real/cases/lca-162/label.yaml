@@ -1,0 +1,4 @@
+status: labeled
+category: test_assertion
+accepted_categories: []
+note: 'pytest: AssertionError em tests/test_octodns_manager.py::TestManager::test_missing_zone'

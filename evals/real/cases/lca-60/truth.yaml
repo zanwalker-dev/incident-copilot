@@ -1,0 +1,47 @@
+id: lca-60
+files:
+- path: tests/fixtures/proxy/raw.githubusercontent.com/octocat/integration/1.0.0/README.md
+  lines:
+  - 1
+  - 1
+- path: tests/fixtures/proxy/raw.githubusercontent.com/octocat/integration/2.0.0/README.md
+  lines:
+  - 1
+  - 1
+- path: tests/repositories/test_get_documentation.py
+  lines:
+  - 1
+  - 1
+- path: tests/repositories/test_get_documentation.py
+  lines:
+  - 2
+  - 2
+- path: tests/repositories/test_get_documentation.py
+  lines:
+  - 3
+  - 3
+- path: tests/repositories/test_get_documentation.py
+  lines:
+  - 10
+  - 14
+- path: tests/repositories/test_get_documentation.py
+  lines:
+  - 16
+  - 16
+- path: tests/repositories/test_get_documentation.py
+  lines:
+  - 25
+  - 25
+- path: tests/repositories/test_get_hacs_json.py
+  lines:
+  - 1
+  - 1
+- path: tests/repositories/test_get_hacs_json.py
+  lines:
+  - 2
+  - 2
+- path: tests/repositories/test_get_hacs_json.py
+  lines:
+  - 9
+  - 13
+fix_kind: test_only

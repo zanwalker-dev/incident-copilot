@@ -1,0 +1,4 @@
+status: labeled
+category: lint
+accepted_categories: []
+note: 'flake8 E501: linhas longas demais em import_export/admin.py'

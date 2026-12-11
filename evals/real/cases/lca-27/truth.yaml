@@ -1,0 +1,147 @@
+id: lca-27
+files:
+- path: cloudinit/distros/__init__.py
+  lines:
+  - 172
+  - 172
+- path: cloudinit/distros/__init__.py
+  lines:
+  - 1276
+  - 1276
+- path: cloudinit/net/dhcp.py
+  lines:
+  - 22
+  - 23
+- path: cloudinit/net/dhcp.py
+  lines:
+  - 101
+  - 111
+- path: cloudinit/net/dhcp.py
+  lines:
+  - 188
+  - 188
+- path: cloudinit/net/dhcp.py
+  lines:
+  - 221
+  - 221
+- path: cloudinit/net/dhcp.py
+  lines:
+  - 227
+  - 229
+- path: cloudinit/net/dhcp.py
+  lines:
+  - 358
+  - 358
+- path: cloudinit/net/dhcp.py
+  lines:
+  - 538
+  - 540
+- path: cloudinit/net/dhcp.py
+  lines:
+  - 550
+  - 550
+- path: cloudinit/net/dhcp.py
+  lines:
+  - 552
+  - 552
+- path: cloudinit/net/dhcp.py
+  lines:
+  - 555
+  - 555
+- path: cloudinit/net/dhcp.py
+  lines:
+  - 583
+  - 583
+- path: cloudinit/net/dhcp.py
+  lines:
+  - 647
+  - 651
+- path: cloudinit/net/dhcp.py
+  lines:
+  - 652
+  - 652
+- path: cloudinit/net/dhcp.py
+  lines:
+  - 662
+  - 662
+- path: cloudinit/net/dhcp.py
+  lines:
+  - 666
+  - 666
+- path: cloudinit/net/dhcp.py
+  lines:
+  - 784
+  - 784
+- path: cloudinit/net/dhcp.py
+  lines:
+  - 786
+  - 786
+- path: cloudinit/net/dhcp.py
+  lines:
+  - 792
+  - 794
+- path: cloudinit/sources/__init__.py
+  lines:
+  - 613
+  - 619
+- path: tests/unittests/net/test_dhcp.py
+  lines:
+  - 375
+  - 388
+- path: tests/unittests/net/test_dhcp.py
+  lines:
+  - 409
+  - 409
+- path: tests/unittests/net/test_dhcp.py
+  lines:
+  - 438
+  - 448
+- path: tests/unittests/sources/test_cloudstack.py
+  lines:
+  - 246
+  - 246
+- path: tests/unittests/sources/test_cloudstack.py
+  lines:
+  - 307
+  - 307
+- path: tests/unittests/sources/test_ec2.py
+  lines:
+  - 12
+  - 12
+- path: tests/unittests/sources/test_ec2.py
+  lines:
+  - 345
+  - 345
+- path: tests/unittests/sources/test_ec2.py
+  lines:
+  - 347
+  - 347
+- path: tests/unittests/sources/test_ec2.py
+  lines:
+  - 849
+  - 849
+- path: tests/unittests/sources/test_ec2.py
+  lines:
+  - 875
+  - 875
+- path: tests/unittests/sources/test_init.py
+  lines:
+  - 8
+  - 8
+- path: tests/unittests/sources/test_init.py
+  lines:
+  - 76
+  - 76
+- path: tests/unittests/sources/test_init.py
+  lines:
+  - 204
+  - 204
+- path: tests/unittests/sources/test_init.py
+  lines:
+  - 224
+  - 224
+- path: tests/unittests/sources/test_openstack.py
+  lines:
+  - 341
+  - 341
+fix_kind: code

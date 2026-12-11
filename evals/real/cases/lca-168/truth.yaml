@@ -1,0 +1,75 @@
+id: lca-168
+files:
+- path: pwndbg/commands/heap_tracking.py
+  lines:
+  - 1
+  - 1
+- path: pwndbg/commands/heap_tracking.py
+  lines:
+  - 31
+  - 31
+- path: pwndbg/commands/heap_tracking.py
+  lines:
+  - 39
+  - 39
+- path: pwndbg/commands/heap_tracking.py
+  lines:
+  - 44
+  - 44
+- path: pwndbg/commands/heap_tracking.py
+  lines:
+  - 47
+  - 47
+- path: pwndbg/gdblib/heap_tracking.py
+  lines:
+  - 50
+  - 50
+- path: pwndbg/gdblib/heap_tracking.py
+  lines:
+  - 67
+  - 67
+- path: pwndbg/gdblib/heap_tracking.py
+  lines:
+  - 81
+  - 81
+- path: pwndbg/gdblib/heap_tracking.py
+  lines:
+  - 87
+  - 87
+- path: pwndbg/gdblib/heap_tracking.py
+  lines:
+  - 94
+  - 94
+- path: pwndbg/gdblib/heap_tracking.py
+  lines:
+  - 112
+  - 112
+- path: pwndbg/gdblib/heap_tracking.py
+  lines:
+  - 114
+  - 114
+- path: pwndbg/gdblib/heap_tracking.py
+  lines:
+  - 116
+  - 116
+- path: pwndbg/gdblib/heap_tracking.py
+  lines:
+  - 143
+  - 143
+- path: pwndbg/gdblib/heap_tracking.py
+  lines:
+  - 500
+  - 500
+- path: pwndbg/gdblib/heap_tracking.py
+  lines:
+  - 537
+  - 537
+- path: pwndbg/gdblib/heap_tracking.py
+  lines:
+  - 555
+  - 555
+- path: tests/gdb-tests/tests/test_context_commands.py
+  lines:
+  - 84
+  - 84
+fix_kind: code

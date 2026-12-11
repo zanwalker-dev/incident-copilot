@@ -1,0 +1,19 @@
+id: lca-128
+files:
+- path: tests/deepspeed/test_deepspeed.py
+  lines:
+  - 39
+  - 39
+- path: tests/deepspeed/test_deepspeed.py
+  lines:
+  - 41
+  - 41
+- path: tests/fsdp/test_fsdp.py
+  lines:
+  - 31
+  - 31
+- path: tests/fsdp/test_fsdp.py
+  lines:
+  - 33
+  - 33
+fix_kind: test_only

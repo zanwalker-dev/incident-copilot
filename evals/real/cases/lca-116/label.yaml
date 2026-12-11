@@ -1,0 +1,5 @@
+status: labeled
+category: lint
+accepted_categories: []
+note: 'pre-commit: ruff corrigiu 1 erro e black-jupyter reformatou arquivos da integração
+  ultralytics'

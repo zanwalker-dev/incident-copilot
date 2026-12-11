@@ -1,0 +1,7 @@
+repo_owner: octodns
+repo_name: octodns
+head_branch: ajalil/zone-not-found-error
+sha_fail: 9e1aa7b8edfb723656f41f97bab57f9a653d5e1b
+sha_success: 98a11753994a5d3d80f84ec4db85a0deb819ba52
+commit_link: https://github.com/octodns/octodns/tree/9e1aa7b8edfb723656f41f97bab57f9a653d5e1b
+difficulty: 3

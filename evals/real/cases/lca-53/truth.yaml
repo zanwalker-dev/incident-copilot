@@ -1,0 +1,7 @@
+id: lca-53
+files:
+- path: yt_dlp/extractor/_extractors.py
+  lines:
+  - 544
+  - 549
+fix_kind: code

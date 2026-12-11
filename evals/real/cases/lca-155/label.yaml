@@ -1,0 +1,5 @@
+status: labeled
+category: dependency
+accepted_categories: []
+note: 'deptry DEP002: sentence-transformers declarado nos requisitos do rag_handler
+  mas não usado'

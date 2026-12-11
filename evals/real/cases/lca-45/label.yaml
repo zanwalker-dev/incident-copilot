@@ -1,0 +1,5 @@
+status: labeled
+category: import_error
+accepted_categories:
+- test_assertion
+note: 'pytest test_dependencies: cannot import name FromSingleFileMixin de diffusers.loaders'

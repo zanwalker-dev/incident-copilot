@@ -1,0 +1,7 @@
+id: lca-119
+files:
+- path: wandb/sdk/data_types/image.py
+  lines:
+  - 280
+  - 280
+fix_kind: code

@@ -1,0 +1,7 @@
+repo_owner: beetbox
+repo_name: beets
+head_branch: smartplaylist-track-path-template
+sha_fail: b94b7e71f74eb6e8c4ef7f299c24a20f5cded2f8
+sha_success: a7c3aea4d2a63d4882f1d2fd8e6495a78e743fcf
+commit_link: https://github.com/beetbox/beets/tree/b94b7e71f74eb6e8c4ef7f299c24a20f5cded2f8
+difficulty: 2

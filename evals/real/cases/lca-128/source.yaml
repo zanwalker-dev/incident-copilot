@@ -1,0 +1,7 @@
+repo_owner: huggingface
+repo_name: accelerate
+head_branch: device-agnostic-testing
+sha_fail: 3dd8e4404a0ce2e29db4911dc2cd7e94755be631
+sha_success: c9a13fe9a890cfb48ee6c7b1c6abd64c8fb432da
+commit_link: https://github.com/huggingface/accelerate/tree/3dd8e4404a0ce2e29db4911dc2cd7e94755be631
+difficulty: 0

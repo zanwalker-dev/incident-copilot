@@ -1,0 +1,7 @@
+repo_owner: hacs
+repo_name: integration
+head_branch: more-proxy-tests
+sha_fail: 5b9b7a0f0f73cc0257f1b41b4904dc9056e9baa1
+sha_success: 04d2ec72235a322abe7140afa8cbbd65fa35090a
+commit_link: https://github.com/hacs/integration/tree/5b9b7a0f0f73cc0257f1b41b4904dc9056e9baa1
+difficulty: 2

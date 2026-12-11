@@ -1,0 +1,11 @@
+id: lca-84
+files:
+- path: import_export/admin.py
+  lines:
+  - 749
+  - 750
+- path: import_export/admin.py
+  lines:
+  - 756
+  - 756
+fix_kind: code

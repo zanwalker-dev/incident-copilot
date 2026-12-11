@@ -1,0 +1,15 @@
+id: lca-142
+files:
+- path: starlette/_utils.py
+  lines:
+  - 1
+  - 1
+- path: starlette/concurrency.py
+  lines:
+  - 19
+  - 19
+- path: starlette/exceptions.py
+  lines:
+  - 1
+  - 1
+fix_kind: code

@@ -1,0 +1,11 @@
+id: lca-69
+files:
+- path: optuna/study/_multi_objective.py
+  lines:
+  - 4
+  - 4
+- path: optuna/study/_multi_objective.py
+  lines:
+  - 10
+  - 10
+fix_kind: code

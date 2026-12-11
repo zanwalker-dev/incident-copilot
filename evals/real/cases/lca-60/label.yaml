@@ -1,0 +1,5 @@
+status: labeled
+category: lint
+accepted_categories: []
+note: pre-commit pyupgrade reescreveu arquivos de tests/repositories; black também
+  falha

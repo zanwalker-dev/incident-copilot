@@ -1,0 +1,7 @@
+repo_owner: mwaskom
+repo_name: seaborn
+head_branch: maint/pandas-2.2.0-compat
+sha_fail: 6cbb12e47665eda2c687b4431d6ce789e74ea4a4
+sha_success: a38dfd6e77b107ecc874260e2e30d56b7b8fb85a
+commit_link: https://github.com/mwaskom/seaborn/tree/6cbb12e47665eda2c687b4431d6ce789e74ea4a4
+difficulty: 2

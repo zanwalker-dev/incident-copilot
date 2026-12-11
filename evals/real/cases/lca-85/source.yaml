@@ -1,0 +1,7 @@
+repo_owner: django-import-export
+repo_name: django-import-export
+head_branch: fix-declared-model-fields-altering-export-order
+sha_fail: 2f0605c9ec79b7a675728cb525ad55b36ade2e93
+sha_success: d1e35b26f1cfc1bd08b03ac606fa8bcd26dc91cb
+commit_link: https://github.com/django-import-export/django-import-export/tree/2f0605c9ec79b7a675728cb525ad55b36ade2e93
+difficulty: 0

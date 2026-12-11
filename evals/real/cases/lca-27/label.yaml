@@ -1,0 +1,4 @@
+status: labeled
+category: lint
+accepted_categories: []
+note: 'pylint W0235: delegação inútil a super() em cloudinit/net/dhcp.py'

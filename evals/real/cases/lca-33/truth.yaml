@@ -1,0 +1,587 @@
+id: lca-33
+files:
+- path: sky/resources.py
+  lines:
+  - 45
+  - 45
+- path: sky/resources.py
+  lines:
+  - 64
+  - 64
+- path: sky/resources.py
+  lines:
+  - 148
+  - 148
+- path: sky/resources.py
+  lines:
+  - 155
+  - 156
+- path: sky/resources.py
+  lines:
+  - 170
+  - 170
+- path: sky/resources.py
+  lines:
+  - 180
+  - 180
+- path: sky/resources.py
+  lines:
+  - 231
+  - 232
+- path: sky/resources.py
+  lines:
+  - 234
+  - 234
+- path: sky/resources.py
+  lines:
+  - 236
+  - 236
+- path: sky/resources.py
+  lines:
+  - 238
+  - 238
+- path: sky/resources.py
+  lines:
+  - 240
+  - 240
+- path: sky/resources.py
+  lines:
+  - 242
+  - 242
+- path: sky/resources.py
+  lines:
+  - 244
+  - 244
+- path: sky/resources.py
+  lines:
+  - 247
+  - 247
+- path: sky/resources.py
+  lines:
+  - 249
+  - 249
+- path: sky/resources.py
+  lines:
+  - 251
+  - 251
+- path: sky/resources.py
+  lines:
+  - 253
+  - 253
+- path: sky/resources.py
+  lines:
+  - 256
+  - 256
+- path: sky/resources.py
+  lines:
+  - 258
+  - 258
+- path: sky/resources.py
+  lines:
+  - 260
+  - 260
+- path: sky/resources.py
+  lines:
+  - 262
+  - 262
+- path: sky/resources.py
+  lines:
+  - 264
+  - 264
+- path: sky/resources.py
+  lines:
+  - 266
+  - 266
+- path: sky/resources.py
+  lines:
+  - 268
+  - 268
+- path: sky/resources.py
+  lines:
+  - 270
+  - 270
+- path: sky/resources.py
+  lines:
+  - 273
+  - 273
+- path: sky/resources.py
+  lines:
+  - 275
+  - 275
+- path: sky/resources.py
+  lines:
+  - 281
+  - 284
+- path: sky/resources.py
+  lines:
+  - 287
+  - 287
+- path: sky/resources.py
+  lines:
+  - 290
+  - 290
+- path: sky/resources.py
+  lines:
+  - 292
+  - 292
+- path: sky/resources.py
+  lines:
+  - 294
+  - 294
+- path: sky/resources.py
+  lines:
+  - 298
+  - 298
+- path: sky/resources.py
+  lines:
+  - 300
+  - 301
+- path: sky/resources.py
+  lines:
+  - 303
+  - 303
+- path: sky/resources.py
+  lines:
+  - 305
+  - 306
+- path: sky/resources.py
+  lines:
+  - 308
+  - 308
+- path: sky/resources.py
+  lines:
+  - 366
+  - 366
+- path: sky/resources.py
+  lines:
+  - 415
+  - 415
+- path: sky/resources.py
+  lines:
+  - 426
+  - 427
+- path: sky/resources.py
+  lines:
+  - 434
+  - 435
+- path: sky/resources.py
+  lines:
+  - 447
+  - 447
+- path: sky/resources.py
+  lines:
+  - 458
+  - 459
+- path: sky/resources.py
+  lines:
+  - 466
+  - 467
+- path: sky/resources.py
+  lines:
+  - 482
+  - 482
+- path: sky/resources.py
+  lines:
+  - 485
+  - 490
+- path: sky/resources.py
+  lines:
+  - 510
+  - 511
+- path: sky/resources.py
+  lines:
+  - 515
+  - 515
+- path: sky/resources.py
+  lines:
+  - 518
+  - 518
+- path: sky/resources.py
+  lines:
+  - 521
+  - 521
+- path: sky/resources.py
+  lines:
+  - 525
+  - 525
+- path: sky/resources.py
+  lines:
+  - 528
+  - 531
+- path: sky/resources.py
+  lines:
+  - 533
+  - 533
+- path: sky/resources.py
+  lines:
+  - 535
+  - 535
+- path: sky/resources.py
+  lines:
+  - 537
+  - 539
+- path: sky/resources.py
+  lines:
+  - 552
+  - 554
+- path: sky/resources.py
+  lines:
+  - 574
+  - 574
+- path: sky/resources.py
+  lines:
+  - 576
+  - 576
+- path: sky/resources.py
+  lines:
+  - 582
+  - 583
+- path: sky/resources.py
+  lines:
+  - 585
+  - 585
+- path: sky/resources.py
+  lines:
+  - 589
+  - 591
+- path: sky/resources.py
+  lines:
+  - 595
+  - 603
+- path: sky/resources.py
+  lines:
+  - 608
+  - 608
+- path: sky/resources.py
+  lines:
+  - 621
+  - 627
+- path: sky/resources.py
+  lines:
+  - 633
+  - 638
+- path: sky/resources.py
+  lines:
+  - 660
+  - 663
+- path: sky/resources.py
+  lines:
+  - 677
+  - 679
+- path: sky/resources.py
+  lines:
+  - 689
+  - 689
+- path: sky/resources.py
+  lines:
+  - 691
+  - 691
+- path: sky/resources.py
+  lines:
+  - 694
+  - 696
+- path: sky/resources.py
+  lines:
+  - 700
+  - 701
+- path: sky/resources.py
+  lines:
+  - 704
+  - 706
+- path: sky/resources.py
+  lines:
+  - 718
+  - 718
+- path: sky/resources.py
+  lines:
+  - 720
+  - 720
+- path: sky/resources.py
+  lines:
+  - 724
+  - 727
+- path: sky/resources.py
+  lines:
+  - 731
+  - 734
+- path: sky/resources.py
+  lines:
+  - 736
+  - 736
+- path: sky/resources.py
+  lines:
+  - 740
+  - 743
+- path: sky/resources.py
+  lines:
+  - 747
+  - 750
+- path: sky/resources.py
+  lines:
+  - 758
+  - 758
+- path: sky/resources.py
+  lines:
+  - 763
+  - 766
+- path: sky/resources.py
+  lines:
+  - 772
+  - 774
+- path: sky/resources.py
+  lines:
+  - 776
+  - 779
+- path: sky/resources.py
+  lines:
+  - 782
+  - 784
+- path: sky/resources.py
+  lines:
+  - 788
+  - 789
+- path: sky/resources.py
+  lines:
+  - 796
+  - 797
+- path: sky/resources.py
+  lines:
+  - 808
+  - 808
+- path: sky/resources.py
+  lines:
+  - 811
+  - 812
+- path: sky/resources.py
+  lines:
+  - 815
+  - 816
+- path: sky/resources.py
+  lines:
+  - 821
+  - 821
+- path: sky/resources.py
+  lines:
+  - 824
+  - 829
+- path: sky/resources.py
+  lines:
+  - 832
+  - 834
+- path: sky/resources.py
+  lines:
+  - 840
+  - 842
+- path: sky/resources.py
+  lines:
+  - 848
+  - 851
+- path: sky/resources.py
+  lines:
+  - 854
+  - 856
+- path: sky/resources.py
+  lines:
+  - 858
+  - 862
+- path: sky/resources.py
+  lines:
+  - 865
+  - 867
+- path: sky/resources.py
+  lines:
+  - 876
+  - 878
+- path: sky/resources.py
+  lines:
+  - 880
+  - 883
+- path: sky/resources.py
+  lines:
+  - 888
+  - 888
+- path: sky/resources.py
+  lines:
+  - 891
+  - 893
+- path: sky/resources.py
+  lines:
+  - 897
+  - 897
+- path: sky/resources.py
+  lines:
+  - 902
+  - 902
+- path: sky/resources.py
+  lines:
+  - 905
+  - 906
+- path: sky/resources.py
+  lines:
+  - 909
+  - 910
+- path: sky/resources.py
+  lines:
+  - 919
+  - 920
+- path: sky/resources.py
+  lines:
+  - 924
+  - 925
+- path: sky/resources.py
+  lines:
+  - 929
+  - 933
+- path: sky/resources.py
+  lines:
+  - 942
+  - 943
+- path: sky/resources.py
+  lines:
+  - 951
+  - 951
+- path: sky/resources.py
+  lines:
+  - 954
+  - 954
+- path: sky/resources.py
+  lines:
+  - 957
+  - 959
+- path: sky/resources.py
+  lines:
+  - 962
+  - 963
+- path: sky/resources.py
+  lines:
+  - 971
+  - 972
+- path: sky/resources.py
+  lines:
+  - 976
+  - 976
+- path: sky/resources.py
+  lines:
+  - 1012
+  - 1015
+- path: sky/resources.py
+  lines:
+  - 1019
+  - 1022
+- path: sky/resources.py
+  lines:
+  - 1037
+  - 1040
+- path: sky/resources.py
+  lines:
+  - 1051
+  - 1052
+- path: sky/resources.py
+  lines:
+  - 1066
+  - 1066
+- path: sky/resources.py
+  lines:
+  - 1073
+  - 1073
+- path: sky/resources.py
+  lines:
+  - 1075
+  - 1078
+- path: sky/resources.py
+  lines:
+  - 1084
+  - 1087
+- path: sky/resources.py
+  lines:
+  - 1093
+  - 1110
+- path: sky/resources.py
+  lines:
+  - 1114
+  - 1131
+- path: sky/resources.py
+  lines:
+  - 1147
+  - 1147
+- path: sky/resources.py
+  lines:
+  - 1161
+  - 1161
+- path: sky/resources.py
+  lines:
+  - 1165
+  - 1167
+- path: sky/resources.py
+  lines:
+  - 1170
+  - 1202
+- path: sky/resources.py
+  lines:
+  - 1210
+  - 1210
+- path: sky/resources.py
+  lines:
+  - 1213
+  - 1218
+- path: sky/resources.py
+  lines:
+  - 1221
+  - 1229
+- path: sky/resources.py
+  lines:
+  - 1231
+  - 1231
+- path: sky/resources.py
+  lines:
+  - 1240
+  - 1240
+- path: sky/resources.py
+  lines:
+  - 1245
+  - 1246
+- path: sky/resources.py
+  lines:
+  - 1248
+  - 1249
+- path: sky/resources.py
+  lines:
+  - 1251
+  - 1252
+- path: sky/resources.py
+  lines:
+  - 1254
+  - 1255
+- path: sky/resources.py
+  lines:
+  - 1257
+  - 1258
+- path: sky/resources.py
+  lines:
+  - 1273
+  - 1273
+- path: sky/resources.py
+  lines:
+  - 1276
+  - 1277
+- path: sky/resources.py
+  lines:
+  - 1279
+  - 1279
+- path: sky/resources.py
+  lines:
+  - 1287
+  - 1287
+- path: sky/resources.py
+  lines:
+  - 1289
+  - 1289
+- path: sky/resources.py
+  lines:
+  - 1304
+  - 1304
+- path: sky/resources.py
+  lines:
+  - 1306
+  - 1308
+fix_kind: code

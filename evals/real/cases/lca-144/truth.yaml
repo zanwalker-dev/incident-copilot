@@ -1,0 +1,7 @@
+id: lca-144
+files:
+- path: tests/test_responses.py
+  lines:
+  - 358
+  - 358
+fix_kind: test_only

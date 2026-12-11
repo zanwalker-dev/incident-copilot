@@ -1,0 +1,7 @@
+id: lca-130
+files:
+- path: src/accelerate/utils/fsdp_utils.py
+  lines:
+  - 20
+  - 20
+fix_kind: code

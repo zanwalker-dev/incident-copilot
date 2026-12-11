@@ -1,0 +1,7 @@
+repo_owner: huggingface
+repo_name: diffusers
+head_branch: ipadapterfaceid
+sha_fail: db6550a228941b538f340fb5b65ed16c43a21b88
+sha_success: 6c29e66eb023f2805e4a4fd697815e9a0d2c6468
+commit_link: https://github.com/huggingface/diffusers/tree/db6550a228941b538f340fb5b65ed16c43a21b88
+difficulty: 0

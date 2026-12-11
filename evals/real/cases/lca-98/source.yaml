@@ -1,0 +1,7 @@
+repo_owner: online-ml
+repo_name: river
+head_branch: sad-implementation
+sha_fail: fd461e9133f1d191e3db194745f2306cde1772b6
+sha_success: 89b4408b2731bf7f8df8558abe808c66304df349
+commit_link: https://github.com/online-ml/river/tree/fd461e9133f1d191e3db194745f2306cde1772b6
+difficulty: 2

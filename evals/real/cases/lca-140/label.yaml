@@ -1,0 +1,6 @@
+status: labeled
+category: lint
+accepted_categories:
+- type_error
+note: 'pre-commit: black reformatou dask/utils.py; em seguida mypy acusa str + None
+  na mesma função'

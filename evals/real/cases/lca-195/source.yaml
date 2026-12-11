@@ -1,0 +1,7 @@
+repo_owner: cowrie
+repo_name: cowrie
+head_branch: oracle_cloud_logs
+sha_fail: 55f8e6684499eb6abe5b1c1dba01ca4c90d2c949
+sha_success: 75c7daecfd2471b4dc10ca5d402ac8aff2005b5b
+commit_link: https://github.com/cowrie/cowrie/tree/55f8e6684499eb6abe5b1c1dba01ca4c90d2c949
+difficulty: 2

@@ -1,0 +1,7 @@
+repo_owner: django-import-export
+repo_name: django-import-export
+head_branch: remove_count_queries
+sha_fail: 2a59b55e6124b33dca7f48c12845c78130b20fd5
+sha_success: 36786764b3ef1c4c3c8d0db451cea9e1b325616c
+commit_link: https://github.com/django-import-export/django-import-export/tree/2a59b55e6124b33dca7f48c12845c78130b20fd5
+difficulty: 0

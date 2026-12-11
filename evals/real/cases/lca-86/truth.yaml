@@ -1,0 +1,31 @@
+id: lca-86
+files:
+- path: docs/changelog.rst
+  lines:
+  - 16
+  - 16
+- path: import_export/admin.py
+  lines:
+  - 210
+  - 210
+- path: tests/core/tests/test_resources/test_resources.py
+  lines:
+  - 1095
+  - 1103
+- path: tests/core/tests/test_resources/test_resources.py
+  lines:
+  - 1114
+  - 1114
+- path: tests/core/tests/test_resources/test_resources.py
+  lines:
+  - 1121
+  - 1122
+- path: tests/core/tests/test_results.py
+  lines:
+  - 58
+  - 58
+- path: tests/core/tests/test_results.py
+  lines:
+  - 60
+  - 60
+fix_kind: code

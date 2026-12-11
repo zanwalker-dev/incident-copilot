@@ -1,0 +1,7 @@
+repo_owner: skypilot-org
+repo_name: skypilot
+head_branch: update-docs-dependency
+sha_fail: d2f64daf7608d00cb7a8659cfd1dee42c54bb12c
+sha_success: 29ddb92665e22538e0e50c17c250d9a07581a85d
+commit_link: https://github.com/skypilot-org/skypilot/tree/d2f64daf7608d00cb7a8659cfd1dee42c54bb12c
+difficulty: 0

@@ -1,0 +1,4 @@
+status: labeled
+category: test_assertion
+accepted_categories: []
+note: 'pytest: assert de context_sections falha com heap-tracker extra em tests/test_context_commands.py'

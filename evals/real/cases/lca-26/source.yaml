@@ -1,0 +1,7 @@
+repo_owner: canonical
+repo_name: cloud-init
+head_branch: holman/dhcpcd
+sha_fail: 385c14d0ae500918cff5565ea836884bfaa2bfa5
+sha_success: 0193e09ca15ed70a351203ab6f21dc52a60d6253
+commit_link: https://github.com/canonical/cloud-init/tree/385c14d0ae500918cff5565ea836884bfaa2bfa5
+difficulty: 0

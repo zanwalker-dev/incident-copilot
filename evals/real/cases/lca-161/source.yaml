@@ -1,0 +1,7 @@
+repo_owner: octodns
+repo_name: octodns
+head_branch: filter-net
+sha_fail: 3ed7a88e343c89b7153efea25db1b6287b2f0823
+sha_success: abdab8f6d83894e9f37eb3213efa828dfc741cd0
+commit_link: https://github.com/octodns/octodns/tree/3ed7a88e343c89b7153efea25db1b6287b2f0823
+difficulty: 1

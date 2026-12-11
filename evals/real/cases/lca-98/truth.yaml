@@ -1,0 +1,51 @@
+id: lca-98
+files:
+- path: river/anomaly/sad.py
+  lines:
+  - 8
+  - 8
+- path: river/anomaly/sad.py
+  lines:
+  - 18
+  - 19
+- path: river/anomaly/sad.py
+  lines:
+  - 43
+  - 43
+- path: river/anomaly/sad.py
+  lines:
+  - 47
+  - 48
+- path: river/anomaly/sad.py
+  lines:
+  - 50
+  - 50
+- path: river/anomaly/sad.py
+  lines:
+  - 53
+  - 53
+- path: river/anomaly/sad.py
+  lines:
+  - 56
+  - 57
+- path: river/anomaly/sad.py
+  lines:
+  - 61
+  - 61
+- path: river/anomaly/sad.py
+  lines:
+  - 74
+  - 76
+- path: river/anomaly/sad.py
+  lines:
+  - 78
+  - 79
+- path: river/anomaly/sad.py
+  lines:
+  - 81
+  - 85
+- path: river/test_estimators.py
+  lines:
+  - 57
+  - 57
+fix_kind: code

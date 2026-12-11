@@ -1,0 +1,4 @@
+status: labeled
+category: lint
+accepted_categories: []
+note: 'ruff I001: bloco de imports fora de ordem em examples/community/ip_adapter_face_id.py'

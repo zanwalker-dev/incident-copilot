@@ -1,0 +1,7 @@
+repo_owner: tornadoweb
+repo_name: tornado
+head_branch: iostream-hostname-test
+sha_fail: d1b0280fb92d0d8590cf403ca46af3550507d4d2
+sha_success: 2da0a9912bc5207e2ac8207b40035377de3e1cd5
+commit_link: https://github.com/tornadoweb/tornado/tree/d1b0280fb92d0d8590cf403ca46af3550507d4d2
+difficulty: 3

@@ -1,0 +1,7 @@
+id: lca-159
+files:
+- path: seaborn/_core/plot.py
+  lines:
+  - 43
+  - 43
+fix_kind: code

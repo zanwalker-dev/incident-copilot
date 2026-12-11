@@ -1,0 +1,5 @@
+status: labeled
+category: type_error
+accepted_categories:
+- syntax_error
+note: 'mypy: sintaxe X | Y em anotação exige Python 3.10 em cloudinit/distros/__init__.py'

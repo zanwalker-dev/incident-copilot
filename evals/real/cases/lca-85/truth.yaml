@@ -1,0 +1,7 @@
+id: lca-85
+files:
+- path: import_export/resources.py
+  lines:
+  - 1360
+  - 1360
+fix_kind: code

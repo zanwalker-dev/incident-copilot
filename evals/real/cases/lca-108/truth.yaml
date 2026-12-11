@@ -1,0 +1,19 @@
+id: lca-108
+files:
+- path: docs/advanced/ssl.md
+  lines:
+  - 17
+  - 17
+- path: docs/advanced/ssl.md
+  lines:
+  - 27
+  - 27
+- path: httpx/_config.py
+  lines:
+  - 139
+  - 139
+- path: tests/test_config.py
+  lines:
+  - 76
+  - 76
+fix_kind: code

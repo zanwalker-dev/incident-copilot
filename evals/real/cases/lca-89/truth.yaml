@@ -1,0 +1,7 @@
+id: lca-89
+files:
+- path: tests/base.py
+  lines:
+  - 115
+  - 115
+fix_kind: test_only

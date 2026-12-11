@@ -1,0 +1,4 @@
+status: labeled
+category: lint
+accepted_categories: []
+note: 'pylint C0401: erro de grafia em comentário em pylint/checkers/nested_min_max.py'

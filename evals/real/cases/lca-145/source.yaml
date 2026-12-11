@@ -1,0 +1,7 @@
+repo_owner: encode
+repo_name: uvicorn
+head_branch: ioerror-on-send
+sha_fail: 0b93d2da3b721c80dcb6a2993a23876a97498dd5
+sha_success: bf13088dd7d7eb531cfbc02ee907f76103c4fa7a
+commit_link: https://github.com/encode/uvicorn/tree/0b93d2da3b721c80dcb6a2993a23876a97498dd5
+difficulty: 2

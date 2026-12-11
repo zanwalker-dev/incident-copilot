@@ -1,0 +1,5 @@
+status: labeled
+category: test_assertion
+accepted_categories:
+- type_error
+note: 'pytest: TypeError ao comparar list com tuple em gdb_version, testes de tests/api/gef_memory.py'

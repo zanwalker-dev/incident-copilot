@@ -1,0 +1,4 @@
+status: labeled
+category: lint
+accepted_categories: []
+note: 'isort --check: imports fora de ordem em beetsplug/edit.py'

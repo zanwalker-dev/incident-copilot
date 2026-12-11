@@ -1,0 +1,11 @@
+id: lca-127
+files:
+- path: src/accelerate/big_modeling.py
+  lines:
+  - 76
+  - 76
+- path: src/accelerate/big_modeling.py
+  lines:
+  - 483
+  - 483
+fix_kind: code

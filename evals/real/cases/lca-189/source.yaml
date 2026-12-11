@@ -1,0 +1,7 @@
+repo_owner: openvinotoolkit
+repo_name: open_model_zoo
+head_branch: ac_sub_evaluation
+sha_fail: 07bc10c0e7858b22e9345812af8e6bb6c4ef18be
+sha_success: 76a4c47015ae5c1280dcf23d3d8592df40dbced8
+commit_link: https://github.com/openvinotoolkit/open_model_zoo/tree/07bc10c0e7858b22e9345812af8e6bb6c4ef18be
+difficulty: 0

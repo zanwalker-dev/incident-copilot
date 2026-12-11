@@ -1,0 +1,7 @@
+repo_owner: dask
+repo_name: dask
+head_branch: milesgranger/10801-more-deprecations
+sha_fail: 16a0c04d06205527ec5e379df2596b399ee5dadc
+sha_success: 3716f88d477a969d0910c75b4268949af11c0e6e
+commit_link: https://github.com/dask/dask/tree/16a0c04d06205527ec5e379df2596b399ee5dadc
+difficulty: 0

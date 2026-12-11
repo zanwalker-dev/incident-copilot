@@ -1,0 +1,7 @@
+id: lca-109
+files:
+- path: httpx/__init__.py
+  lines:
+  - 5
+  - 5
+fix_kind: code

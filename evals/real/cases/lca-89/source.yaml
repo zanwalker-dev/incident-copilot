@@ -1,0 +1,7 @@
+repo_owner: hugsy
+repo_name: gef
+head_branch: use_info_proc_mapping
+sha_fail: 76e35eca93562514943c5842cf2b0b8ec94a4763
+sha_success: d8b84e55be36327b0255559783551e9563ebf710
+commit_link: https://github.com/hugsy/gef/tree/76e35eca93562514943c5842cf2b0b8ec94a4763
+difficulty: 2

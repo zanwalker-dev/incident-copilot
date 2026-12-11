@@ -1,0 +1,11 @@
+id: lca-160
+files:
+- path: tests/test_relational.py
+  lines:
+  - 585
+  - 586
+- path: tests/test_relational.py
+  lines:
+  - 1075
+  - 1076
+fix_kind: test_only

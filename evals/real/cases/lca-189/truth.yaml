@@ -1,0 +1,7 @@
+id: lca-189
+files:
+- path: tools/accuracy_checker/openvino/tools/accuracy_checker/evaluators/model_evaluator.py
+  lines:
+  - 805
+  - 805
+fix_kind: code

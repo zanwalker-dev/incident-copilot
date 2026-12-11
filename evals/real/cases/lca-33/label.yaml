@@ -1,0 +1,4 @@
+status: labeled
+category: lint
+accepted_categories: []
+note: 'yapf --diff: sky/resources.py precisa ser reformatado'

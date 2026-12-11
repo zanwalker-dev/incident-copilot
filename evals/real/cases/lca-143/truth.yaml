@@ -1,0 +1,119 @@
+id: lca-143
+files:
+- path: starlette/applications.py
+  lines:
+  - 5
+  - 5
+- path: starlette/applications.py
+  lines:
+  - 7
+  - 7
+- path: starlette/applications.py
+  lines:
+  - 17
+  - 17
+- path: starlette/applications.py
+  lines:
+  - 101
+  - 102
+- path: starlette/applications.py
+  lines:
+  - 127
+  - 127
+- path: starlette/applications.py
+  lines:
+  - 130
+  - 130
+- path: starlette/middleware/__init__.py
+  lines:
+  - 1
+  - 1
+- path: starlette/middleware/__init__.py
+  lines:
+  - 5
+  - 5
+- path: starlette/middleware/__init__.py
+  lines:
+  - 7
+  - 7
+- path: starlette/middleware/__init__.py
+  lines:
+  - 9
+  - 10
+- path: starlette/middleware/__init__.py
+  lines:
+  - 15
+  - 16
+- path: starlette/routing.py
+  lines:
+  - 241
+  - 242
+- path: starlette/routing.py
+  lines:
+  - 338
+  - 339
+- path: starlette/routing.py
+  lines:
+  - 407
+  - 408
+- path: starlette/routing.py
+  lines:
+  - 424
+  - 429
+- path: starlette/routing.py
+  lines:
+  - 678
+  - 679
+- path: tests/middleware/test_base.py
+  lines:
+  - 3
+  - 3
+- path: tests/middleware/test_base.py
+  lines:
+  - 10
+  - 10
+- path: tests/middleware/test_base.py
+  lines:
+  - 199
+  - 199
+- path: tests/middleware/test_middleware.py
+  lines:
+  - 1
+  - 1
+- path: tests/middleware/test_middleware.py
+  lines:
+  - 4
+  - 5
+- path: tests/middleware/test_middleware.py
+  lines:
+  - 6
+  - 6
+- path: tests/middleware/test_middleware.py
+  lines:
+  - 8
+  - 10
+- path: tests/test_applications.py
+  lines:
+  - 3
+  - 3
+- path: tests/test_applications.py
+  lines:
+  - 18
+  - 18
+- path: tests/test_applications.py
+  lines:
+  - 502
+  - 503
+- path: tests/test_applications.py
+  lines:
+  - 512
+  - 513
+- path: tests/test_authentication.py
+  lines:
+  - 18
+  - 18
+- path: tests/test_authentication.py
+  lines:
+  - 330
+  - 330
+fix_kind: code

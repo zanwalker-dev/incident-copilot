@@ -1,0 +1,4 @@
+status: labeled
+category: lint
+accepted_categories: []
+note: 'doc-builder style --check: 1 arquivo de docstring precisa ser reformatado'

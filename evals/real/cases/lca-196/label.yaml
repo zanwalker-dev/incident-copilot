@@ -1,0 +1,6 @@
+status: labeled
+category: dependency
+accepted_categories:
+- type_error
+note: 'TypeError: OneHotEncoder não aceita mais ''sparse'' (API nova do scikit-learn)
+  em spektral/datasets/tudataset.py'

@@ -1,0 +1,7 @@
+id: lca-155
+files:
+- path: tests/scripts/check_requirements.py
+  lines:
+  - 49
+  - 49
+fix_kind: test_only

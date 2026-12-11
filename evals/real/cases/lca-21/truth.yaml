@@ -1,0 +1,7 @@
+id: lca-21
+files:
+- path: mindsdb/__main__.py
+  lines:
+  - 37
+  - 37
+fix_kind: code

@@ -1,0 +1,4 @@
+status: labeled
+category: lint
+accepted_categories: []
+note: 'lint (pyflakes): variável local filter_private atribuída e não usada em tests/test_octodns_processor_filter.py'

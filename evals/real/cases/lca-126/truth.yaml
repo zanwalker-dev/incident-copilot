@@ -1,0 +1,127 @@
+id: lca-126
+files:
+- path: packages/google-ai-generativelanguage/google/ai/generativelanguage_v1beta/types/retriever.py
+  lines:
+  - 91
+  - 91
+- path: packages/google-ai-generativelanguage/google/ai/generativelanguage_v1beta/types/retriever.py
+  lines:
+  - 318
+  - 318
+- path: packages/google-ai-generativelanguage/google/ai/generativelanguage_v1beta3/services/permission_service/async_client.py
+  lines:
+  - 308
+  - 308
+- path: packages/google-ai-generativelanguage/google/ai/generativelanguage_v1beta3/services/permission_service/async_client.py
+  lines:
+  - 310
+  - 310
+- path: packages/google-ai-generativelanguage/google/ai/generativelanguage_v1beta3/services/permission_service/async_client.py
+  lines:
+  - 312
+  - 312
+- path: packages/google-ai-generativelanguage/google/ai/generativelanguage_v1beta3/services/permission_service/async_client.py
+  lines:
+  - 435
+  - 435
+- path: packages/google-ai-generativelanguage/google/ai/generativelanguage_v1beta3/services/permission_service/async_client.py
+  lines:
+  - 437
+  - 437
+- path: packages/google-ai-generativelanguage/google/ai/generativelanguage_v1beta3/services/permission_service/async_client.py
+  lines:
+  - 439
+  - 439
+- path: packages/google-ai-generativelanguage/google/ai/generativelanguage_v1beta3/services/permission_service/async_client.py
+  lines:
+  - 685
+  - 685
+- path: packages/google-ai-generativelanguage/google/ai/generativelanguage_v1beta3/services/permission_service/async_client.py
+  lines:
+  - 687
+  - 687
+- path: packages/google-ai-generativelanguage/google/ai/generativelanguage_v1beta3/services/permission_service/async_client.py
+  lines:
+  - 689
+  - 689
+- path: packages/google-ai-generativelanguage/google/ai/generativelanguage_v1beta3/services/permission_service/client.py
+  lines:
+  - 545
+  - 545
+- path: packages/google-ai-generativelanguage/google/ai/generativelanguage_v1beta3/services/permission_service/client.py
+  lines:
+  - 547
+  - 547
+- path: packages/google-ai-generativelanguage/google/ai/generativelanguage_v1beta3/services/permission_service/client.py
+  lines:
+  - 549
+  - 549
+- path: packages/google-ai-generativelanguage/google/ai/generativelanguage_v1beta3/services/permission_service/client.py
+  lines:
+  - 672
+  - 672
+- path: packages/google-ai-generativelanguage/google/ai/generativelanguage_v1beta3/services/permission_service/client.py
+  lines:
+  - 674
+  - 674
+- path: packages/google-ai-generativelanguage/google/ai/generativelanguage_v1beta3/services/permission_service/client.py
+  lines:
+  - 676
+  - 676
+- path: packages/google-ai-generativelanguage/google/ai/generativelanguage_v1beta3/services/permission_service/client.py
+  lines:
+  - 922
+  - 922
+- path: packages/google-ai-generativelanguage/google/ai/generativelanguage_v1beta3/services/permission_service/client.py
+  lines:
+  - 924
+  - 924
+- path: packages/google-ai-generativelanguage/google/ai/generativelanguage_v1beta3/services/permission_service/client.py
+  lines:
+  - 926
+  - 926
+- path: packages/google-ai-generativelanguage/google/ai/generativelanguage_v1beta3/services/permission_service/transports/rest.py
+  lines:
+  - 398
+  - 398
+- path: packages/google-ai-generativelanguage/google/ai/generativelanguage_v1beta3/services/permission_service/transports/rest.py
+  lines:
+  - 400
+  - 400
+- path: packages/google-ai-generativelanguage/google/ai/generativelanguage_v1beta3/services/permission_service/transports/rest.py
+  lines:
+  - 402
+  - 402
+- path: packages/google-ai-generativelanguage/google/ai/generativelanguage_v1beta3/services/permission_service/transports/rest.py
+  lines:
+  - 595
+  - 595
+- path: packages/google-ai-generativelanguage/google/ai/generativelanguage_v1beta3/services/permission_service/transports/rest.py
+  lines:
+  - 597
+  - 597
+- path: packages/google-ai-generativelanguage/google/ai/generativelanguage_v1beta3/services/permission_service/transports/rest.py
+  lines:
+  - 599
+  - 599
+- path: packages/google-ai-generativelanguage/google/ai/generativelanguage_v1beta3/services/permission_service/transports/rest.py
+  lines:
+  - 894
+  - 894
+- path: packages/google-ai-generativelanguage/google/ai/generativelanguage_v1beta3/services/permission_service/transports/rest.py
+  lines:
+  - 896
+  - 896
+- path: packages/google-ai-generativelanguage/google/ai/generativelanguage_v1beta3/services/permission_service/transports/rest.py
+  lines:
+  - 898
+  - 898
+- path: packages/google-ai-generativelanguage/google/ai/generativelanguage_v1beta3/types/permission.py
+  lines:
+  - 44
+  - 45
+- path: packages/google-ai-generativelanguage/google/ai/generativelanguage_v1beta3/types/permission.py
+  lines:
+  - 47
+  - 47
+fix_kind: code

@@ -1,0 +1,4 @@
+status: fora_da_taxonomia
+category: null
+accepted_categories: []
+note: build do Sphinx com -W falha por avisos em docstrings de google-ai-generativelanguage

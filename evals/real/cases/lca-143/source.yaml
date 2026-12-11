@@ -1,0 +1,7 @@
+repo_owner: encode
+repo_name: starlette
+head_branch: master
+sha_fail: cc0b066c05947c2a356d063d0137685205709c3e
+sha_success: 866a15f79c7f15b5dba695ed2180922b7191a19e
+commit_link: https://github.com/encode/starlette/tree/cc0b066c05947c2a356d063d0137685205709c3e
+difficulty: 3

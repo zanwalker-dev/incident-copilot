@@ -1,0 +1,7 @@
+id: lca-37
+files:
+- path: sky/resources.py
+  lines:
+  - 839
+  - 840
+fix_kind: code

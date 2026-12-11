@@ -1,0 +1,15 @@
+id: lca-29
+files:
+- path: cloudinit/distros/__init__.py
+  lines:
+  - 154
+  - 154
+- path: cloudinit/distros/__init__.py
+  lines:
+  - 158
+  - 158
+- path: cloudinit/sources/DataSourceCloudStack.py
+  lines:
+  - 302
+  - 311
+fix_kind: code

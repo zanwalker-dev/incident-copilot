@@ -1,0 +1,7 @@
+repo_owner: encode
+repo_name: httpx
+head_branch: network-options
+sha_fail: 83b5e4bf130d204fbb25b26a341c62aee4fc2d0f
+sha_success: 913ea35324c99c2052331008ea8a4b8037e5b4cb
+commit_link: https://github.com/encode/httpx/tree/83b5e4bf130d204fbb25b26a341c62aee4fc2d0f
+difficulty: 0

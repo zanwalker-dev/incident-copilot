@@ -1,0 +1,47 @@
+id: lca-195
+files:
+- path: src/cowrie/output/oraclecloud.py
+  lines:
+  - 2
+  - 3
+- path: src/cowrie/output/oraclecloud.py
+  lines:
+  - 5
+  - 5
+- path: src/cowrie/output/oraclecloud.py
+  lines:
+  - 7
+  - 7
+- path: src/cowrie/output/oraclecloud.py
+  lines:
+  - 9
+  - 10
+- path: src/cowrie/output/oraclecloud.py
+  lines:
+  - 20
+  - 21
+- path: src/cowrie/output/oraclecloud.py
+  lines:
+  - 24
+  - 24
+- path: src/cowrie/output/oraclecloud.py
+  lines:
+  - 27
+  - 27
+- path: src/cowrie/output/oraclecloud.py
+  lines:
+  - 53
+  - 53
+- path: src/cowrie/output/oraclecloud.py
+  lines:
+  - 58
+  - 58
+- path: src/cowrie/output/oraclecloud.py
+  lines:
+  - 61
+  - 61
+- path: src/cowrie/output/oraclecloud.py
+  lines:
+  - 66
+  - 66
+fix_kind: code

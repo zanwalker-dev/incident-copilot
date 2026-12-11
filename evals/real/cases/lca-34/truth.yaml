@@ -1,0 +1,23 @@
+id: lca-34
+files:
+- path: sky/backends/cloud_vm_ray_backend.py
+  lines:
+  - 4560
+  - 4562
+- path: sky/backends/cloud_vm_ray_backend.py
+  lines:
+  - 4567
+  - 4567
+- path: sky/backends/cloud_vm_ray_backend.py
+  lines:
+  - 4677
+  - 4677
+- path: sky/data/sky_csync.py
+  lines:
+  - 254
+  - 254
+- path: sky/data/storage.py
+  lines:
+  - 822
+  - 822
+fix_kind: code

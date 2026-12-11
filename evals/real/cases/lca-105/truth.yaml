@@ -1,0 +1,15 @@
+id: lca-105
+files:
+- path: httpx/_client.py
+  lines:
+  - 167
+  - 167
+- path: httpx/_client.py
+  lines:
+  - 633
+  - 633
+- path: httpx/_client.py
+  lines:
+  - 1378
+  - 1378
+fix_kind: code

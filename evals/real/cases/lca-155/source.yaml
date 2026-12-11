@@ -1,0 +1,7 @@
+repo_owner: mindsdb
+repo_name: mindsdb
+head_branch: fix-dep-llama
+sha_fail: e5b5fcb646e6fa9cab60fb4fff930888149b88fe
+sha_success: f8af681554f58ff4cc12e4c3a96421ac89377322
+commit_link: https://github.com/mindsdb/mindsdb/tree/e5b5fcb646e6fa9cab60fb4fff930888149b88fe
+difficulty: 1

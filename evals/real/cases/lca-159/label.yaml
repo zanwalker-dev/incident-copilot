@@ -1,0 +1,7 @@
+status: labeled
+category: import_error
+accepted_categories:
+- lint
+- test_assertion
+note: 'NameError: get_layout_engine não importado em seaborn/_core/plot.py (build
+  de docs, flake8 F821 e testes)'

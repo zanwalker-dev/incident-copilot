@@ -1,0 +1,7 @@
+id: lca-24
+files:
+- path: tests/unittests/sources/test_wsl.py
+  lines:
+  - 10
+  - 10
+fix_kind: test_only

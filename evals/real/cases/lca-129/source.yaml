@@ -1,0 +1,7 @@
+repo_owner: huggingface
+repo_name: accelerate
+head_branch: AjayP13-patch-1
+sha_fail: 028ad1efee2c41691d78e5a4de90ebd6f8236cad
+sha_success: 9ff59024aee19e24948401eb8cc7057602592b49
+commit_link: https://github.com/huggingface/accelerate/tree/028ad1efee2c41691d78e5a4de90ebd6f8236cad
+difficulty: 0

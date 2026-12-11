@@ -1,0 +1,4 @@
+status: labeled
+category: lint
+accepted_categories: []
+note: pre-commit black reformatou tests/core/tests/test_admin_integration.py

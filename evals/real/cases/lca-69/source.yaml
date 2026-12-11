@@ -1,0 +1,7 @@
+repo_owner: optuna
+repo_name: optuna
+head_branch: unifiy-implementation-of-fast-nondominated-sort
+sha_fail: 3137ef65975fc93e9e82b130e545028223cef408
+sha_success: a4cd1cd2d275d5163bcbbb4cb29b3cf378789e99
+commit_link: https://github.com/optuna/optuna/tree/3137ef65975fc93e9e82b130e545028223cef408
+difficulty: 0

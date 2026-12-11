@@ -1,0 +1,4 @@
+status: labeled
+category: lint
+accepted_categories: []
+note: 'flake8 F401: copy.deepcopy importado e não usado em tests/core/tests/test_resources/test_resources.py'

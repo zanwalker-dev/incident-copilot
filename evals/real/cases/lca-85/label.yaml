@@ -1,0 +1,4 @@
+status: labeled
+category: lint
+accepted_categories: []
+note: 'flake8 E501: linha longa demais em import_export/resources.py'

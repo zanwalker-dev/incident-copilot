@@ -1,0 +1,7 @@
+repo_owner: mwaskom
+repo_name: seaborn
+head_branch: plot/layout_rect
+sha_fail: 2201be21886bb82201f3c3487f5f1468f6e6ac81
+sha_success: 596ad4f85f31f39bcedd2fbca935647b1a2fdf84
+commit_link: https://github.com/mwaskom/seaborn/tree/2201be21886bb82201f3c3487f5f1468f6e6ac81
+difficulty: 2

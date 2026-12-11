@@ -1,0 +1,7 @@
+repo_owner: pylint-dev
+repo_name: pylint
+head_branch: nested-min-max-matrix
+sha_fail: fc6215f93ad9e2be8a32dc18b75a3f5bf6381a16
+sha_success: f9dc6c814fa1fae3ef9f68b3e906a550e27238b2
+commit_link: https://github.com/pylint-dev/pylint/tree/fc6215f93ad9e2be8a32dc18b75a3f5bf6381a16
+difficulty: 0

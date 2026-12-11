@@ -1,0 +1,4 @@
+status: labeled
+category: lint
+accepted_categories: []
+note: pre-commit pyupgrade reescreveu tests/common.py; black também falha

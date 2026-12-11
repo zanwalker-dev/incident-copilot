@@ -1,0 +1,4 @@
+status: labeled
+category: lint
+accepted_categories: []
+note: 'ruff F401: typing.Optional importado e não usado em src/diffusers/loaders/ip_adapter.py'

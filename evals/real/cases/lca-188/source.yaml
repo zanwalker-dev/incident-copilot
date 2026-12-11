@@ -1,0 +1,7 @@
+repo_owner: openvinotoolkit
+repo_name: open_model_zoo
+head_branch: fix-precommit
+sha_fail: ce191b811e255722bfb4f5c2c7c30bcb7a4a3d59
+sha_success: 1fccafa2c313ef5e643b133062f43f02a6f7d56d
+commit_link: https://github.com/openvinotoolkit/open_model_zoo/tree/ce191b811e255722bfb4f5c2c7c30bcb7a4a3d59
+difficulty: 0

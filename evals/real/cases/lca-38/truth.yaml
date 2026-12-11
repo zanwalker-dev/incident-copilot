@@ -1,0 +1,35 @@
+id: lca-38
+files:
+- path: beetsplug/advancedrewrite.py
+  lines:
+  - 164
+  - 164
+- path: beetsplug/edit.py
+  lines:
+  - 26
+  - 26
+- path: beetsplug/edit.py
+  lines:
+  - 158
+  - 159
+- path: beetsplug/edit.py
+  lines:
+  - 241
+  - 252
+- path: beetsplug/edit.py
+  lines:
+  - 257
+  - 257
+- path: beetsplug/edit.py
+  lines:
+  - 266
+  - 266
+- path: beetsplug/web/__init__.py
+  lines:
+  - 339
+  - 339
+- path: docs/changelog.rst
+  lines:
+  - 281
+  - 281
+fix_kind: code

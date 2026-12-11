@@ -1,0 +1,4 @@
+status: labeled
+category: type_error
+accepted_categories: []
+note: 'mypy [assignment]: tipo incompatível (Quantile em variável Mean) em river/anomaly/sad.py'

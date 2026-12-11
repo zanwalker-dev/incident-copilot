@@ -1,0 +1,7 @@
+repo_owner: encode
+repo_name: starlette
+head_branch: asgi-pathsend
+sha_fail: 58c7cde15084b1c07373c00028dbd19b85fd5e1b
+sha_success: 30989e02ea6147be67dd5b520d6e328ce96ecec1
+commit_link: https://github.com/encode/starlette/tree/58c7cde15084b1c07373c00028dbd19b85fd5e1b
+difficulty: 2

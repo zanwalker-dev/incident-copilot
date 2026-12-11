@@ -1,0 +1,4 @@
+status: labeled
+category: lint
+accepted_categories: []
+note: 'yapf --diff: espaço em branco no fim da linha em sky/data/storage.py'

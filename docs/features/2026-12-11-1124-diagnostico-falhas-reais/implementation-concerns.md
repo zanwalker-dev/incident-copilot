@@ -22,3 +22,18 @@ Registro de riscos, dúvidas e desvios. Cada item tem status `aberto`, `resolvid
   - O holdout f021 continua com acerto total.
 - Relatórios: `reports/f0a20893d598-meta_muse-ember-1.1_free/` e `reports/5706d35b88bc-meta_muse-ember-1.1_free/`. O relatório v3 continua como histórico.
 - **Status:** registrado
+
+### C03 — Rótulos dos casos reais
+- **Tipo:** registro
+- **Descrição:** em 2026-12-11, todos os 68 casos foram rotulados, sem amostra. O rótulo foi lido do log montado, com o diff da correção como apoio nos casos ambíguos. O André aprovou o gabarito, os rótulos e a divisão antes de qualquer chamada ao modelo.
+- **Rótulos:**
+  - lint: 43;
+  - test_assertion: 11;
+  - type_error: 4;
+  - import_error: 4;
+  - dependency: 3;
+  - fora da taxonomia: 3 (lca-68, lca-108 e lca-126);
+  - casos com categorias aceitas além da principal: 10.
+- **Divisão:** 20 casos em dev e 48 em teste. O único repositório com casos dos dois lados é o `encode/starlette`.
+- **Tabela:** `rotulos-revisao.md`.
+- **Status:** registrado

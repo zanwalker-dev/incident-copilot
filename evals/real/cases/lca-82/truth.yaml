@@ -1,0 +1,7 @@
+id: lca-82
+files:
+- path: tests/core/tests/test_admin_integration.py
+  lines:
+  - 683
+  - 683
+fix_kind: test_only

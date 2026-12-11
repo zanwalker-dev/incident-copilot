@@ -1,0 +1,7 @@
+repo_owner: googleapis
+repo_name: google-cloud-python
+head_branch: owl-bot-copy-packages-google-ai-generativelanguage
+sha_fail: 99ad8a351bb884f1e398c1d85c62d6b6e0bdd67e
+sha_success: fba9d4b774cc6158768b3b503c43f72c005edfce
+commit_link: https://github.com/googleapis/google-cloud-python/tree/99ad8a351bb884f1e398c1d85c62d6b6e0bdd67e
+difficulty: 0

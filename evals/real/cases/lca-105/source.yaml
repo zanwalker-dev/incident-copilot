@@ -1,0 +1,7 @@
+repo_owner: encode
+repo_name: httpx
+head_branch: cookie-persistence-option
+sha_fail: aa8a42bcf03f3b89575a9cce2f8af715a5121c59
+sha_success: 841f11c1a93299b9032d18d0bb5d112421149336
+commit_link: https://github.com/encode/httpx/tree/aa8a42bcf03f3b89575a9cce2f8af715a5121c59
+difficulty: 3

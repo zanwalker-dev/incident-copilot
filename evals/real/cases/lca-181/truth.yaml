@@ -1,0 +1,27 @@
+id: lca-181
+files:
+- path: tests/base_backend_test.py
+  lines:
+  - 1006
+  - 1008
+- path: tests/commandnotfound_plugin/commandnotfound.py
+  lines:
+  - 10
+  - 10
+- path: tests/commands_test.py
+  lines:
+  - 115
+  - 118
+- path: tests/room_plugin/roomtest.py
+  lines:
+  - 16
+  - 16
+- path: tests/room_plugin/roomtest.py
+  lines:
+  - 19
+  - 19
+- path: tests/room_plugin/roomtest.py
+  lines:
+  - 22
+  - 22
+fix_kind: test_only

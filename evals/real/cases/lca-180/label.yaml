@@ -1,0 +1,4 @@
+status: labeled
+category: lint
+accepted_categories: []
+note: 'black --check: errbot/core_plugins/vcheck.py seria reformatado'

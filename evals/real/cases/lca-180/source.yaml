@@ -1,0 +1,7 @@
+repo_owner: errbotio
+repo_name: errbot
+head_branch: fix/tests
+sha_fail: a14be35a9de01a87991618a5dbd6b96470d0f799
+sha_success: 6b0e6cdab6d1fe6349eb5701d950f7dba870b103
+commit_link: https://github.com/errbotio/errbot/tree/a14be35a9de01a87991618a5dbd6b96470d0f799
+difficulty: 0

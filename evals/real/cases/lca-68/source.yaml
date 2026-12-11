@@ -1,0 +1,7 @@
+repo_owner: optuna
+repo_name: optuna
+head_branch: doc/remove-motpe-sampler-and-add-its-description-to-tpe-sampler
+sha_fail: 0b08b8e82f8e67d89dd4335e63ecd95ab6f5f048
+sha_success: c0834a225b9fb703b6aacb789dd822f1b4c8dd21
+commit_link: https://github.com/optuna/optuna/tree/0b08b8e82f8e67d89dd4335e63ecd95ab6f5f048
+difficulty: 0

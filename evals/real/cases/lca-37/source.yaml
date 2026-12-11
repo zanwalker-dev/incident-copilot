@@ -1,0 +1,7 @@
+repo_owner: skypilot-org
+repo_name: skypilot
+head_branch: master
+sha_fail: c3f4fe9eefdb297183b6d51bfc305e40feeec358
+sha_success: 9cce23f0c62739e41b45abafccc619962de6db64
+commit_link: https://github.com/skypilot-org/skypilot/tree/c3f4fe9eefdb297183b6d51bfc305e40feeec358
+difficulty: 0

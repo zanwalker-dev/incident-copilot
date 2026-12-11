@@ -1,0 +1,15 @@
+id: lca-106
+files:
+- path: httpx/_config.py
+  lines:
+  - 15
+  - 15
+- path: httpx/_transports/default.py
+  lines:
+  - 35
+  - 35
+- path: httpx/_transports/default.py
+  lines:
+  - 37
+  - 37
+fix_kind: code

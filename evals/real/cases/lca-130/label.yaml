@@ -1,0 +1,4 @@
+status: labeled
+category: lint
+accepted_categories: []
+note: 'ruff I001: imports fora de ordem em src/accelerate/utils/fsdp_utils.py'

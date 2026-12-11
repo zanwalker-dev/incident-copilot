@@ -1,0 +1,7 @@
+repo_owner: canonical
+repo_name: cloud-init
+head_branch: wsl-datasource
+sha_fail: f18f82de3e0270f6dfddf22f1f487104b2428e35
+sha_success: a56c2fa8719ba2bffef04b4355cd5fd459eb946e
+commit_link: https://github.com/canonical/cloud-init/tree/f18f82de3e0270f6dfddf22f1f487104b2428e35
+difficulty: 0

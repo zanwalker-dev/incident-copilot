@@ -1,0 +1,31 @@
+id: lca-96
+files:
+- path: composer/callbacks/eval_output_logging_callback.py
+  lines:
+  - 10
+  - 10
+- path: composer/callbacks/eval_output_logging_callback.py
+  lines:
+  - 60
+  - 60
+- path: composer/callbacks/eval_output_logging_callback.py
+  lines:
+  - 69
+  - 75
+- path: composer/callbacks/eval_output_logging_callback.py
+  lines:
+  - 78
+  - 78
+- path: composer/callbacks/eval_output_logging_callback.py
+  lines:
+  - 87
+  - 90
+- path: composer/callbacks/eval_output_logging_callback.py
+  lines:
+  - 93
+  - 98
+- path: composer/datasets/in_context_learning_evaluation.py
+  lines:
+  - 13
+  - 13
+fix_kind: code

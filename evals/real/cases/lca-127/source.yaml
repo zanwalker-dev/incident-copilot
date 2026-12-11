@@ -1,0 +1,7 @@
+repo_owner: huggingface
+repo_name: accelerate
+head_branch: main
+sha_fail: 44b56e01683771fb4ca583f9ea57c67dcee8e779
+sha_success: 90bb882770fafc8db2fabc7fe58f446e12b55d77
+commit_link: https://github.com/huggingface/accelerate/tree/44b56e01683771fb4ca583f9ea57c67dcee8e779
+difficulty: 0

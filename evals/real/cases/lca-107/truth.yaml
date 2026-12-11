@@ -1,0 +1,7 @@
+id: lca-107
+files:
+- path: httpx/_client.py
+  lines:
+  - 1458
+  - 1459
+fix_kind: code

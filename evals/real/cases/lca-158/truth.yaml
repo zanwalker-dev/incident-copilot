@@ -1,0 +1,7 @@
+id: lca-158
+files:
+- path: tests/test_categorical.py
+  lines:
+  - 2081
+  - 2081
+fix_kind: test_only

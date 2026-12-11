@@ -1,0 +1,4 @@
+status: labeled
+category: dependency
+accepted_categories: []
+note: 'deptry DEP002: type_infer declarado em requirements.txt mas não usado no código'

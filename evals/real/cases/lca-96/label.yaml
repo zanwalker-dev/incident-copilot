@@ -1,0 +1,5 @@
+status: labeled
+category: import_error
+accepted_categories:
+- dependency
+note: 'ModuleNotFoundError: transformers importado em composer/datasets/in_context_learning_evaluation.py'

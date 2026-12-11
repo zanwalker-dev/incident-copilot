@@ -1,0 +1,7 @@
+repo_owner: canonical
+repo_name: cloud-init
+head_branch: main
+sha_fail: 55d2e8d4abb024997be878797d5625effad65d43
+sha_success: 9b3b3632cb86b74b79ed2b1fb3672a9f50604992
+commit_link: https://github.com/canonical/cloud-init/tree/55d2e8d4abb024997be878797d5625effad65d43
+difficulty: 1

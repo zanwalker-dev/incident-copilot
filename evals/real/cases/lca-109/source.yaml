@@ -1,0 +1,7 @@
+repo_owner: encode
+repo_name: httpx
+head_branch: add-ssl-context-argument
+sha_fail: 897a5deb406b53ea2f4675cdf0c2f1fa93fc6238
+sha_success: 88f2ab747c4630e1c8c4454974e4a6e29757e55a
+commit_link: https://github.com/encode/httpx/tree/897a5deb406b53ea2f4675cdf0c2f1fa93fc6238
+difficulty: 0

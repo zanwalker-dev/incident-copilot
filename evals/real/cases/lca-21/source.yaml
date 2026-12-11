@@ -1,0 +1,7 @@
+repo_owner: mindsdb
+repo_name: mindsdb
+head_branch: staging
+sha_fail: 102f918deb2532bb7b825f00258f2c1414cf94da
+sha_success: 1cf75d7a1071fba82d4190725e984e8d55db48fb
+commit_link: https://github.com/mindsdb/mindsdb/tree/102f918deb2532bb7b825f00258f2c1414cf94da
+difficulty: 1

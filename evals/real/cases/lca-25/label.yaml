@@ -1,0 +1,4 @@
+status: labeled
+category: lint
+accepted_categories: []
+note: pylint E0213 no-self-argument (e E1101) em tests/unittests/test_net_activators.py

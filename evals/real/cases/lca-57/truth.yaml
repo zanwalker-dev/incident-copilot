@@ -1,0 +1,11 @@
+id: lca-57
+files:
+- path: tests/common.py
+  lines:
+  - 16
+  - 16
+- path: tests/common.py
+  lines:
+  - 52
+  - 58
+fix_kind: test_only

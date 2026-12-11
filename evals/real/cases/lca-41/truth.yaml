@@ -1,0 +1,15 @@
+id: lca-41
+files:
+- path: beetsplug/listenbrainz.py
+  lines:
+  - 6
+  - 6
+- path: beetsplug/listenbrainz.py
+  lines:
+  - 13
+  - 13
+- path: beetsplug/listenbrainz.py
+  lines:
+  - 104
+  - 104
+fix_kind: code

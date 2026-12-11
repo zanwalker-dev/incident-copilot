@@ -1,0 +1,4 @@
+status: labeled
+category: test_assertion
+accepted_categories: []
+note: 'pytest: vários testes recebem 404 em vez de 200 após mudança na API de middleware'

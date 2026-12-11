@@ -1,0 +1,5 @@
+status: labeled
+category: test_assertion
+accepted_categories: []
+note: 'pytest: testes de cookies falham (KeyError e assert) em tests/client/test_cookies.py
+  e test_redirects.py'

@@ -1,0 +1,4 @@
+status: labeled
+category: test_assertion
+accepted_categories: []
+note: 'pytest: AttributeError ''has_calls'' não é asserção válida de mock em tests/test_websockets.py'

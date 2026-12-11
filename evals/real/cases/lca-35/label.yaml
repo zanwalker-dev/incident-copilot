@@ -1,0 +1,4 @@
+status: labeled
+category: lint
+accepted_categories: []
+note: 'pylint C0301: linha longa demais em sky/resources.py'
