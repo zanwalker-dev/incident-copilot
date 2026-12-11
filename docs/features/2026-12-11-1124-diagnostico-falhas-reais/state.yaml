@@ -1,0 +1,13 @@
+feature: diagnostico-falhas-reais
+folder: docs/features/2026-12-11-1124-diagnostico-falhas-reais
+phase: design
+status: em_andamento
+updated_at: "2026-12-11T11:27:25-03:00"
+branch: feature/diagnostico-falhas-reais
+artifacts:
+  design.md: rascunho
+  plan.md: pendente
+  implementation-concerns.md: pendente
+  review.md: pendente
+  completion.md: pendente
+next_step: "Aprovação do design pelo André"

@@ -1,0 +1,8 @@
+- at: "2026-12-11T11:24:02-03:00"
+  phase: design
+  event: design_criado
+  summary: "Rascunho do design da etapa 2 (falhas reais do dataset CI builds repair), caminho B com download e cache, divisão dev/teste e plano de análise pré-registrado"
+- at: "2026-12-11T11:27:25-03:00"
+  phase: design
+  event: revisao_do_construtor
+  summary: "Revisão do construtor sem dúvidas importantes; 5 decisões menores registradas na seção 9"
