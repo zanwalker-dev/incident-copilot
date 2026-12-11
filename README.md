@@ -2,7 +2,7 @@
 
 Copiloto de incidentes e CI/CD: diante de uma falha de CI ou de um alerta, investiga logs, commits e documentação, explica a causa provável com evidências e propõe um PR de correção para aprovação humana.
 
-> **Status:** em fase inicial. Ainda não há código; a especificação está em [`docs/spec.md`](docs/spec.md).
+> **Status:** diagnóstico offline funcional (CLI `collect`, `diagnose` e `eval`, com modos replay/record/live e avaliação go/no-go). A especificação está em [`docs/spec.md`](docs/spec.md).
 
 ## Objetivo
 
@@ -75,6 +75,23 @@ Em `replay`, uma gravação ausente encerra com código 1.
 
 Regerar as gravações sintéticas dos testes (sem rede):
 `uv run python scripts/make_test_recordings.py`.
+
+## Resultados
+
+Viabilidade em falhas sintéticas (não é uma medida de acurácia geral). Modelo `meta/muse-ember-1.1:free`, 20 falhas sintéticas do repositório cobaia:
+
+- Acerto de categoria: 95%
+- Arquivo suspeito no topo: 95%
+- Veredito: **go** (limiares: categoria >= 70% e arquivo no topo >= 60%)
+
+Relatório completo: [`reports/c4ff8232f58b-meta_muse-ember-1.1_free/report.md`](reports/c4ff8232f58b-meta_muse-ember-1.1_free/report.md).
+
+Ressalvas:
+
+- O dataset é pequeno e plantado pelo próprio autor: uma mudança por falha, com o diff incluso no contexto.
+- O modelo e o `max_tokens` foram escolhidos usando 3 dos 20 casos (f001, f011 e f015), que também entram na avaliação.
+- Com n=20, a incerteza é de cerca de ±10 pontos percentuais.
+- A latência vem de uma única rodada em modo `record`; as respostas repetidas em `replay` não têm latência real.
 
 ## Limites
 
