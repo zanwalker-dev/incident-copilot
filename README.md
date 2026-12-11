@@ -2,7 +2,7 @@
 
 Copiloto de incidentes e CI/CD: diante de uma falha de CI ou de um alerta, investiga logs, commits e documentação, explica a causa provável com evidências e propõe um PR de correção para aprovação humana.
 
-> **Status:** diagnóstico offline funcional (CLI `collect`, `diagnose` e `eval`, com modos replay/record/live e avaliação go/no-go). A especificação está em [`docs/spec.md`](docs/spec.md).
+> **Status:** diagnóstico offline funcional (CLI `collect`, `diagnose` e `eval`, com modos replay/record/live e avaliação go/no-go), avaliado também em 48 falhas reais de projetos públicos (veja "Avaliação em falhas reais"). A especificação está em [`docs/spec.md`](docs/spec.md).
 
 ## Objetivo
 
@@ -78,7 +78,7 @@ Regerar as gravações sintéticas dos testes (sem rede):
 
 ## Resultados
 
-Viabilidade em falhas sintéticas (não é uma medida de acurácia geral). Modelo `meta/muse-ember-1.1:free`, 20 falhas sintéticas do repositório cobaia:
+Viabilidade em falhas sintéticas, com o prompt v3, mantida como histórico. Não é uma medida de acurácia geral. Modelo `meta/muse-ember-1.1:free`, 20 falhas sintéticas do repositório cobaia:
 
 - Acerto de categoria: 95%
 - Arquivo suspeito no topo: 95%
@@ -87,6 +87,12 @@ Viabilidade em falhas sintéticas (não é uma medida de acurácia geral). Model
 Relatório completo: [`reports/c4ff8232f58b-meta_muse-ember-1.1_free/report.md`](reports/c4ff8232f58b-meta_muse-ember-1.1_free/report.md).
 
 Caso novo (fora dos 20 e não usado na escolha do modelo): `f021-coupon-code-normalization`, diagnosticado ao vivo com acerto de categoria, arquivo, linha e evidência. Relatório: [`reports/a41ccce75128-meta_muse-ember-1.1_free/report.md`](reports/a41ccce75128-meta_muse-ember-1.1_free/report.md). Os casos novos ficam em `fixtures/holdout/` e não entram nos números acima.
+
+Com o prompt `v5`, os mesmos 20 casos foram regravados como linha de base da avaliação real:
+- com diff: arquivo no topo 95% (19/20) ([relatório](reports/82712df39bb2-meta_muse-ember-1.1_free/report.md));
+- só log: arquivo no topo 65% (13/20) ([relatório](reports/72d3022a7668-meta_muse-ember-1.1_free/report.md)).
+
+O holdout `f021` é um caso só. Com o `v5`, ele acertou de novo categoria, arquivo, linha e evidência (1/1). Com n=1, isso não é uma taxa de acerto.
 
 Ressalvas:
 
@@ -101,7 +107,59 @@ Fonte: dataset [`JetBrains-Research/lca-ci-builds-repair`](https://huggingface.c
 
 Licença: "All the data is collected from repositories published under permissive licenses (MIT, Apache-2.0, BSD-3-Clause, and BSD-2-Clause). The datapoints can be removed upon request." O card não declara licença própria nos metadados. Os dados são usados com atribuição a essa fonte, e pedidos de remoção são atendidos pelo contato `lca@jetbrains.com`, conforme o card.
 
-Resultados: a serem publicados após a rodada de teste.
+Resultados: avaliação descritiva, sem veredito go/no-go. Modelo `meta/muse-ember-1.1:free`, prompt `v5`, condição **só log**: sem diff e sem metadados. O plano de análise ([`evals/real/analysis-plan.md`](evals/real/analysis-plan.md)) e o congelamento do prompt, da configuração, do código e do dataset foram commitados antes da rodada. O gabarito vem do diff da correção, e os rótulos de categoria foram revisados antes de qualquer chamada ao modelo.
+
+São 68 falhas reais de 29 repositórios, divididas em 20 casos de dev, usados para ajustar o prompt (1 iteração), e 48 de teste, rodados uma única vez. Todos os números abaixo são do teste, com intervalo de Wilson de 95%.
+
+| conjunto | n | arquivo no topo | linha próxima (±5) |
+| --- | --- | --- | --- |
+| total | 48 | 83,3% (40/48; IC 70,4–91,3%) | 45,8% (22/48; IC 32,6–59,7%) |
+| correção em código | 36 | 80,6% (29/36; IC 65,0–90,2%) | 47,2% (17/36; IC 32,0–63,0%) |
+| correção só em testes | 12 | 91,7% (11/12; IC 64,6–98,5%) | 41,7% (5/12; IC 19,3–68,0%) |
+| lint | 32 | 84,4% (27/32; IC 68,2–93,1%) | 40,6% (13/32; IC 25,5–57,7%) |
+| não lint | 16 | 81,2% (13/16; IC 57,0–93,4%) | 56,2% (9/16; IC 33,2–76,9%) |
+
+Nos 48 casos, saída inválida foi 0% (0/48) e evidência válida, 100% (48/48). A categoria acertou 97,8% (45/46) dos casos rotulados.
+
+Por dificuldade do dataset, o arquivo no topo acertou:
+
+| dificuldade | casos | acerto | IC |
+| --- | --- | --- | --- |
+| 0 | 21/25 | 84,0% | 65,3–93,6% |
+| 1 | 3/5 | 60,0% | 23,1–88,2% |
+| 2 | 13/14 | 92,9% | 68,5–98,7% |
+| 3 | 3/4 | — | — |
+
+A dificuldade 3 tem n < 5, então não sustenta conclusão.
+
+Comparação de arquivo no topo com as falhas sintéticas, no mesmo prompt `v5`:
+
+| conjunto | arquivo no topo |
+| --- | --- |
+| real, só log | 83,3% (40/48; IC 70,4–91,3%) |
+| sintético, só log | 65,0% (13/20; IC 43,3–81,9%) |
+| sintético, com diff | 95,0% (19/20; IC 76,4–99,1%) |
+
+O real ficou acima do sintético só com log. A explicação provável é que os logs reais, sobretudo os de lint, costumam citar o arquivo da correção. No sintético, o diff valia cerca de 30 pontos.
+
+**Análise de sensibilidade (pré-registrada):** sem os casos do único repositório que também aparece no dev (`encode/starlette`), o arquivo no topo fica em 82,6% (38/46).
+
+**Análise dos erros:** 26 dos 48 casos erraram o arquivo ou a linha, e cada um recebeu um motivo de uma lista fechada, com justificativa (`evals/real/error_analysis.yaml`):
+- **18 casos, causa fora do log.** Em boa parte são formatadores, como black, isort e pyupgrade, que citam só o arquivo, sem a linha. Há também ferramentas que apontam a linha onde o erro aparece, e não a linha corrigida.
+- **4 casos, log cortado pelo orçamento de contexto.**
+- **4 casos, outro.**
+
+O modelo acha o arquivo com frequência, e a linha fica limitada pelo que o log mostra.
+
+Relatório completo: [`reports/real/f917abedf329-meta_muse-ember-1.1_free/report.md`](reports/real/f917abedf329-meta_muse-ember-1.1_free/report.md).
+
+Ressalvas:
+
+- O n é pequeno. Os intervalos são largos e a leitura é descritiva, sem teste de hipótese.
+- O gabarito considera certos todos os arquivos e linhas do diff da correção. Uma correção ampla aumenta as chances de acerto.
+- Em 2 casos (lca-188 e lca-189) o modelo repetiu o arquivo e a linha do log, mas o caminho era relativo a um subdiretório e não casou com o gabarito. Foram contados como erro, porque a regra de comparação não foi mudada depois da rodada.
+- O mesmo ID de modelo gratuito foi atendido por dois provedores (Meta em 32 respostas, Google em 16). Repetir a rodada pode dar números diferentes.
+- O dataset é dominado por lint (43 de 68 casos), por isso o recorte lint × não lint aparece acima.
 
 ## Limites
 
