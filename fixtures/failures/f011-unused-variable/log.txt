@@ -1,0 +1,34 @@
+ci	Lint	﻿2026-12-10T20:52:35.6841533Z ##[group]Run ruff check .
+ci	Lint	2026-12-10T20:52:35.6841868Z ^[[36;1mruff check .^[[0m
+ci	Lint	2026-12-10T20:52:35.6859047Z shell: /usr/bin/bash -e {0}
+ci	Lint	2026-12-10T20:52:35.6859404Z env:
+ci	Lint	2026-12-10T20:52:35.6859679Z   FRETE_CURRENCY: BRL
+ci	Lint	2026-12-10T20:52:35.6859987Z   pythonLocation: /opt/hostedtoolcache/Python/3.12.16/x64
+ci	Lint	2026-12-10T20:52:35.6860373Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib/pkgconfig
+ci	Lint	2026-12-10T20:52:35.6860739Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+ci	Lint	2026-12-10T20:52:35.6861114Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+ci	Lint	2026-12-10T20:52:35.6861448Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+ci	Lint	2026-12-10T20:52:35.6861804Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib
+ci	Lint	2026-12-10T20:52:35.6862102Z ##[endgroup]
+ci	Lint	2026-12-10T20:52:35.6957973Z F841 Local variable `rate` is assigned to but never used
+ci	Lint	2026-12-10T20:52:35.6958421Z   --> src/freight/shipping.py:14:5
+ci	Lint	2026-12-10T20:52:35.6958702Z    |
+ci	Lint	2026-12-10T20:52:35.6958926Z 12 |     if weight_kg <= 0:
+ci	Lint	2026-12-10T20:52:35.6959336Z 13 |         raise ValueError("weight_kg must be positive")
+ci	Lint	2026-12-10T20:52:35.6959635Z 14 |     rate = RATE_PER_KG[region]
+ci	Lint	2026-12-10T20:52:35.6959919Z    |     ^^^^
+ci	Lint	2026-12-10T20:52:35.6960335Z 15 |     total = BASE_FEE[region] + RATE_PER_KG[region] * weight_kg
+ci	Lint	2026-12-10T20:52:35.6960669Z 16 |     if weight_kg > HEAVY_THRESHOLD_KG:
+ci	Lint	2026-12-10T20:52:35.6960924Z    |
+ci	Lint	2026-12-10T20:52:35.6961183Z help: Remove assignment to unused variable `rate`
+ci	Lint	2026-12-10T20:52:35.6961445Z    |
+ci	Lint	2026-12-10T20:52:35.6961662Z 13 |         raise ValueError("weight_kg must be positive")
+ci	Lint	2026-12-10T20:52:35.6961980Z    -     rate = RATE_PER_KG[region]
+ci	Lint	2026-12-10T20:52:35.6962240Z 14 +     RATE_PER_KG[region]
+ci	Lint	2026-12-10T20:52:35.6962738Z 15 |     total = BASE_FEE[region] + RATE_PER_KG[region] * weight_kg
+ci	Lint	2026-12-10T20:52:35.6963054Z    |
+ci	Lint	2026-12-10T20:52:35.6963286Z note: This is an unsafe fix and may change runtime behavior
+ci	Lint	2026-12-10T20:52:35.6963645Z 
+ci	Lint	2026-12-10T20:52:35.6963729Z Found 1 error.
+ci	Lint	2026-12-10T20:52:35.6964057Z 1 unsafe fix available with `--fix --unsafe-fixes`.
+ci	Lint	2026-12-10T20:52:35.6978678Z ##[error]Process completed with exit code 1.

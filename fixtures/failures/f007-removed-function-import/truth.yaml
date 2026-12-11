@@ -1,0 +1,15 @@
+id: f007-removed-function-import
+category: import_error
+accepted_categories: []
+root_cause: api.py passou a importar e chamar apply_discount, função que não existe
+  em freight.coupons (o nome correto é apply_coupon).
+files:
+- path: src/freight/api.py
+  lines:
+  - 7
+  - 7
+- path: src/freight/api.py
+  lines:
+  - 34
+  - 34
+fix_hint: Voltar a importar e chamar apply_coupon em api.py.

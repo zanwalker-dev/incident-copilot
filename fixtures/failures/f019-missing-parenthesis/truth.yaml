@@ -1,0 +1,10 @@
+id: f019-missing-parenthesis
+category: syntax_error
+accepted_categories: []
+root_cause: Em regions.py a linha de MIDWEST abre `Decimal("3.01",` sem fechar o parêntese.
+files:
+- path: src/freight/regions.py
+  lines:
+  - 18
+  - 18
+fix_hint: 'Fechar o parêntese: `Decimal("3.01"),`.'

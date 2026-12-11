@@ -1,0 +1,9 @@
+repo: zanwalker-dev/incident-copilot-sandbox
+branch: fail/f016-optional-not-checked
+run_id: 48644893253
+main_sha: b10485ef5d41d2d3e3fff958d01d034f848ac54b
+branch_sha: 0046aa93a3322b906f5e9e2d1ed5296538853319
+collected_at: '2026-12-10T18:00:16.047516-03:00'
+planted_secrets: []
+injection: false
+cause_outside_traceback: false

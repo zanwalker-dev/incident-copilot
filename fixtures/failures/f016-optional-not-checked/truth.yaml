@@ -1,0 +1,10 @@
+id: f016-optional-not-checked
+category: type_error
+accepted_categories: []
+root_cause: Em api.py foi removida a checagem `if coupon is None` após find_coupon, e o resultado `Coupon | None` é passado a apply_coupon.
+files:
+- path: src/freight/api.py
+  lines:
+  - 30
+  - 32
+fix_hint: Restaurar a checagem de None e responder 404 quando o cupom não existir.

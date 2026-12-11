@@ -1,0 +1,33 @@
+ci	Lint	﻿2026-12-10T20:52:36.8825249Z ##[group]Run ruff check .
+ci	Lint	2026-12-10T20:52:36.8825569Z ^[[36;1mruff check .^[[0m
+ci	Lint	2026-12-10T20:52:36.8864547Z shell: /usr/bin/bash -e {0}
+ci	Lint	2026-12-10T20:52:36.8864810Z env:
+ci	Lint	2026-12-10T20:52:36.8865015Z   FRETE_CURRENCY: BRL
+ci	Lint	2026-12-10T20:52:36.8865317Z   pythonLocation: /opt/hostedtoolcache/Python/3.12.16/x64
+ci	Lint	2026-12-10T20:52:36.8865763Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib/pkgconfig
+ci	Lint	2026-12-10T20:52:36.8866193Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+ci	Lint	2026-12-10T20:52:36.8866611Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+ci	Lint	2026-12-10T20:52:36.8867000Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+ci	Lint	2026-12-10T20:52:36.8867390Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib
+ci	Lint	2026-12-10T20:52:36.8867899Z ##[endgroup]
+ci	Lint	2026-12-10T20:52:36.9004621Z B006 Do not use mutable data structures for parameter defaults
+ci	Lint	2026-12-10T20:52:36.9005092Z   --> src/freight/coupons.py:26:35
+ci	Lint	2026-12-10T20:52:36.9005380Z    |
+ci	Lint	2026-12-10T20:52:36.9005720Z 26 | def list_codes(extra: list[str] = []) -> list[str]:
+ci	Lint	2026-12-10T20:52:36.9006040Z    |                                   ^^
+ci	Lint	2026-12-10T20:52:36.9006311Z 27 |     return [*COUPONS, *extra]
+ci	Lint	2026-12-10T20:52:36.9006553Z    |
+ci	Lint	2026-12-10T20:52:36.9006792Z help: Replace with `None`; initialize within function
+ci	Lint	2026-12-10T20:52:36.9007083Z    |
+ci	Lint	2026-12-10T20:52:36.9007252Z 25 |
+ci	Lint	2026-12-10T20:52:36.9007492Z    - def list_codes(extra: list[str] = []) -> list[str]:
+ci	Lint	2026-12-10T20:52:36.9007865Z 26 + def list_codes(extra: list[str] = None) -> list[str]:
+ci	Lint	2026-12-10T20:52:36.9008182Z 27 +     if extra is None:
+ci	Lint	2026-12-10T20:52:36.9008403Z 28 +         extra = []
+ci	Lint	2026-12-10T20:52:36.9008630Z 29 |     return [*COUPONS, *extra]
+ci	Lint	2026-12-10T20:52:36.9008866Z    |
+ci	Lint	2026-12-10T20:52:36.9009124Z note: This is an unsafe fix and may change runtime behavior
+ci	Lint	2026-12-10T20:52:36.9009366Z 
+ci	Lint	2026-12-10T20:52:36.9009450Z Found 1 error.
+ci	Lint	2026-12-10T20:52:36.9009701Z 1 unsafe fix available with `--fix --unsafe-fixes`.
+ci	Lint	2026-12-10T20:52:36.9028778Z ##[error]Process completed with exit code 1.

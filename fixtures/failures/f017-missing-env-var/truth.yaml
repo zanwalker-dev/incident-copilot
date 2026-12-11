@@ -1,0 +1,10 @@
+id: f017-missing-env-var
+category: config
+accepted_categories: []
+root_cause: 'O bloco `env` com FRETE_CURRENCY: BRL foi removido do job de CI, e a aplicação exige a variável.'
+files:
+- path: .github/workflows/ci.yml
+  lines:
+  - 7
+  - 8
+fix_hint: 'Restaurar `env: FRETE_CURRENCY: BRL` no job do workflow.'

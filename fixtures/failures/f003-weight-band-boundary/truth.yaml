@@ -1,0 +1,10 @@
+id: f003-weight-band-boundary
+category: test_assertion
+accepted_categories: []
+root_cause: A faixa de peso mudou de `weight_kg > HEAVY_THRESHOLD_KG` para `>=`, aplicando a sobretaxa a exatamente 30 kg.
+files:
+- path: src/freight/shipping.py
+  lines:
+  - 15
+  - 15
+fix_hint: Voltar a comparação para `weight_kg > HEAVY_THRESHOLD_KG`.

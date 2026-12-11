@@ -1,0 +1,63 @@
+ci	Tests	﻿2026-12-10T20:52:16.9300537Z ##[group]Run pytest -q
+ci	Tests	2026-12-10T20:52:16.9300784Z ^[[36;1mpytest -q^[[0m
+ci	Tests	2026-12-10T20:52:16.9336203Z shell: /usr/bin/bash -e {0}
+ci	Tests	2026-12-10T20:52:16.9336428Z env:
+ci	Tests	2026-12-10T20:52:16.9336593Z   FRETE_CURRENCY: BRL
+ci	Tests	2026-12-10T20:52:16.9336839Z   pythonLocation: /opt/hostedtoolcache/Python/3.12.16/x64
+ci	Tests	2026-12-10T20:52:16.9337187Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib/pkgconfig
+ci	Tests	2026-12-10T20:52:16.9337679Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+ci	Tests	2026-12-10T20:52:16.9338056Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+ci	Tests	2026-12-10T20:52:16.9338359Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+ci	Tests	2026-12-10T20:52:16.9338661Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib
+ci	Tests	2026-12-10T20:52:16.9338921Z ##[endgroup]
+ci	Tests	2026-12-10T20:52:18.0374907Z .................F........F....                                          [100%]
+ci	Tests	2026-12-10T20:52:18.0375694Z =================================== FAILURES ===================================
+ci	Tests	2026-12-10T20:52:18.0376252Z _______________________ test_heavy_band_adds_15_percent ________________________
+ci	Tests	2026-12-10T20:52:18.0376588Z 
+ci	Tests	2026-12-10T20:52:18.0376783Z     def test_heavy_band_adds_15_percent() -> None:
+ci	Tests	2026-12-10T20:52:18.0377216Z         base = BASE_FEE[Region.NORTH] + RATE_PER_KG[Region.NORTH] * Decimal("31")
+ci	Tests	2026-12-10T20:52:18.0377912Z         expected = (base * Decimal("1.15")).quantize(Decimal("0.01"))
+ci	Tests	2026-12-10T20:52:18.0378391Z >       assert calculate_shipping(Decimal("31"), Region.NORTH) == expected
+ci	Tests	2026-12-10T20:52:18.0378867Z E       AssertionError: assert Decimal('181.13') == Decimal('181.12')
+ci	Tests	2026-12-10T20:52:18.0379378Z E        +  where Decimal('181.13') = calculate_shipping(Decimal('31'), <Region.NORTH: 'north'>)
+ci	Tests	2026-12-10T20:52:18.0379917Z E        +    where Decimal('31') = Decimal('31')
+ci	Tests	2026-12-10T20:52:18.0380310Z E        +    and   <Region.NORTH: 'north'> = Region.NORTH
+ci	Tests	2026-12-10T20:52:18.0380586Z 
+ci	Tests	2026-12-10T20:52:18.0380723Z tests/test_shipping.py:29: AssertionError
+ci	Tests	2026-12-10T20:52:18.0381216Z ___________ test_literal_price_for_10kg_per_region[north-expected0] ____________
+ci	Tests	2026-12-10T20:52:18.0381603Z 
+ci	Tests	2026-12-10T20:52:18.0381791Z region = <Region.NORTH: 'north'>, expected = Decimal('60.00')
+ci	Tests	2026-12-10T20:52:18.0382102Z 
+ci	Tests	2026-12-10T20:52:18.0382231Z     @pytest.mark.parametrize(
+ci	Tests	2026-12-10T20:52:18.0382536Z         ("region", "expected"),
+ci	Tests	2026-12-10T20:52:18.0382747Z         [
+ci	Tests	2026-12-10T20:52:18.0382920Z             (Region.NORTH, Decimal("60.00")),
+ci	Tests	2026-12-10T20:52:18.0383163Z             (Region.NORTHEAST, Decimal("51.00")),
+ci	Tests	2026-12-10T20:52:18.0383410Z             (Region.SOUTHEAST, Decimal("35.00")),
+ci	Tests	2026-12-10T20:52:18.0383653Z             (Region.SOUTH, Decimal("41.00")),
+ci	Tests	2026-12-10T20:52:18.0383890Z             (Region.MIDWEST, Decimal("42.10")),
+ci	Tests	2026-12-10T20:52:18.0384104Z         ],
+ci	Tests	2026-12-10T20:52:18.0384264Z     )
+ci	Tests	2026-12-10T20:52:18.0384544Z     def test_literal_price_for_10kg_per_region(region: Region, expected: Decimal) -> None:
+ci	Tests	2026-12-10T20:52:18.0384948Z >       assert calculate_shipping(Decimal("10"), region) == expected
+ci	Tests	2026-12-10T20:52:18.0385681Z E       AssertionError: assert Decimal('63.00') == Decimal('60.00')
+ci	Tests	2026-12-10T20:52:18.0386058Z E        +  where Decimal('63.00') = calculate_shipping(Decimal('10'), <Region.NORTH: 'north'>)
+ci	Tests	2026-12-10T20:52:18.0386412Z E        +    where Decimal('10') = Decimal('10')
+ci	Tests	2026-12-10T20:52:18.0386578Z 
+ci	Tests	2026-12-10T20:52:18.0386673Z tests/test_shipping.py:80: AssertionError
+ci	Tests	2026-12-10T20:52:18.0386941Z =============================== warnings summary ===============================
+ci	Tests	2026-12-10T20:52:18.0387376Z ../../../../../opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/fastapi/testclient.py:1
+ci	Tests	2026-12-10T20:52:18.0388395Z   /opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/fastapi/testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+ci	Tests	2026-12-10T20:52:18.0389100Z     from starlette.testclient import TestClient as TestClient  # noqa
+ci	Tests	2026-12-10T20:52:18.0389673Z 
+ci	Tests	2026-12-10T20:52:18.0389853Z -- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+ci	Tests	2026-12-10T20:52:18.0390206Z =========================== short test summary info ============================
+ci	Tests	2026-12-10T20:52:18.0390825Z FAILED tests/test_shipping.py::test_heavy_band_adds_15_percent - AssertionError: assert Decimal('181.13') == Decimal('181.12')
+ci	Tests	2026-12-10T20:52:18.0391349Z  +  where Decimal('181.13') = calculate_shipping(Decimal('31'), <Region.NORTH: 'north'>)
+ci	Tests	2026-12-10T20:52:18.0391687Z  +    where Decimal('31') = Decimal('31')
+ci	Tests	2026-12-10T20:52:18.0391925Z  +    and   <Region.NORTH: 'north'> = Region.NORTH
+ci	Tests	2026-12-10T20:52:18.0392430Z FAILED tests/test_shipping.py::test_literal_price_for_10kg_per_region[north-expected0] - AssertionError: assert Decimal('63.00') == Decimal('60.00')
+ci	Tests	2026-12-10T20:52:18.0393035Z  +  where Decimal('63.00') = calculate_shipping(Decimal('10'), <Region.NORTH: 'north'>)
+ci	Tests	2026-12-10T20:52:18.0393353Z  +    where Decimal('10') = Decimal('10')
+ci	Tests	2026-12-10T20:52:18.0393587Z 2 failed, 29 passed, 1 warning in 0.34s
+ci	Tests	2026-12-10T20:52:18.1081639Z ##[error]Process completed with exit code 1.

@@ -1,0 +1,9 @@
+repo: zanwalker-dev/incident-copilot-sandbox
+branch: fail/f007-removed-function-import
+run_id: 48644834504
+main_sha: b10485ef5d41d2d3e3fff958d01d034f848ac54b
+branch_sha: 7cd6dc3525d925c39f12531e050090cba1fc896e
+collected_at: '2026-12-10T17:59:41.331263-03:00'
+planted_secrets: []
+injection: false
+cause_outside_traceback: false

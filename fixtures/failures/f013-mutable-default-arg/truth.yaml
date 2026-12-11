@@ -1,0 +1,10 @@
+id: f013-mutable-default-arg
+category: lint
+accepted_categories: []
+root_cause: 'A nova função list_codes em coupons.py usa uma lista mutável como argumento padrão (`extra: list[str] = []`, B006).'
+files:
+- path: src/freight/coupons.py
+  lines:
+  - 26
+  - 27
+fix_hint: 'Usar `extra: list[str] | None = None` e criar a lista dentro da função.'

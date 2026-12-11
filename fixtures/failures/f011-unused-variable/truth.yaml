@@ -1,0 +1,10 @@
+id: f011-unused-variable
+category: lint
+accepted_categories: []
+root_cause: calculate_shipping atribui a variável `rate` (linha 14) e nunca a usa (F841).
+files:
+- path: src/freight/shipping.py
+  lines:
+  - 14
+  - 14
+fix_hint: Remover a atribuição `rate = RATE_PER_KG[region]`.

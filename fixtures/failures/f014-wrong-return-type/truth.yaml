@@ -1,0 +1,10 @@
+id: f014-wrong-return-type
+category: type_error
+accepted_categories: []
+root_cause: calculate_shipping passou a retornar `float(...)` embora a assinatura declare Decimal.
+files:
+- path: src/freight/shipping.py
+  lines:
+  - 17
+  - 17
+fix_hint: Retornar o Decimal quantizado, sem converter para float.

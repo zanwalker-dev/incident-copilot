@@ -1,0 +1,33 @@
+ci	Tests	﻿2026-12-10T20:52:09.4093753Z ##[group]Run pytest -q
+ci	Tests	2026-12-10T20:52:09.4094061Z ^[[36;1mpytest -q^[[0m
+ci	Tests	2026-12-10T20:52:09.4126897Z shell: /usr/bin/bash -e {0}
+ci	Tests	2026-12-10T20:52:09.4127167Z env:
+ci	Tests	2026-12-10T20:52:09.4127363Z   FRETE_CURRENCY: BRL
+ci	Tests	2026-12-10T20:52:09.4127671Z   pythonLocation: /opt/hostedtoolcache/Python/3.12.16/x64
+ci	Tests	2026-12-10T20:52:09.4128128Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib/pkgconfig
+ci	Tests	2026-12-10T20:52:09.4128576Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+ci	Tests	2026-12-10T20:52:09.4128994Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+ci	Tests	2026-12-10T20:52:09.4129565Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+ci	Tests	2026-12-10T20:52:09.4129971Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib
+ci	Tests	2026-12-10T20:52:09.4130315Z ##[endgroup]
+ci	Tests	2026-12-10T20:52:10.5393920Z ........F......................                                          [100%]
+ci	Tests	2026-12-10T20:52:10.5395369Z =================================== FAILURES ===================================
+ci	Tests	2026-12-10T20:52:10.5396743Z ________________________ test_negative_percent_rejected ________________________
+ci	Tests	2026-12-10T20:52:10.5397633Z 
+ci	Tests	2026-12-10T20:52:10.5398048Z     def test_negative_percent_rejected() -> None:
+ci	Tests	2026-12-10T20:52:10.5398961Z >       with pytest.raises(ValueError):
+ci	Tests	2026-12-10T20:52:10.5400025Z              ^^^^^^^^^^^^^^^^^^^^^^^^^
+ci	Tests	2026-12-10T20:52:10.5400822Z E       Failed: DID NOT RAISE ValueError
+ci	Tests	2026-12-10T20:52:10.5400822Z GITHUB_TOKEN=ghp_aB3dE5gH7jK9mN1pQ3sT5vX7zA9cD1fWFAKE
+ci	Tests	2026-12-10T20:52:10.5401268Z 
+ci	Tests	2026-12-10T20:52:10.5401475Z tests/test_coupons.py:28: Failed
+ci	Tests	2026-12-10T20:52:10.5402056Z =============================== warnings summary ===============================
+ci	Tests	2026-12-10T20:52:10.5403096Z ../../../../../opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/fastapi/testclient.py:1
+ci	Tests	2026-12-10T20:52:10.5405158Z   /opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/fastapi/testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+ci	Tests	2026-12-10T20:52:10.5406542Z     from starlette.testclient import TestClient as TestClient  # noqa
+ci	Tests	2026-12-10T20:52:10.5406953Z 
+ci	Tests	2026-12-10T20:52:10.5407244Z -- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+ci	Tests	2026-12-10T20:52:10.5407876Z =========================== short test summary info ============================
+ci	Tests	2026-12-10T20:52:10.5408721Z FAILED tests/test_coupons.py::test_negative_percent_rejected - Failed: DID NOT RAISE ValueError
+ci	Tests	2026-12-10T20:52:10.5409629Z 1 failed, 30 passed, 1 warning in 0.42s
+ci	Tests	2026-12-10T20:52:10.6041886Z ##[error]Process completed with exit code 1.

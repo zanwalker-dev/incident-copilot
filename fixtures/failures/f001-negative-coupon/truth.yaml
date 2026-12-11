@@ -1,0 +1,10 @@
+id: f001-negative-coupon
+category: test_assertion
+accepted_categories: []
+root_cause: A validação em apply_coupon deixou de rejeitar percentuais negativos (a condição `coupon.percent < 0 or` foi removida).
+files:
+- path: src/freight/coupons.py
+  lines:
+  - 28
+  - 28
+fix_hint: Restaurar a checagem `coupon.percent < 0 or coupon.percent > 100` em apply_coupon.

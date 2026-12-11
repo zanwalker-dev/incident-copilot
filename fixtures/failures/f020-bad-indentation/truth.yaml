@@ -1,0 +1,10 @@
+id: f020-bad-indentation
+category: syntax_error
+accepted_categories: []
+root_cause: Em coupons.py a linha `discounted = ...` de apply_coupon foi indentada com 6 espaços, quebrando a indentação do bloco.
+files:
+- path: src/freight/coupons.py
+  lines:
+  - 32
+  - 32
+fix_hint: Corrigir a indentação para 4 espaços.

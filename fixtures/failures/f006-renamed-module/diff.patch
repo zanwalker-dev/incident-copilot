@@ -1,0 +1,17 @@
+diff --git a/src/freight/coupons.py b/src/freight/discounts.py
+similarity index 100%
+rename from src/freight/coupons.py
+rename to src/freight/discounts.py
+diff --git a/tests/test_coupons.py b/tests/test_coupons.py
+index 0c39594..c05e947 100644
+--- a/tests/test_coupons.py
++++ b/tests/test_coupons.py
+@@ -3,7 +3,7 @@ from decimal import Decimal
+ 
+ import pytest
+ 
+-from freight.coupons import Coupon, apply_coupon, find_coupon
++from freight.discounts import Coupon, apply_coupon, find_coupon
+ 
+ TODAY = date(2026, 1, 15)
+ 

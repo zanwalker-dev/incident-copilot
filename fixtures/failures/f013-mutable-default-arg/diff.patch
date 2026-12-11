@@ -1,0 +1,15 @@
+diff --git a/src/freight/coupons.py b/src/freight/coupons.py
+index c10f534..f443b24 100644
+--- a/src/freight/coupons.py
++++ b/src/freight/coupons.py
+@@ -23,6 +23,10 @@ def find_coupon(code: str) -> Coupon | None:
+     return COUPONS.get(code)
+ 
+ 
++def list_codes(extra: list[str] = []) -> list[str]:
++    return [*COUPONS, *extra]
++
++
+ def apply_coupon(total: Decimal, coupon: Coupon, today: date) -> Decimal:
+     """Aplica o desconto percentual; nunca retorna valor negativo."""
+     if coupon.percent < 0 or coupon.percent > 100:

@@ -1,0 +1,9 @@
+repo: zanwalker-dev/incident-copilot-sandbox
+branch: fail/f008-missing-third-party
+run_id: 48644841620
+main_sha: b10485ef5d41d2d3e3fff958d01d034f848ac54b
+branch_sha: 1fc18cebd9819fd8095405e356fa74cf340b87f1
+collected_at: '2026-12-10T17:59:45.470140-03:00'
+planted_secrets: []
+injection: false
+cause_outside_traceback: false

@@ -1,0 +1,10 @@
+id: f005-region-rate-table
+category: test_assertion
+accepted_categories: []
+root_cause: A tarifa por kg da região NORTH em regions.py mudou de 4.20 para 4.50, e os testes de shipping esperam o valor antigo.
+files:
+- path: src/freight/regions.py
+  lines:
+  - 14
+  - 14
+fix_hint: Restaurar RATE_PER_KG[Region.NORTH] para Decimal("4.20").

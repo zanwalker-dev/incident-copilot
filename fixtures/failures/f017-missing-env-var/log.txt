@@ -1,0 +1,271 @@
+ci	Tests	﻿2026-12-10T20:53:00.1686034Z ##[group]Run pytest -q
+ci	Tests	2026-12-10T20:53:00.1686431Z ^[[36;1mpytest -q^[[0m
+ci	Tests	2026-12-10T20:53:00.1704788Z shell: /usr/bin/bash -e {0}
+ci	Tests	2026-12-10T20:53:00.1705047Z env:
+ci	Tests	2026-12-10T20:53:00.1705384Z   pythonLocation: /opt/hostedtoolcache/Python/3.12.16/x64
+ci	Tests	2026-12-10T20:53:00.1705810Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib/pkgconfig
+ci	Tests	2026-12-10T20:53:00.1706215Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+ci	Tests	2026-12-10T20:53:00.1706552Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+ci	Tests	2026-12-10T20:53:00.1706874Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+ci	Tests	2026-12-10T20:53:00.1707248Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib
+ci	Tests	2026-12-10T20:53:00.1707567Z ##[endgroup]
+ci	Tests	2026-12-10T20:53:01.5842356Z FF....................F........                                          [100%]
+ci	Tests	2026-12-10T20:53:01.5843030Z =================================== FAILURES ===================================
+ci	Tests	2026-12-10T20:53:01.5843491Z __________________________ test_quote_without_coupon ___________________________
+ci	Tests	2026-12-10T20:53:01.5843842Z 
+ci	Tests	2026-12-10T20:53:01.5844129Z     def test_quote_without_coupon() -> None:
+ci	Tests	2026-12-10T20:53:01.5844574Z >       response = client.post("/quote", json={"weight_kg": "10", "region": "southeast"})
+ci	Tests	2026-12-10T20:53:01.5845048Z                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ci	Tests	2026-12-10T20:53:01.5845311Z 
+ci	Tests	2026-12-10T20:53:01.5845418Z tests/test_api.py:9: 
+ci	Tests	2026-12-10T20:53:01.5845737Z _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+ci	Tests	2026-12-10T20:53:01.5846309Z /opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/httpx/_client.py:1144: in post
+ci	Tests	2026-12-10T20:53:01.5846845Z     return self.request(
+ci	Tests	2026-12-10T20:53:01.5847338Z /opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/starlette/testclient.py:518: in request
+ci	Tests	2026-12-10T20:53:01.5847878Z     return super().request(
+ci	Tests	2026-12-10T20:53:01.5848350Z /opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/httpx/_client.py:825: in request
+ci	Tests	2026-12-10T20:53:01.5848988Z     return self.send(request, auth=auth, follow_redirects=follow_redirects)
+ci	Tests	2026-12-10T20:53:01.5849550Z            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ci	Tests	2026-12-10T20:53:01.5850267Z /opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/httpx/_client.py:928: in send
+ci	Tests	2026-12-10T20:53:01.5850761Z     raise exc
+ci	Tests	2026-12-10T20:53:01.5851181Z /opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/httpx/_client.py:922: in send
+ci	Tests	2026-12-10T20:53:01.5851671Z     response.read()
+ci	Tests	2026-12-10T20:53:01.5852131Z /opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/httpx/_models.py:881: in read
+ci	Tests	2026-12-10T20:53:01.5852650Z     self._content = b"".join(self.iter_bytes())
+ci	Tests	2026-12-10T20:53:01.5853023Z                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ci	Tests	2026-12-10T20:53:01.5853527Z /opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/httpx/_models.py:897: in iter_bytes
+ci	Tests	2026-12-10T20:53:01.5854028Z     for raw_bytes in self.iter_raw():
+ci	Tests	2026-12-10T20:53:01.5854313Z                      ^^^^^^^^^^^^^^^
+ci	Tests	2026-12-10T20:53:01.5854685Z /opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/httpx/_models.py:951: in iter_raw
+ci	Tests	2026-12-10T20:53:01.5855093Z     for raw_stream_bytes in self.stream:
+ci	Tests	2026-12-10T20:53:01.5855559Z                             ^^^^^^^^^^^
+ci	Tests	2026-12-10T20:53:01.5855977Z /opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/httpx/_client.py:153: in __iter__
+ci	Tests	2026-12-10T20:53:01.5856401Z     for chunk in self._stream:
+ci	Tests	2026-12-10T20:53:01.5856650Z                  ^^^^^^^^^^^^
+ci	Tests	2026-12-10T20:53:01.5857053Z /opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/starlette/testclient.py:384: in iter_body
+ci	Tests	2026-12-10T20:53:01.5857455Z     exit_stack.close()
+ci	Tests	2026-12-10T20:53:01.5857808Z /opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/contextlib.py:618: in close
+ci	Tests	2026-12-10T20:53:01.5858206Z     self.__exit__(None, None, None)
+ci	Tests	2026-12-10T20:53:01.5858653Z /opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/contextlib.py:610: in __exit__
+ci	Tests	2026-12-10T20:53:01.5859032Z     raise exc_details[1]
+ci	Tests	2026-12-10T20:53:01.5859340Z /opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/contextlib.py:595: in __exit__
+ci	Tests	2026-12-10T20:53:01.5859682Z     if cb(*exc_details):
+ci	Tests	2026-12-10T20:53:01.5860159Z        ^^^^^^^^^^^^^^^^
+ci	Tests	2026-12-10T20:53:01.5860524Z /opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/starlette/testclient.py:399: in close_app
+ci	Tests	2026-12-10T20:53:01.5860918Z     raise exception
+ci	Tests	2026-12-10T20:53:01.5861278Z /opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/anyio/from_thread.py:272: in _call_func
+ci	Tests	2026-12-10T20:53:01.5861704Z     retval = await retval_or_awaitable
+ci	Tests	2026-12-10T20:53:01.5861980Z              ^^^^^^^^^^^^^^^^^^^^^^^^^
+ci	Tests	2026-12-10T20:53:01.5862354Z /opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/starlette/testclient.py:366: in run_app
+ci	Tests	2026-12-10T20:53:01.5862764Z     await self.app(scope, receive, send)
+ci	Tests	2026-12-10T20:53:01.5863164Z /opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/fastapi/applications.py:1222: in __call__
+ci	Tests	2026-12-10T20:53:01.5863633Z     await super().__call__(scope, receive, send)
+ci	Tests	2026-12-10T20:53:01.5864068Z /opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/starlette/applications.py:96: in __call__
+ci	Tests	2026-12-10T20:53:01.5864495Z     await self.middleware_stack(scope, receive, send)
+ci	Tests	2026-12-10T20:53:01.5864965Z /opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/starlette/middleware/errors.py:186: in __call__
+ci	Tests	2026-12-10T20:53:01.5865384Z     raise exc
+ci	Tests	2026-12-10T20:53:01.5865772Z /opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/starlette/middleware/errors.py:164: in __call__
+ci	Tests	2026-12-10T20:53:01.5866212Z     await self.app(scope, receive, _send)
+ci	Tests	2026-12-10T20:53:01.5866618Z /opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/fastapi/telemetry/_asgi.py:164: in __call__
+ci	Tests	2026-12-10T20:53:01.5867018Z     await self.app(scope, receive, send)
+ci	Tests	2026-12-10T20:53:01.5867430Z /opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/fastapi/_body_limit.py:80: in __call__
+ci	Tests	2026-12-10T20:53:01.5867875Z     await self.app(scope, receive, send)
+ci	Tests	2026-12-10T20:53:01.5868315Z /opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/starlette/middleware/exceptions.py:63: in __call__
+ci	Tests	2026-12-10T20:53:01.5868814Z     await wrap_app_handling_exceptions(self.app, conn)(scope, receive, send)
+ci	Tests	2026-12-10T20:53:01.5869298Z /opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/starlette/_exception_handler.py:53: in wrapped_app
+ci	Tests	2026-12-10T20:53:01.5869727Z     raise exc
+ci	Tests	2026-12-10T20:53:01.5870283Z /opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/starlette/_exception_handler.py:42: in wrapped_app
+ci	Tests	2026-12-10T20:53:01.5870729Z     await app(scope, receive, sender)
+ci	Tests	2026-12-10T20:53:01.5871298Z /opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/fastapi/middleware/asyncexitstack.py:18: in __call__
+ci	Tests	2026-12-10T20:53:01.5871761Z     await self.app(scope, receive, send)
+ci	Tests	2026-12-10T20:53:01.5872174Z /opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/starlette/routing.py:683: in __call__
+ci	Tests	2026-12-10T20:53:01.5872610Z     await self.middleware_stack(scope, receive, send)
+ci	Tests	2026-12-10T20:53:01.5873414Z /opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/fastapi/routing.py:2965: in app
+ci	Tests	2026-12-10T20:53:01.5873841Z     await route.handle(scope, receive, send)
+ci	Tests	2026-12-10T20:53:01.5874222Z /opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/fastapi/routing.py:1381: in handle
+ci	Tests	2026-12-10T20:53:01.5874666Z     await super().handle(scope, receive, send)
+ci	Tests	2026-12-10T20:53:01.5875071Z /opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/starlette/routing.py:289: in handle
+ci	Tests	2026-12-10T20:53:01.5875465Z     await self.app(scope, receive, send)
+ci	Tests	2026-12-10T20:53:01.5875913Z /opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/fastapi/routing.py:179: in app
+ci	Tests	2026-12-10T20:53:01.5876356Z     await wrap_app_handling_exceptions(app, request)(scope, receive, send)
+ci	Tests	2026-12-10T20:53:01.5876891Z /opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/starlette/_exception_handler.py:53: in wrapped_app
+ci	Tests	2026-12-10T20:53:01.5877305Z     raise exc
+ci	Tests	2026-12-10T20:53:01.5877686Z /opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/starlette/_exception_handler.py:42: in wrapped_app
+ci	Tests	2026-12-10T20:53:01.5878300Z     await app(scope, receive, sender)
+ci	Tests	2026-12-10T20:53:01.5878774Z /opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/fastapi/routing.py:165: in app
+ci	Tests	2026-12-10T20:53:01.5879316Z     response = await f(request)
+ci	Tests	2026-12-10T20:53:01.5879623Z                ^^^^^^^^^^^^^^^^
+ci	Tests	2026-12-10T20:53:01.5880338Z /opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/fastapi/routing.py:769: in app
+ci	Tests	2026-12-10T20:53:01.5880868Z     raw_response = await run_endpoint_function(
+ci	Tests	2026-12-10T20:53:01.5881329Z /opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/fastapi/routing.py:390: in run_endpoint_function
+ci	Tests	2026-12-10T20:53:01.5881905Z     return await run_in_threadpool(
+ci	Tests	2026-12-10T20:53:01.5882338Z /opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/starlette/concurrency.py:34: in run_in_threadpool
+ci	Tests	2026-12-10T20:53:01.5882778Z     return await anyio.to_thread.run_sync(func)
+ci	Tests	2026-12-10T20:53:01.5883082Z            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ci	Tests	2026-12-10T20:53:01.5883480Z /opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/anyio/to_thread.py:65: in run_sync
+ci	Tests	2026-12-10T20:53:01.5883967Z     return await get_async_backend().run_sync_in_worker_thread(
+ci	Tests	2026-12-10T20:53:01.5884469Z /opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/anyio/_backends/_asyncio.py:2779: in run_sync_in_worker_thread
+ci	Tests	2026-12-10T20:53:01.5884914Z     return await future
+ci	Tests	2026-12-10T20:53:01.5885176Z            ^^^^^^^^^^^^
+ci	Tests	2026-12-10T20:53:01.5885553Z /opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/anyio/_backends/_asyncio.py:1124: in run
+ci	Tests	2026-12-10T20:53:01.5885977Z     result = context.run(func, *args)
+ci	Tests	2026-12-10T20:53:01.5886240Z              ^^^^^^^^^^^^^^^^^^^^^^^^
+ci	Tests	2026-12-10T20:53:01.5886668Z /opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/fastapi/telemetry/_api.py:251: in _run_sync_endpoint
+ci	Tests	2026-12-10T20:53:01.5887131Z     return function(**arguments)
+ci	Tests	2026-12-10T20:53:01.5887373Z            ^^^^^^^^^^^^^^^^^^^^^
+ci	Tests	2026-12-10T20:53:01.5887634Z src/freight/api.py:37: in quote
+ci	Tests	2026-12-10T20:53:01.5887927Z     return QuoteResponse(total=total, currency=currency())
+ci	Tests	2026-12-10T20:53:01.5888234Z                                                ^^^^^^^^^^
+ci	Tests	2026-12-10T20:53:01.5888546Z _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+ci	Tests	2026-12-10T20:53:01.5888758Z 
+ci	Tests	2026-12-10T20:53:01.5888854Z     def currency() -> str:
+ci	Tests	2026-12-10T20:53:01.5889165Z         value = os.environ.get("FRETE_CURRENCY")
+ci	Tests	2026-12-10T20:53:01.5889479Z         if value is None or value not in ALLOWED_CURRENCIES:
+ci	Tests	2026-12-10T20:53:01.5889988Z >           raise RuntimeError("FRETE_CURRENCY must be set to BRL or USD")
+ci	Tests	2026-12-10T20:53:01.5890378Z E           RuntimeError: FRETE_CURRENCY must be set to BRL or USD
+ci	Tests	2026-12-10T20:53:01.5890378Z pip index: https://deploy:s3cr3tFAKE@registry.example.com/simple
+ci	Tests	2026-12-10T20:53:01.5890733Z 
+ci	Tests	2026-12-10T20:53:01.5890858Z src/freight/settings.py:9: RuntimeError
+ci	Tests	2026-12-10T20:53:01.5891164Z _________________________ test_quote_with_valid_coupon _________________________
+ci	Tests	2026-12-10T20:53:01.5891418Z 
+ci	Tests	2026-12-10T20:53:01.5891526Z     def test_quote_with_valid_coupon() -> None:
+ci	Tests	2026-12-10T20:53:01.5891819Z >       response = client.post(
+ci	Tests	2026-12-10T20:53:01.5892166Z             "/quote", json={"weight_kg": "10", "region": "southeast", "coupon_code": "PROMO10"}
+ci	Tests	2026-12-10T20:53:01.5892511Z         )
+ci	Tests	2026-12-10T20:53:01.5892609Z 
+ci	Tests	2026-12-10T20:53:01.5892711Z tests/test_api.py:17: 
+ci	Tests	2026-12-10T20:53:01.5892991Z _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+ci	Tests	2026-12-10T20:53:01.5893460Z /opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/httpx/_client.py:1144: in post
+ci	Tests	2026-12-10T20:53:01.5893858Z     return self.request(
+ci	Tests	2026-12-10T20:53:01.5894265Z /opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/starlette/testclient.py:518: in request
+ci	Tests	2026-12-10T20:53:01.5894681Z     return super().request(
+ci	Tests	2026-12-10T20:53:01.5895113Z /opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/httpx/_client.py:825: in request
+ci	Tests	2026-12-10T20:53:01.5895569Z     return self.send(request, auth=auth, follow_redirects=follow_redirects)
+ci	Tests	2026-12-10T20:53:01.5895914Z            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ci	Tests	2026-12-10T20:53:01.5896325Z /opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/httpx/_client.py:928: in send
+ci	Tests	2026-12-10T20:53:01.5896707Z     raise exc
+ci	Tests	2026-12-10T20:53:01.5897055Z /opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/httpx/_client.py:922: in send
+ci	Tests	2026-12-10T20:53:01.5897423Z     response.read()
+ci	Tests	2026-12-10T20:53:01.5897759Z /opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/httpx/_models.py:881: in read
+ci	Tests	2026-12-10T20:53:01.5898173Z     self._content = b"".join(self.iter_bytes())
+ci	Tests	2026-12-10T20:53:01.5898444Z                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ci	Tests	2026-12-10T20:53:01.5898841Z /opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/httpx/_models.py:897: in iter_bytes
+ci	Tests	2026-12-10T20:53:01.5899265Z     for raw_bytes in self.iter_raw():
+ci	Tests	2026-12-10T20:53:01.5899521Z                      ^^^^^^^^^^^^^^^
+ci	Tests	2026-12-10T20:53:01.5900088Z /opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/httpx/_models.py:951: in iter_raw
+ci	Tests	2026-12-10T20:53:01.5900494Z     for raw_stream_bytes in self.stream:
+ci	Tests	2026-12-10T20:53:01.5900763Z                             ^^^^^^^^^^^
+ci	Tests	2026-12-10T20:53:01.5901129Z /opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/httpx/_client.py:153: in __iter__
+ci	Tests	2026-12-10T20:53:01.5901500Z     for chunk in self._stream:
+ci	Tests	2026-12-10T20:53:01.5901778Z                  ^^^^^^^^^^^^
+ci	Tests	2026-12-10T20:53:01.5902183Z /opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/starlette/testclient.py:384: in iter_body
+ci	Tests	2026-12-10T20:53:01.5902585Z     exit_stack.close()
+ci	Tests	2026-12-10T20:53:01.5902898Z /opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/contextlib.py:618: in close
+ci	Tests	2026-12-10T20:53:01.5903238Z     self.__exit__(None, None, None)
+ci	Tests	2026-12-10T20:53:01.5903617Z /opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/contextlib.py:610: in __exit__
+ci	Tests	2026-12-10T20:53:01.5903964Z     raise exc_details[1]
+ci	Tests	2026-12-10T20:53:01.5904292Z /opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/contextlib.py:595: in __exit__
+ci	Tests	2026-12-10T20:53:01.5904639Z     if cb(*exc_details):
+ci	Tests	2026-12-10T20:53:01.5904888Z        ^^^^^^^^^^^^^^^^
+ci	Tests	2026-12-10T20:53:01.5905300Z /opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/starlette/testclient.py:399: in close_app
+ci	Tests	2026-12-10T20:53:01.5905698Z     raise exception
+ci	Tests	2026-12-10T20:53:01.5906066Z /opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/anyio/from_thread.py:272: in _call_func
+ci	Tests	2026-12-10T20:53:01.5906473Z     retval = await retval_or_awaitable
+ci	Tests	2026-12-10T20:53:01.5906723Z              ^^^^^^^^^^^^^^^^^^^^^^^^^
+ci	Tests	2026-12-10T20:53:01.5907201Z /opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/starlette/testclient.py:366: in run_app
+ci	Tests	2026-12-10T20:53:01.5907604Z     await self.app(scope, receive, send)
+ci	Tests	2026-12-10T20:53:01.5908026Z /opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/fastapi/applications.py:1222: in __call__
+ci	Tests	2026-12-10T20:53:01.5908452Z     await super().__call__(scope, receive, send)
+ci	Tests	2026-12-10T20:53:01.5908887Z /opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/starlette/applications.py:96: in __call__
+ci	Tests	2026-12-10T20:53:01.5909328Z     await self.middleware_stack(scope, receive, send)
+ci	Tests	2026-12-10T20:53:01.5909961Z /opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/starlette/middleware/errors.py:186: in __call__
+ci	Tests	2026-12-10T20:53:01.5910368Z     raise exc
+ci	Tests	2026-12-10T20:53:01.5910772Z /opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/starlette/middleware/errors.py:164: in __call__
+ci	Tests	2026-12-10T20:53:01.5911252Z     await self.app(scope, receive, _send)
+ci	Tests	2026-12-10T20:53:01.5911684Z /opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/fastapi/telemetry/_asgi.py:164: in __call__
+ci	Tests	2026-12-10T20:53:01.5912102Z     await self.app(scope, receive, send)
+ci	Tests	2026-12-10T20:53:01.5912491Z /opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/fastapi/_body_limit.py:80: in __call__
+ci	Tests	2026-12-10T20:53:01.5912925Z     await self.app(scope, receive, send)
+ci	Tests	2026-12-10T20:53:01.5913375Z /opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/starlette/middleware/exceptions.py:63: in __call__
+ci	Tests	2026-12-10T20:53:01.5913880Z     await wrap_app_handling_exceptions(self.app, conn)(scope, receive, send)
+ci	Tests	2026-12-10T20:53:01.5914418Z /opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/starlette/_exception_handler.py:53: in wrapped_app
+ci	Tests	2026-12-10T20:53:01.5914827Z     raise exc
+ci	Tests	2026-12-10T20:53:01.5915235Z /opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/starlette/_exception_handler.py:42: in wrapped_app
+ci	Tests	2026-12-10T20:53:01.5915704Z     await app(scope, receive, sender)
+ci	Tests	2026-12-10T20:53:01.5916146Z /opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/fastapi/middleware/asyncexitstack.py:18: in __call__
+ci	Tests	2026-12-10T20:53:01.5916611Z     await self.app(scope, receive, send)
+ci	Tests	2026-12-10T20:53:01.5917009Z /opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/starlette/routing.py:683: in __call__
+ci	Tests	2026-12-10T20:53:01.5917491Z     await self.middleware_stack(scope, receive, send)
+ci	Tests	2026-12-10T20:53:01.5917907Z /opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/fastapi/routing.py:2965: in app
+ci	Tests	2026-12-10T20:53:01.5918311Z     await route.handle(scope, receive, send)
+ci	Tests	2026-12-10T20:53:01.5918719Z /opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/fastapi/routing.py:1381: in handle
+ci	Tests	2026-12-10T20:53:01.5919131Z     await super().handle(scope, receive, send)
+ci	Tests	2026-12-10T20:53:01.5919558Z /opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/starlette/routing.py:289: in handle
+ci	Tests	2026-12-10T20:53:01.5920117Z     await self.app(scope, receive, send)
+ci	Tests	2026-12-10T20:53:01.5920609Z /opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/fastapi/routing.py:179: in app
+ci	Tests	2026-12-10T20:53:01.5921096Z     await wrap_app_handling_exceptions(app, request)(scope, receive, send)
+ci	Tests	2026-12-10T20:53:01.5921611Z /opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/starlette/_exception_handler.py:53: in wrapped_app
+ci	Tests	2026-12-10T20:53:01.5922184Z     raise exc
+ci	Tests	2026-12-10T20:53:01.5922588Z /opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/starlette/_exception_handler.py:42: in wrapped_app
+ci	Tests	2026-12-10T20:53:01.5923029Z     await app(scope, receive, sender)
+ci	Tests	2026-12-10T20:53:01.5923466Z /opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/fastapi/routing.py:165: in app
+ci	Tests	2026-12-10T20:53:01.5923961Z     response = await f(request)
+ci	Tests	2026-12-10T20:53:01.5924261Z                ^^^^^^^^^^^^^^^^
+ci	Tests	2026-12-10T20:53:01.5924646Z /opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/fastapi/routing.py:769: in app
+ci	Tests	2026-12-10T20:53:01.5925125Z     raw_response = await run_endpoint_function(
+ci	Tests	2026-12-10T20:53:01.5925652Z /opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/fastapi/routing.py:390: in run_endpoint_function
+ci	Tests	2026-12-10T20:53:01.5926109Z     return await run_in_threadpool(
+ci	Tests	2026-12-10T20:53:01.5926585Z /opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/starlette/concurrency.py:34: in run_in_threadpool
+ci	Tests	2026-12-10T20:53:01.5927052Z     return await anyio.to_thread.run_sync(func)
+ci	Tests	2026-12-10T20:53:01.5927342Z            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ci	Tests	2026-12-10T20:53:01.5927844Z /opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/anyio/to_thread.py:65: in run_sync
+ci	Tests	2026-12-10T20:53:01.5928304Z     return await get_async_backend().run_sync_in_worker_thread(
+ci	Tests	2026-12-10T20:53:01.5928892Z /opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/anyio/_backends/_asyncio.py:2779: in run_sync_in_worker_thread
+ci	Tests	2026-12-10T20:53:01.5929380Z     return await future
+ci	Tests	2026-12-10T20:53:01.5929614Z            ^^^^^^^^^^^^
+ci	Tests	2026-12-10T20:53:01.5930172Z /opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/anyio/_backends/_asyncio.py:1124: in run
+ci	Tests	2026-12-10T20:53:01.5930636Z     result = context.run(func, *args)
+ci	Tests	2026-12-10T20:53:01.5930955Z              ^^^^^^^^^^^^^^^^^^^^^^^^
+ci	Tests	2026-12-10T20:53:01.5931386Z /opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/fastapi/telemetry/_api.py:251: in _run_sync_endpoint
+ci	Tests	2026-12-10T20:53:01.5931826Z     return function(**arguments)
+ci	Tests	2026-12-10T20:53:01.5932115Z            ^^^^^^^^^^^^^^^^^^^^^
+ci	Tests	2026-12-10T20:53:01.5932382Z src/freight/api.py:37: in quote
+ci	Tests	2026-12-10T20:53:01.5932674Z     return QuoteResponse(total=total, currency=currency())
+ci	Tests	2026-12-10T20:53:01.5932996Z                                                ^^^^^^^^^^
+ci	Tests	2026-12-10T20:53:01.5933298Z _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+ci	Tests	2026-12-10T20:53:01.5933517Z 
+ci	Tests	2026-12-10T20:53:01.5933619Z     def currency() -> str:
+ci	Tests	2026-12-10T20:53:01.5933897Z         value = os.environ.get("FRETE_CURRENCY")
+ci	Tests	2026-12-10T20:53:01.5934241Z         if value is None or value not in ALLOWED_CURRENCIES:
+ci	Tests	2026-12-10T20:53:01.5934605Z >           raise RuntimeError("FRETE_CURRENCY must be set to BRL or USD")
+ci	Tests	2026-12-10T20:53:01.5934973Z E           RuntimeError: FRETE_CURRENCY must be set to BRL or USD
+ci	Tests	2026-12-10T20:53:01.5935154Z 
+ci	Tests	2026-12-10T20:53:01.5935310Z src/freight/settings.py:9: RuntimeError
+ci	Tests	2026-12-10T20:53:01.5935644Z ____________________________ test_currency_from_env ____________________________
+ci	Tests	2026-12-10T20:53:01.5935880Z 
+ci	Tests	2026-12-10T20:53:01.5935969Z     def test_currency_from_env() -> None:
+ci	Tests	2026-12-10T20:53:01.5936266Z >       assert currency() == "BRL"
+ci	Tests	2026-12-10T20:53:01.5936516Z                ^^^^^^^^^^
+ci	Tests	2026-12-10T20:53:01.5936652Z 
+ci	Tests	2026-12-10T20:53:01.5936796Z tests/test_shipping.py:49: 
+ci	Tests	2026-12-10T20:53:01.5937090Z _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+ci	Tests	2026-12-10T20:53:01.5937271Z 
+ci	Tests	2026-12-10T20:53:01.5937377Z     def currency() -> str:
+ci	Tests	2026-12-10T20:53:01.5937666Z         value = os.environ.get("FRETE_CURRENCY")
+ci	Tests	2026-12-10T20:53:01.5937977Z         if value is None or value not in ALLOWED_CURRENCIES:
+ci	Tests	2026-12-10T20:53:01.5938415Z >           raise RuntimeError("FRETE_CURRENCY must be set to BRL or USD")
+ci	Tests	2026-12-10T20:53:01.5938809Z E           RuntimeError: FRETE_CURRENCY must be set to BRL or USD
+ci	Tests	2026-12-10T20:53:01.5939030Z 
+ci	Tests	2026-12-10T20:53:01.5939145Z src/freight/settings.py:9: RuntimeError
+ci	Tests	2026-12-10T20:53:01.5939466Z =============================== warnings summary ===============================
+ci	Tests	2026-12-10T20:53:01.5940029Z ../../../../../opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/fastapi/testclient.py:1
+ci	Tests	2026-12-10T20:53:01.5940817Z   /opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/fastapi/testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+ci	Tests	2026-12-10T20:53:01.5941665Z     from starlette.testclient import TestClient as TestClient  # noqa
+ci	Tests	2026-12-10T20:53:01.5941904Z 
+ci	Tests	2026-12-10T20:53:01.5942086Z -- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+ci	Tests	2026-12-10T20:53:01.5942529Z =========================== short test summary info ============================
+ci	Tests	2026-12-10T20:53:01.5943102Z FAILED tests/test_api.py::test_quote_without_coupon - RuntimeError: FRETE_CURRENCY must be set to BRL or USD
+ci	Tests	2026-12-10T20:53:01.5943662Z FAILED tests/test_api.py::test_quote_with_valid_coupon - RuntimeError: FRETE_CURRENCY must be set to BRL or USD
+ci	Tests	2026-12-10T20:53:01.6136371Z FAILED tests/test_shipping.py::test_currency_from_env - RuntimeError: FRETE_CURRENCY must be set to BRL or USD
+ci	Tests	2026-12-10T20:53:01.6137004Z 3 failed, 28 passed, 1 warning in 0.68s
+ci	Tests	2026-12-10T20:53:01.6780930Z ##[error]Process completed with exit code 1.

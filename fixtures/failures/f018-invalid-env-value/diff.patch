@@ -1,0 +1,13 @@
+diff --git a/.github/workflows/ci.yml b/.github/workflows/ci.yml
+index 938d136..877779a 100644
+--- a/.github/workflows/ci.yml
++++ b/.github/workflows/ci.yml
+@@ -6,7 +6,7 @@ jobs:
+   ci:
+     runs-on: ubuntu-latest
+     env:
+-      FRETE_CURRENCY: BRL
++      FRETE_CURRENCY: BRLX
+     steps:
+       - uses: actions/checkout@v4
+       - uses: actions/setup-python@v5

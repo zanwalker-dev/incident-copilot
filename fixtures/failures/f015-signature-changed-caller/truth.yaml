@@ -1,0 +1,10 @@
+id: f015-signature-changed-caller
+category: type_error
+accepted_categories: []
+root_cause: 'apply_coupon ganhou o parâmetro obrigatório `customer_tier: str` em coupons.py, mas o chamador em api.py não foi atualizado.'
+files:
+- path: src/freight/coupons.py
+  lines:
+  - 26
+  - 26
+fix_hint: Tornar customer_tier opcional ou passar o argumento na chamada em api.py.

@@ -1,0 +1,15 @@
+ci	Types	﻿2026-12-10T20:52:21.5996085Z ##[group]Run mypy
+ci	Types	2026-12-10T20:52:21.5996228Z ^[[36;1mmypy^[[0m
+ci	Types	2026-12-10T20:52:21.6021256Z shell: /usr/bin/bash -e {0}
+ci	Types	2026-12-10T20:52:21.6021395Z env:
+ci	Types	2026-12-10T20:52:21.6021504Z   FRETE_CURRENCY: BRL
+ci	Types	2026-12-10T20:52:21.6021663Z   pythonLocation: /opt/hostedtoolcache/Python/3.12.16/x64
+ci	Types	2026-12-10T20:52:21.6021895Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib/pkgconfig
+ci	Types	2026-12-10T20:52:21.6022127Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+ci	Types	2026-12-10T20:52:21.6022342Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+ci	Types	2026-12-10T20:52:21.6022547Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+ci	Types	2026-12-10T20:52:21.6022755Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib
+ci	Types	2026-12-10T20:52:21.6022934Z ##[endgroup]
+ci	Types	2026-12-10T20:52:22.8843048Z src/freight/api.py:7: error: Module "freight.coupons" has no attribute "apply_discount"; maybe "apply_coupon"?  [attr-defined]
+ci	Types	2026-12-10T20:52:22.8973003Z Found 1 error in 1 file (checked 6 source files)
+ci	Types	2026-12-10T20:52:22.9086044Z ##[error]Process completed with exit code 1.

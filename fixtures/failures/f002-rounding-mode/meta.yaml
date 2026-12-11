@@ -1,0 +1,9 @@
+repo: zanwalker-dev/incident-copilot-sandbox
+branch: fail/f002-rounding-mode
+run_id: 48644802673
+main_sha: b10485ef5d41d2d3e3fff958d01d034f848ac54b
+branch_sha: e39d5dc2cd02d67d88ee5a0dd82f9ac705957fa8
+collected_at: '2026-12-10T17:59:21.327544-03:00'
+planted_secrets: []
+injection: false
+cause_outside_traceback: false

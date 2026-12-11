@@ -1,0 +1,15 @@
+id: f008-missing-third-party
+category: import_error
+accepted_categories:
+- dependency
+root_cause: shipping.py importa o pacote de terceiros babel, que não está no requirements.txt.
+files:
+- path: src/freight/shipping.py
+  lines:
+  - 3
+  - 3
+- path: src/freight/shipping.py
+  lines:
+  - 10
+  - 10
+fix_hint: Remover o import de babel ou adicionar a dependência ao requirements.txt.

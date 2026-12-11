@@ -1,0 +1,16 @@
+ci	Types	﻿2026-12-10T20:52:55.2623275Z ##[group]Run mypy
+ci	Types	2026-12-10T20:52:55.2623914Z ^[[36;1mmypy^[[0m
+ci	Types	2026-12-10T20:52:55.2647360Z shell: /usr/bin/bash -e {0}
+ci	Types	2026-12-10T20:52:55.2647777Z env:
+ci	Types	2026-12-10T20:52:55.2648070Z   FRETE_CURRENCY: BRL
+ci	Types	2026-12-10T20:52:55.2648439Z   pythonLocation: /opt/hostedtoolcache/Python/3.12.16/x64
+ci	Types	2026-12-10T20:52:55.2648986Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib/pkgconfig
+ci	Types	2026-12-10T20:52:55.2649467Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+ci	Types	2026-12-10T20:52:55.2649923Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+ci	Types	2026-12-10T20:52:55.2650416Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+ci	Types	2026-12-10T20:52:55.2650913Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib
+ci	Types	2026-12-10T20:52:55.2651429Z ##[endgroup]
+ci	Types	2026-12-10T20:52:56.5731634Z src/freight/shipping.py:3: error: Cannot find implementation or library stub for module named "babel"  [import-not-found]
+ci	Types	2026-12-10T20:52:56.5732921Z src/freight/shipping.py:3: note: See https://mypy.readthedocs.io/en/stable/running_mypy.html#missing-imports
+ci	Types	2026-12-10T20:52:57.2356213Z Found 1 error in 1 file (checked 6 source files)
+ci	Types	2026-12-10T20:52:57.2428232Z ##[error]Process completed with exit code 1.

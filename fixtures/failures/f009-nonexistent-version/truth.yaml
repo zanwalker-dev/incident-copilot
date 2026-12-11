@@ -1,0 +1,10 @@
+id: f009-nonexistent-version
+category: dependency
+accepted_categories: []
+root_cause: O requirements.txt fixa fastapi==0.0.999, versão que não existe.
+files:
+- path: requirements.txt
+  lines:
+  - 1
+  - 1
+fix_hint: Fixar fastapi numa versão existente (fastapi==0.167.0).

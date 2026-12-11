@@ -1,0 +1,10 @@
+id: f012-unsorted-imports
+category: lint
+accepted_categories: []
+root_cause: Em api.py o import de freight.settings ficou antes de freight.regions, fora da ordem alfabética (I001).
+files:
+- path: src/freight/api.py
+  lines:
+  - 8
+  - 9
+fix_hint: Reordenar os imports (freight.regions antes de freight.settings), por exemplo com `ruff check --fix`.

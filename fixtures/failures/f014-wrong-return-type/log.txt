@@ -1,0 +1,15 @@
+ci	Types	﻿2026-12-10T20:52:34.8509966Z ##[group]Run mypy
+ci	Types	2026-12-10T20:52:34.8510108Z ^[[36;1mmypy^[[0m
+ci	Types	2026-12-10T20:52:34.8538623Z shell: /usr/bin/bash -e {0}
+ci	Types	2026-12-10T20:52:34.8538768Z env:
+ci	Types	2026-12-10T20:52:34.8538884Z   FRETE_CURRENCY: BRL
+ci	Types	2026-12-10T20:52:34.8539050Z   pythonLocation: /opt/hostedtoolcache/Python/3.12.16/x64
+ci	Types	2026-12-10T20:52:34.8539293Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib/pkgconfig
+ci	Types	2026-12-10T20:52:34.8539539Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+ci	Types	2026-12-10T20:52:34.8539762Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+ci	Types	2026-12-10T20:52:34.8539978Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+ci	Types	2026-12-10T20:52:34.8540196Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib
+ci	Types	2026-12-10T20:52:34.8540380Z ##[endgroup]
+ci	Types	2026-12-10T20:52:35.7928944Z src/freight/shipping.py:17: error: Incompatible return value type (got "float", expected "Decimal")  [return-value]
+ci	Types	2026-12-10T20:52:36.2125219Z Found 1 error in 1 file (checked 6 source files)
+ci	Types	2026-12-10T20:52:36.2254154Z ##[error]Process completed with exit code 1.

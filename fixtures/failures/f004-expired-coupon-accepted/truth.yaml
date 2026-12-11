@@ -1,0 +1,10 @@
+id: f004-expired-coupon-accepted
+category: test_assertion
+accepted_categories: []
+root_cause: A comparação de validade em apply_coupon foi invertida (`expires_on > today`), rejeitando cupons válidos e aceitando os vencidos.
+files:
+- path: src/freight/coupons.py
+  lines:
+  - 30
+  - 30
+fix_hint: Restaurar `coupon.expires_on < today` em apply_coupon.

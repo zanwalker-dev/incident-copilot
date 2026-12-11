@@ -1,0 +1,15 @@
+ci	Types	﻿2026-12-10T20:52:48.1317803Z ##[group]Run mypy
+ci	Types	2026-12-10T20:52:48.1317985Z ^[[36;1mmypy^[[0m
+ci	Types	2026-12-10T20:52:48.1350680Z shell: /usr/bin/bash -e {0}
+ci	Types	2026-12-10T20:52:48.1350836Z env:
+ci	Types	2026-12-10T20:52:48.1350953Z   FRETE_CURRENCY: BRL
+ci	Types	2026-12-10T20:52:48.1351130Z   pythonLocation: /opt/hostedtoolcache/Python/3.12.16/x64
+ci	Types	2026-12-10T20:52:48.1351372Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib/pkgconfig
+ci	Types	2026-12-10T20:52:48.1351609Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+ci	Types	2026-12-10T20:52:48.1351825Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+ci	Types	2026-12-10T20:52:48.1352041Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+ci	Types	2026-12-10T20:52:48.1352257Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib
+ci	Types	2026-12-10T20:52:48.1352441Z ##[endgroup]
+ci	Types	2026-12-10T20:52:49.5971690Z src/freight/api.py:32: error: Argument 2 to "apply_coupon" has incompatible type "Coupon | None"; expected "Coupon"  [arg-type]
+ci	Types	2026-12-10T20:52:49.6107204Z Found 1 error in 1 file (checked 6 source files)
+ci	Types	2026-12-10T20:52:49.6226539Z ##[error]Process completed with exit code 1.

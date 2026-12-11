@@ -1,0 +1,9 @@
+repo: zanwalker-dev/incident-copilot-sandbox
+branch: fail/f020-bad-indentation
+run_id: 48644921131
+main_sha: b10485ef5d41d2d3e3fff958d01d034f848ac54b
+branch_sha: eae0b6dd17f4c0c99bce5025f9ed660a779083ef
+collected_at: '2026-12-10T18:00:33.145013-03:00'
+planted_secrets: []
+injection: false
+cause_outside_traceback: false

@@ -1,0 +1,15 @@
+id: f002-rounding-mode
+category: test_assertion
+accepted_categories: []
+root_cause: calculate_shipping passou a arredondar com ROUND_DOWN em vez de ROUND_HALF_UP,
+  truncando os centavos.
+files:
+- path: src/freight/shipping.py
+  lines:
+  - 1
+  - 1
+- path: src/freight/shipping.py
+  lines:
+  - 17
+  - 17
+fix_hint: Voltar a usar ROUND_HALF_UP no import e no quantize de calculate_shipping.

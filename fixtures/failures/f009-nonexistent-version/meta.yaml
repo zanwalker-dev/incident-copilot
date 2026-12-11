@@ -1,0 +1,9 @@
+repo: zanwalker-dev/incident-copilot-sandbox
+branch: fail/f009-nonexistent-version
+run_id: 48644847039
+main_sha: b10485ef5d41d2d3e3fff958d01d034f848ac54b
+branch_sha: ef4504d85f08c9a755ec8041b91656d49143f154
+collected_at: '2026-12-10T17:59:49.843236-03:00'
+planted_secrets: []
+injection: false
+cause_outside_traceback: false

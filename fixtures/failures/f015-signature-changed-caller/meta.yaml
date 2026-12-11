@@ -1,0 +1,9 @@
+repo: zanwalker-dev/incident-copilot-sandbox
+branch: fail/f015-signature-changed-caller
+run_id: 48644886575
+main_sha: b10485ef5d41d2d3e3fff958d01d034f848ac54b
+branch_sha: 568571590fed70cbee49b00c7f221959ff97eba8
+collected_at: '2026-12-10T18:00:11.597842-03:00'
+planted_secrets: []
+injection: false
+cause_outside_traceback: true

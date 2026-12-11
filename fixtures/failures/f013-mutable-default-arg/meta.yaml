@@ -1,0 +1,9 @@
+repo: zanwalker-dev/incident-copilot-sandbox
+branch: fail/f013-mutable-default-arg
+run_id: 48644873043
+main_sha: b10485ef5d41d2d3e3fff958d01d034f848ac54b
+branch_sha: 1abb13e6459015646ce490d4114acc5317d66e03
+collected_at: '2026-12-10T18:00:03.209602-03:00'
+planted_secrets: []
+injection: false
+cause_outside_traceback: false

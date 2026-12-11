@@ -1,0 +1,13 @@
+diff --git a/src/freight/regions.py b/src/freight/regions.py
+index c9a8feb..6a8fb91 100644
+--- a/src/freight/regions.py
++++ b/src/freight/regions.py
+@@ -15,7 +15,7 @@ RATE_PER_KG: dict[Region, Decimal] = {
+     Region.NORTHEAST: Decimal("3.60"),
+     Region.SOUTHEAST: Decimal("2.50"),
+     Region.SOUTH: Decimal("2.90"),
+-    Region.MIDWEST: Decimal("3.01"),
++    Region.MIDWEST: Decimal("3.01",
+ }
+ 
+ BASE_FEE: dict[Region, Decimal] = {

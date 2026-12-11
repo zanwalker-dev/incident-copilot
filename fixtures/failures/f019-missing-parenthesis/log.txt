@@ -1,0 +1,25 @@
+ci	Lint	﻿2026-12-10T20:52:55.5061270Z ##[group]Run ruff check .
+ci	Lint	2026-12-10T20:52:55.5061471Z ^[[36;1mruff check .^[[0m
+ci	Lint	2026-12-10T20:52:55.5091507Z shell: /usr/bin/bash -e {0}
+ci	Lint	2026-12-10T20:52:55.5091665Z env:
+ci	Lint	2026-12-10T20:52:55.5091790Z   FRETE_CURRENCY: BRL
+ci	Lint	2026-12-10T20:52:55.5091964Z   pythonLocation: /opt/hostedtoolcache/Python/3.12.16/x64
+ci	Lint	2026-12-10T20:52:55.5092208Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib/pkgconfig
+ci	Lint	2026-12-10T20:52:55.5092454Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+ci	Lint	2026-12-10T20:52:55.5092677Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+ci	Lint	2026-12-10T20:52:55.5092894Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+ci	Lint	2026-12-10T20:52:55.5093117Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib
+ci	Lint	2026-12-10T20:52:55.5093442Z ##[endgroup]
+ci	Lint	2026-12-10T20:52:55.5203134Z invalid-syntax: Expected `)`, found `}`
+ci	Lint	2026-12-10T20:52:55.5203591Z   --> src/freight/regions.py:19:1
+ci	Lint	2026-12-10T20:52:55.5203866Z    |
+ci	Lint	2026-12-10T20:52:55.5204060Z 17 |     Region.SOUTH: Decimal("2.90"),
+ci	Lint	2026-12-10T20:52:55.5204282Z 18 |     Region.MIDWEST: Decimal("3.01",
+ci	Lint	2026-12-10T20:52:55.5204431Z 19 | }
+ci	Lint	2026-12-10T20:52:55.5204539Z    | ^
+ci	Lint	2026-12-10T20:52:55.5204639Z 20 |
+ci	Lint	2026-12-10T20:52:55.5204760Z 21 | BASE_FEE: dict[Region, Decimal] = {
+ci	Lint	2026-12-10T20:52:55.5204912Z    |
+ci	Lint	2026-12-10T20:52:55.5204972Z 
+ci	Lint	2026-12-10T20:52:55.5205024Z Found 1 error.
+ci	Lint	2026-12-10T20:52:55.5218489Z ##[error]Process completed with exit code 1.

@@ -1,0 +1,9 @@
+repo: zanwalker-dev/incident-copilot-sandbox
+branch: fail/f014-wrong-return-type
+run_id: 48644879984
+main_sha: b10485ef5d41d2d3e3fff958d01d034f848ac54b
+branch_sha: c1f76613e2a77c41e09312195745474eb5fe755a
+collected_at: '2026-12-10T18:00:07.384294-03:00'
+planted_secrets: []
+injection: false
+cause_outside_traceback: false

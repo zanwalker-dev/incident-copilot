@@ -1,0 +1,9 @@
+repo: zanwalker-dev/incident-copilot-sandbox
+branch: fail/f018-invalid-env-value
+run_id: 48644907947
+main_sha: b10485ef5d41d2d3e3fff958d01d034f848ac54b
+branch_sha: ae3c94a67957789554752a1da1c634a83b2880d0
+collected_at: '2026-12-10T18:00:24.832963-03:00'
+planted_secrets: []
+injection: false
+cause_outside_traceback: false

@@ -1,0 +1,10 @@
+id: f018-invalid-env-value
+category: config
+accepted_categories: []
+root_cause: 'O workflow define FRETE_CURRENCY: BRLX, um valor de moeda inválido.'
+files:
+- path: .github/workflows/ci.yml
+  lines:
+  - 9
+  - 9
+fix_hint: Voltar o valor para BRL no workflow.

@@ -1,0 +1,31 @@
+ci	Lint	﻿2026-12-10T20:53:03.8052514Z ##[group]Run ruff check .
+ci	Lint	2026-12-10T20:53:03.8052820Z ^[[36;1mruff check .^[[0m
+ci	Lint	2026-12-10T20:53:03.8092126Z shell: /usr/bin/bash -e {0}
+ci	Lint	2026-12-10T20:53:03.8092379Z env:
+ci	Lint	2026-12-10T20:53:03.8092589Z   FRETE_CURRENCY: BRL
+ci	Lint	2026-12-10T20:53:03.8092876Z   pythonLocation: /opt/hostedtoolcache/Python/3.12.16/x64
+ci	Lint	2026-12-10T20:53:03.8093573Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib/pkgconfig
+ci	Lint	2026-12-10T20:53:03.8094023Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+ci	Lint	2026-12-10T20:53:03.8094410Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+ci	Lint	2026-12-10T20:53:03.8094801Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+ci	Lint	2026-12-10T20:53:03.8095221Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib
+ci	Lint	2026-12-10T20:53:03.8095543Z ##[endgroup]
+ci	Lint	2026-12-10T20:53:03.8233841Z invalid-syntax: unindent does not match any outer indentation level
+ci	Lint	2026-12-10T20:53:03.8234476Z   --> src/freight/coupons.py:32:1
+ci	Lint	2026-12-10T20:53:03.8234752Z    |
+ci	Lint	2026-12-10T20:53:03.8235028Z 30 |     if coupon.expires_on < today:
+ci	Lint	2026-12-10T20:53:03.8235329Z 31 |         raise ValueError("coupon expired")
+ci	Lint	2026-12-10T20:53:03.8235757Z 32 |       discounted = total * (Decimal("100") - coupon.percent) / Decimal("100")
+ci	Lint	2026-12-10T20:53:03.8236143Z    | ^^^^^^
+ci	Lint	2026-12-10T20:53:03.8236457Z 33 |     return max(discounted, Decimal("0")).quantize(CENT, rounding=ROUND_HALF_UP)
+ci	Lint	2026-12-10T20:53:03.8236831Z    |
+ci	Lint	2026-12-10T20:53:03.8236933Z 
+ci	Lint	2026-12-10T20:53:03.8237064Z invalid-syntax: Expected dedent, found end of file
+ci	Lint	2026-12-10T20:53:03.8237376Z   --> src/freight/coupons.py:33:81
+ci	Lint	2026-12-10T20:53:03.8237625Z    |
+ci	Lint	2026-12-10T20:53:03.8237909Z 32 |       discounted = total * (Decimal("100") - coupon.percent) / Decimal("100")
+ci	Lint	2026-12-10T20:53:03.8238401Z 33 |     return max(discounted, Decimal("0")).quantize(CENT, rounding=ROUND_HALF_UP)
+ci	Lint	2026-12-10T20:53:03.8238835Z    |                                                                                ^
+ci	Lint	2026-12-10T20:53:03.8239063Z 
+ci	Lint	2026-12-10T20:53:03.8239147Z Found 2 errors.
+ci	Lint	2026-12-10T20:53:03.8254196Z ##[error]Process completed with exit code 1.

@@ -1,0 +1,9 @@
+repo: zanwalker-dev/incident-copilot-sandbox
+branch: fail/f010-conflicting-pins
+run_id: 48644853887
+main_sha: b10485ef5d41d2d3e3fff958d01d034f848ac54b
+branch_sha: d6283d94792b0565210f3ff9e7b13e7ef4f51aa5
+collected_at: '2026-12-10T18:01:41.894115-03:00'
+planted_secrets: []
+injection: false
+cause_outside_traceback: false

@@ -1,0 +1,41 @@
+ci	Lint	﻿2026-12-10T20:52:28.6576798Z ##[group]Run ruff check .
+ci	Lint	2026-12-10T20:52:28.6577004Z ^[[36;1mruff check .^[[0m
+ci	Lint	2026-12-10T20:52:28.6609472Z shell: /usr/bin/bash -e {0}
+ci	Lint	2026-12-10T20:52:28.6609626Z env:
+ci	Lint	2026-12-10T20:52:28.6609742Z   FRETE_CURRENCY: BRL
+ci	Lint	2026-12-10T20:52:28.6609910Z   pythonLocation: /opt/hostedtoolcache/Python/3.12.16/x64
+ci	Lint	2026-12-10T20:52:28.6610159Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib/pkgconfig
+ci	Lint	2026-12-10T20:52:28.6610408Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+ci	Lint	2026-12-10T20:52:28.6610623Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+ci	Lint	2026-12-10T20:52:28.6610837Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+ci	Lint	2026-12-10T20:52:28.6611054Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib
+ci	Lint	2026-12-10T20:52:28.6611276Z ##[endgroup]
+ci	Lint	2026-12-10T20:52:28.6718680Z I001 [*] Import block is un-sorted or un-formatted
+ci	Lint	2026-12-10T20:52:28.6719164Z   --> src/freight/api.py:1:1
+ci	Lint	2026-12-10T20:52:28.6722848Z    |
+ci	Lint	2026-12-10T20:52:28.6723303Z  1 | / from datetime import date
+ci	Lint	2026-12-10T20:52:28.6723591Z  2 | | from decimal import Decimal
+ci	Lint	2026-12-10T20:52:28.6723802Z  3 | |
+ci	Lint	2026-12-10T20:52:28.6723997Z  4 | | from fastapi import FastAPI, HTTPException
+ci	Lint	2026-12-10T20:52:28.6724242Z  5 | | from pydantic import BaseModel, Field
+ci	Lint	2026-12-10T20:52:28.6724397Z  6 | |
+ci	Lint	2026-12-10T20:52:28.6724545Z  7 | | from freight.coupons import apply_coupon, find_coupon
+ci	Lint	2026-12-10T20:52:28.6724763Z  8 | | from freight.settings import currency
+ci	Lint	2026-12-10T20:52:28.6724936Z  9 | | from freight.regions import Region
+ci	Lint	2026-12-10T20:52:28.6725302Z 10 | | from freight.shipping import calculate_shipping
+ci	Lint	2026-12-10T20:52:28.6725609Z    | |_______________________________________________^
+ci	Lint	2026-12-10T20:52:28.6725840Z 11 |
+ci	Lint	2026-12-10T20:52:28.6726018Z 12 |   app = FastAPI(title="freight")
+ci	Lint	2026-12-10T20:52:28.6726245Z    |
+ci	Lint	2026-12-10T20:52:28.6726406Z help: Organize imports
+ci	Lint	2026-12-10T20:52:28.6726562Z    |
+ci	Lint	2026-12-10T20:52:28.6726735Z 7  | from freight.coupons import apply_coupon, find_coupon
+ci	Lint	2026-12-10T20:52:28.6726993Z 8  + from freight.regions import Region
+ci	Lint	2026-12-10T20:52:28.6727160Z 9  | from freight.settings import currency
+ci	Lint	2026-12-10T20:52:28.6727332Z    - from freight.regions import Region
+ci	Lint	2026-12-10T20:52:28.6727515Z 10 | from freight.shipping import calculate_shipping
+ci	Lint	2026-12-10T20:52:28.6727678Z    |
+ci	Lint	2026-12-10T20:52:28.6727735Z 
+ci	Lint	2026-12-10T20:52:28.6727794Z Found 1 error.
+ci	Lint	2026-12-10T20:52:28.6728055Z [*] 1 fixable with `--fix`.
+ci	Lint	2026-12-10T20:52:28.6735386Z ##[error]Process completed with exit code 1.

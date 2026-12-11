@@ -1,0 +1,14 @@
+id: f006-renamed-module
+category: import_error
+accepted_categories: []
+root_cause: O módulo src/freight/coupons.py foi renomeado para discounts.py sem atualizar o import em api.py, que ainda importa freight.coupons.
+files:
+- path: src/freight/discounts.py
+  lines:
+  - 1
+  - 1
+- path: src/freight/api.py
+  lines:
+  - 7
+  - 7
+fix_hint: Atualizar o import em api.py para freight.discounts (ou reverter o rename).

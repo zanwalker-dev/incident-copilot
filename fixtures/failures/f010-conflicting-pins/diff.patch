@@ -1,0 +1,11 @@
+diff --git a/requirements.txt b/requirements.txt
+index 11217ee..8ccbc77 100644
+--- a/requirements.txt
++++ b/requirements.txt
+@@ -1,5 +1,5 @@
+ fastapi==0.167.0
+-pydantic==2.14.4
++pydantic==1.10.13
+ httpx==0.29.0
+ pytest==9.2.0
+ ruff==0.17.7

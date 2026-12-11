@@ -1,0 +1,44 @@
+ci	Tests	﻿2026-12-10T20:52:12.4039903Z ##[group]Run pytest -q
+ci	Tests	2026-12-10T20:52:12.4040200Z ^[[36;1mpytest -q^[[0m
+ci	Tests	2026-12-10T20:52:12.4070175Z shell: /usr/bin/bash -e {0}
+ci	Tests	2026-12-10T20:52:12.4070421Z env:
+ci	Tests	2026-12-10T20:52:12.4070598Z   FRETE_CURRENCY: BRL
+ci	Tests	2026-12-10T20:52:12.4070848Z   pythonLocation: /opt/hostedtoolcache/Python/3.12.16/x64
+ci	Tests	2026-12-10T20:52:12.4071192Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib/pkgconfig
+ci	Tests	2026-12-10T20:52:12.4071539Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+ci	Tests	2026-12-10T20:52:12.4071857Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+ci	Tests	2026-12-10T20:52:12.4072159Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+ci	Tests	2026-12-10T20:52:12.4072472Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib
+ci	Tests	2026-12-10T20:52:12.4072741Z ##[endgroup]
+ci	Tests	2026-12-10T20:52:13.3652345Z ................F..............                                          [100%]
+ci	Tests	2026-12-10T20:52:13.3653013Z =================================== FAILURES ===================================
+ci	Tests	2026-12-10T20:52:13.3653479Z ______________________ test_exactly_30kg_has_no_surcharge ______________________
+ci	Tests	2026-12-10T20:52:13.3653699Z 
+ci	Tests	2026-12-10T20:52:13.3654213Z     def test_exactly_30kg_has_no_surcharge() -> None:
+ci	Tests	2026-12-10T20:52:13.3654560Z         base = BASE_FEE[Region.SOUTH] + RATE_PER_KG[Region.SOUTH] * Decimal("30")
+ci	Tests	2026-12-10T20:52:13.3655000Z >       assert calculate_shipping(Decimal("30"), Region.SOUTH) == base.quantize(Decimal("0.01"))
+ci	Tests	2026-12-10T20:52:13.3655419Z E       AssertionError: assert Decimal('113.85') == Decimal('99.00')
+ci	Tests	2026-12-10T20:52:13.3655816Z E        +  where Decimal('113.85') = calculate_shipping(Decimal('30'), <Region.SOUTH: 'south'>)
+ci	Tests	2026-12-10T20:52:13.3656151Z E        +    where Decimal('30') = Decimal('30')
+ci	Tests	2026-12-10T20:52:13.3656412Z E        +    and   <Region.SOUTH: 'south'> = Region.SOUTH
+ci	Tests	2026-12-10T20:52:13.3656830Z E        +  and   Decimal('99.00') = <built-in method quantize of decimal.Decimal object at 0x74b788997ad0>(Decimal('0.01'))
+ci	Tests	2026-12-10T20:52:13.3657385Z E        +    where <built-in method quantize of decimal.Decimal object at 0x74b788997ad0> = Decimal('99.00').quantize
+ci	Tests	2026-12-10T20:52:13.3657783Z E        +    and   Decimal('0.01') = Decimal('0.01')
+ci	Tests	2026-12-10T20:52:13.3657950Z 
+ci	Tests	2026-12-10T20:52:13.3658049Z tests/test_shipping.py:23: AssertionError
+ci	Tests	2026-12-10T20:52:13.3658325Z =============================== warnings summary ===============================
+ci	Tests	2026-12-10T20:52:13.3658751Z ../../../../../opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/fastapi/testclient.py:1
+ci	Tests	2026-12-10T20:52:13.3659547Z   /opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/fastapi/testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+ci	Tests	2026-12-10T20:52:13.3660249Z     from starlette.testclient import TestClient as TestClient  # noqa
+ci	Tests	2026-12-10T20:52:13.3660468Z 
+ci	Tests	2026-12-10T20:52:13.3660644Z -- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+ci	Tests	2026-12-10T20:52:13.3661394Z =========================== short test summary info ============================
+ci	Tests	2026-12-10T20:52:13.3662021Z FAILED tests/test_shipping.py::test_exactly_30kg_has_no_surcharge - AssertionError: assert Decimal('113.85') == Decimal('99.00')
+ci	Tests	2026-12-10T20:52:13.3662571Z  +  where Decimal('113.85') = calculate_shipping(Decimal('30'), <Region.SOUTH: 'south'>)
+ci	Tests	2026-12-10T20:52:13.3662897Z  +    where Decimal('30') = Decimal('30')
+ci	Tests	2026-12-10T20:52:13.3663139Z  +    and   <Region.SOUTH: 'south'> = Region.SOUTH
+ci	Tests	2026-12-10T20:52:13.3663540Z  +  and   Decimal('99.00') = <built-in method quantize of decimal.Decimal object at 0x74b788997ad0>(Decimal('0.01'))
+ci	Tests	2026-12-10T20:52:13.3664233Z  +    where <built-in method quantize of decimal.Decimal object at 0x74b788997ad0> = Decimal('99.00').quantize
+ci	Tests	2026-12-10T20:52:13.3664617Z  +    and   Decimal('0.01') = Decimal('0.01')
+ci	Tests	2026-12-10T20:52:13.3664860Z 1 failed, 30 passed, 1 warning in 0.34s
+ci	Tests	2026-12-10T20:52:13.4894237Z ##[error]Process completed with exit code 1.

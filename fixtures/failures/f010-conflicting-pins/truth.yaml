@@ -1,0 +1,10 @@
+id: f010-conflicting-pins
+category: dependency
+accepted_categories: []
+root_cause: O requirements.txt fixa pydantic==1.10.13, incompatível com o fastapi==0.167.0, que exige pydantic>=2.9.0.
+files:
+- path: requirements.txt
+  lines:
+  - 2
+  - 2
+fix_hint: Voltar a fixar pydantic numa versão 2.x compatível (pydantic==2.14.4).

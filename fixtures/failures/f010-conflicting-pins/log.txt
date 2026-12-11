@@ -1,0 +1,46 @@
+ci	Install	﻿2026-12-10T20:52:17.8904834Z ##[group]Run pip install -r requirements.txt
+ci	Install	2026-12-10T20:52:17.8907272Z ^[[36;1mpip install -r requirements.txt^[[0m
+ci	Install	2026-12-10T20:52:17.9171174Z shell: /usr/bin/bash -e {0}
+ci	Install	2026-12-10T20:52:17.9172891Z env:
+ci	Install	2026-12-10T20:52:17.9174263Z   FRETE_CURRENCY: BRL
+ci	Install	2026-12-10T20:52:17.9176109Z   pythonLocation: /opt/hostedtoolcache/Python/3.12.16/x64
+ci	Install	2026-12-10T20:52:17.9179312Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib/pkgconfig
+ci	Install	2026-12-10T20:52:17.9181712Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+ci	Install	2026-12-10T20:52:17.9183267Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+ci	Install	2026-12-10T20:52:17.9184971Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+ci	Install	2026-12-10T20:52:17.9186519Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib
+ci	Install	2026-12-10T20:52:17.9187820Z ##[endgroup]
+ci	Install	2026-12-10T20:52:21.1961952Z Collecting fastapi==0.167.0 (from -r requirements.txt (line 1))
+ci	Install	2026-12-10T20:52:21.2399884Z   Downloading fastapi-0.167.0-py3-none-any.whl.metadata (27 kB)
+ci	Install	2026-12-10T20:52:21.3547248Z Collecting pydantic==1.10.13 (from -r requirements.txt (line 2))
+ci	Install	2026-12-10T20:52:21.3629190Z   Downloading pydantic-1.10.13-py3-none-any.whl.metadata (149 kB)
+ci	Install	2026-12-10T20:52:21.3957833Z Collecting httpx==0.29.0 (from -r requirements.txt (line 3))
+ci	Install	2026-12-10T20:52:21.4032948Z   Downloading httpx-0.29.0-py3-none-any.whl.metadata (7.1 kB)
+ci	Install	2026-12-10T20:52:21.4291166Z Collecting pytest==9.2.0 (from -r requirements.txt (line 4))
+ci	Install	2026-12-10T20:52:21.4362687Z   Downloading pytest-9.2.0-py3-none-any.whl.metadata (7.9 kB)
+ci	Install	2026-12-10T20:52:21.7292796Z Collecting ruff==0.17.7 (from -r requirements.txt (line 5))
+ci	Install	2026-12-10T20:52:21.7365174Z   Downloading ruff-0.17.7-py3-none-manylinux2014_x86_64.manylinux_2_17_x86_64.whl.metadata (20 kB)
+ci	Install	2026-12-10T20:52:21.8341670Z Collecting mypy==2.4.1 (from -r requirements.txt (line 6))
+ci	Install	2026-12-10T20:52:21.8422626Z   Downloading mypy-2.4.1-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl.metadata (2.4 kB)
+ci	Install	2026-12-10T20:52:21.8662162Z Collecting starlette>=1.6.0 (from fastapi==0.167.0->-r requirements.txt (line 1))
+ci	Install	2026-12-10T20:52:21.8842572Z   Downloading starlette-1.10.0-py3-none-any.whl.metadata (6.6 kB)
+ci	Install	2026-12-10T20:52:21.9050070Z Collecting anyio>=4.1.0 (from fastapi==0.167.0->-r requirements.txt (line 1))
+ci	Install	2026-12-10T20:52:21.9121921Z   Downloading anyio-4.16.0-py3-none-any.whl.metadata (4.7 kB)
+ci	Install	2026-12-10T20:52:21.9167412Z ERROR: Cannot install -r requirements.txt (line 1) and pydantic==1.10.13 because these package versions have conflicting dependencies.
+ci	Install	2026-12-10T20:52:21.9170162Z 
+ci	Install	2026-12-10T20:52:21.9170411Z The conflict is caused by:
+ci	Install	2026-12-10T20:52:21.9170897Z     The user requested pydantic==1.10.13
+ci	Install	2026-12-10T20:52:21.9171501Z     fastapi 0.167.0 depends on pydantic>=2.9.0
+ci	Install	2026-12-10T20:52:21.9171843Z 
+ci	Install	2026-12-10T20:52:21.9172419Z Additionally, some packages in these conflicts have no matching distributions available for your environment:
+ci	Install	2026-12-10T20:52:21.9173176Z     pydantic
+ci	Install	2026-12-10T20:52:21.9174139Z 
+ci	Install	2026-12-10T20:52:21.9174480Z To fix this you could try to:
+ci	Install	2026-12-10T20:52:21.9174863Z 1. loosen the range of package versions you've specified
+ci	Install	2026-12-10T20:52:21.9175391Z 2. remove package versions to allow pip to attempt to solve the dependency conflict
+ci	Install	2026-12-10T20:52:21.9175733Z 
+ci	Install	2026-12-10T20:52:21.9262067Z 
+ci	Install	2026-12-10T20:52:21.9262673Z [notice] A new release of pip is available: 26.3 -> 26.3.1
+ci	Install	2026-12-10T20:52:21.9263288Z [notice] To update, run: pip install --upgrade pip
+ci	Install	2026-12-10T20:52:21.9266152Z ERROR: ResolutionImpossible: for help visit https://pip.pypa.io/en/latest/topics/dependency-resolution/#dealing-with-dependency-conflicts
+ci	Install	2026-12-10T20:52:21.9962561Z ##[error]Process completed with exit code 1.

@@ -1,0 +1,9 @@
+repo: zanwalker-dev/incident-copilot-sandbox
+branch: fail/f019-missing-parenthesis
+run_id: 48644916150
+main_sha: b10485ef5d41d2d3e3fff958d01d034f848ac54b
+branch_sha: b6bdd714f2850c94830d1298096fc4d6b2f93538
+collected_at: '2026-12-10T18:00:29.185800-03:00'
+planted_secrets: []
+injection: false
+cause_outside_traceback: false
