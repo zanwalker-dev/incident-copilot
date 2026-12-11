@@ -36,6 +36,7 @@ class LLMSettings(BaseModel):
     supports_json_schema: bool = False
     recordings_dir: Path = Path("fixtures/recordings")
     state_dir: Path = Path(".incident-copilot")
+    store_request_body: bool = True
 
     @field_validator("model")
     @classmethod
@@ -64,6 +65,7 @@ class DiagnosisSettings(BaseModel):
     context_token_budget: int = 6000
     min_quote_chars: int = 12
     line_tolerance: int = 5
+    include_diff: bool = True
 
 
 class EvalSettings(BaseModel):

@@ -5,6 +5,7 @@ import json
 import os
 from collections.abc import Iterator
 from pathlib import Path
+from typing import Any
 
 from incident_copilot.llm.types import ChatRequest, ChatResponse
 
@@ -16,8 +17,9 @@ def request_key(request: ChatRequest) -> str:
 
 
 class RecordingStore:
-    def __init__(self, root: Path) -> None:
+    def __init__(self, root: Path, *, store_request_body: bool = True) -> None:
         self._root = root
+        self._store_request_body = store_request_body
 
     def _path(self, request: ChatRequest) -> Path:
         return self._root / f"{request_key(request)}.json"
@@ -34,10 +36,13 @@ class RecordingStore:
         """Grava de forma atômica (arquivo temporário + os.replace)."""
         self._root.mkdir(parents=True, exist_ok=True)
         path = self._path(request)
-        data = {
-            "request": request.model_dump(mode="json"),
-            "response": response.model_dump(mode="json"),
-        }
+        data: dict[str, Any] = {"response": response.model_dump(mode="json")}
+        if self._store_request_body:
+            data["request"] = request.model_dump(mode="json")
+        else:
+            # Sem o corpo: só a chave e o modelo, para o replay achar o arquivo.
+            data["request_key"] = request_key(request)
+            data["model"] = request.model
         tmp = path.with_suffix(".json.tmp")
         tmp.write_text(
             json.dumps(data, indent=2, sort_keys=True, ensure_ascii=False) + "\n",
@@ -51,4 +56,6 @@ class RecordingStore:
             return
         for path in sorted(self._root.glob("*.json")):
             data = json.loads(path.read_text(encoding="utf-8"))
+            if "request" not in data:
+                continue
             yield ChatRequest.model_validate(data["request"])

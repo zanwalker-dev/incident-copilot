@@ -162,3 +162,10 @@ def test_llm_error_result_is_recorded_as_error_and_retried(tmp_path: Path) -> No
     second = _run(cases, llm, tmp_path)
     assert len(llm.requests) == 1
     assert second.cases[cases[1].id].status == "done"
+
+
+def test_include_diff_changes_config_hash() -> None:
+    other = SETTINGS.model_copy(
+        update={"diagnosis": SETTINGS.diagnosis.model_copy(update={"include_diff": False})}
+    )
+    assert config_hash(other, ["a"]) != config_hash(SETTINGS, ["a"])

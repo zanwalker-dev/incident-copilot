@@ -69,3 +69,26 @@ def test_iter_requests_reads_all(tmp_path: Path) -> None:
     found = list(store.iter_requests())
     assert len(found) == 2
     assert {r.messages[1].content for r in found} == {"one", "two"}
+
+
+def test_store_without_request_body_roundtrip(tmp_path: Path) -> None:
+    store = RecordingStore(tmp_path, store_request_body=False)
+    request = make_request(user="SECRET-LOG-LINE")
+    path = store.put(request, make_response())
+    text = path.read_text(encoding="utf-8")
+    assert "SECRET-LOG-LINE" not in text
+    data = json.loads(text)
+    assert "request" not in data
+    assert data["request_key"] == request_key(request)
+    assert data["model"] == request.model
+    cached = store.get(request)
+    assert cached is not None
+    assert cached.content == make_response().content
+    assert list(store.iter_requests()) == []
+
+
+def test_iter_requests_skips_files_without_request(tmp_path: Path) -> None:
+    RecordingStore(tmp_path, store_request_body=False).put(make_request(user="a"), make_response())
+    with_body = RecordingStore(tmp_path)
+    with_body.put(make_request(user="b"), make_response())
+    assert [r.messages[-1].content for r in with_body.iter_requests()] == ["b"]

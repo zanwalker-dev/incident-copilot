@@ -151,3 +151,18 @@ def test_planted_secret_not_in_any_request() -> None:
     assert fake.requests
     for request in fake.requests:
         assert all(secret not in message.content for message in request.messages)
+
+
+def test_include_diff_false_sends_no_diff() -> None:
+    settings = SETTINGS.model_copy(
+        update={"diagnosis": SETTINGS.diagnosis.model_copy(update={"include_diff": False})}
+    )
+    fake = FakeLLM([_json(GOOD_QUOTE)])
+    diagnose(CASE.log, CASE.diff, llm=fake, settings=settings, allow_fallback=False)
+    user = fake.requests[0].messages[-1].content
+    diff_lines = [line for line in CASE.diff.splitlines() if line.strip()]
+    assert diff_lines
+    assert not any(line in user for line in diff_lines)
+    with_diff = FakeLLM([_json(GOOD_QUOTE)])
+    diagnose(CASE.log, CASE.diff, llm=with_diff, settings=SETTINGS, allow_fallback=False)
+    assert any(line in with_diff.requests[0].messages[-1].content for line in diff_lines)

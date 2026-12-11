@@ -90,8 +90,9 @@ def diagnose(
             state["parse_error"] = str(exc)
 
     def prepare(state: _State) -> _State:
+        diff = state["diff"] if settings.diagnosis.include_diff else ""
         context = build_context(
-            state["log"], state["diff"], token_budget=settings.diagnosis.context_token_budget
+            state["log"], diff, token_budget=settings.diagnosis.context_token_budget
         )
         return {**state, "context": context, "messages": build_messages(context)}
 

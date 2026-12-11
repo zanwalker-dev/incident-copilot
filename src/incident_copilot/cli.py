@@ -52,7 +52,9 @@ def main(
 
 def build_backend(settings: Settings, *, state_dir: Path | None = None) -> OpenRouterClient:
     """Monta o cliente do OpenRouter; em replay a chave de API pode faltar."""
-    store = RecordingStore(settings.llm.recordings_dir)
+    store = RecordingStore(
+        settings.llm.recordings_dir, store_request_body=settings.llm.store_request_body
+    )
     limiter = RateLimiter(
         (state_dir or settings.llm.state_dir) / "limits.json",
         per_minute=settings.limits.requests_per_minute,
