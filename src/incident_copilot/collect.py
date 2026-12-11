@@ -59,7 +59,8 @@ def collect_case(
     if (case_dir / "log.txt").exists() and not force:
         raise RuntimeError(f"{case_dir / 'log.txt'} already exists; use --force to overwrite")
 
-    runs = json.loads(
+    # Sem --status: runs que falharam na instalação não aparecem com esse filtro.
+    all_runs = json.loads(
         run(
             [
                 "gh",
@@ -69,15 +70,14 @@ def collect_case(
                 repo,
                 "--branch",
                 branch,
-                "--status",
-                "failure",
                 "--limit",
-                "1",
+                "20",
                 "--json",
-                "databaseId,headSha",
+                "databaseId,conclusion,headSha",
             ]  # fmt: skip
         )
     )
+    runs = [r for r in all_runs if r.get("conclusion") == "failure"]
     if not runs:
         raise RuntimeError(f"no failed run for branch {branch} in {repo}")
     run_id = int(runs[0]["databaseId"])

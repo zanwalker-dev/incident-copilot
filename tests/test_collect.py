@@ -20,7 +20,7 @@ NOW = datetime(2026, 12, 10, 12, 0, tzinfo=UTC)
 class FakeRunner:
     def __init__(self, runs: list[dict[str, object]] | None = None, head_sha: str = BRANCH_SHA):
         self.calls: list[list[str]] = []
-        self.runs = [{"databaseId": 77, "headSha": head_sha}] if runs is None else runs
+        self.runs = [{"databaseId": 77, "conclusion": "failure", "headSha": head_sha}] if runs is None else runs
 
     def __call__(self, cmd: object) -> str:
         args = list(cmd)  # type: ignore[call-overload]
@@ -64,12 +64,10 @@ def test_collect_writes_files_and_meta(tmp_path: Path) -> None:
             REPO,
             "--branch",
             BRANCH,
-            "--status",
-            "failure",
             "--limit",
-            "1",
+            "20",
             "--json",
-            "databaseId,headSha",
+            "databaseId,conclusion,headSha",
         ],  # fmt: skip
         ["gh", "run", "view", "77", "--repo", REPO, "--log-failed"],
         ["git", "-C", sb, "diff", f"main...{BRANCH}"],
@@ -151,3 +149,21 @@ def test_fake_secrets_are_masked() -> None:
     for value in FAKE_SECRETS.values():
         assert "FAKE" in value
         assert value not in mask_secrets(f"X={value}")
+
+
+def test_collect_picks_first_failed_run_ignoring_others(tmp_path: Path) -> None:
+    runs: list[dict[str, object]] = [
+        {"databaseId": 90, "conclusion": "success", "headSha": BRANCH_SHA},
+        {"databaseId": 80, "conclusion": "failure", "headSha": BRANCH_SHA},
+        {"databaseId": 70, "conclusion": "failure", "headSha": BRANCH_SHA},
+    ]
+    case_dir = _collect(tmp_path, FakeRunner(runs=runs))
+    assert yaml.safe_load((case_dir / "meta.yaml").read_text())["run_id"] == 80
+
+
+def test_collect_fails_when_no_run_concluded_in_failure(tmp_path: Path) -> None:
+    runs: list[dict[str, object]] = [
+        {"databaseId": 90, "conclusion": "success", "headSha": BRANCH_SHA}
+    ]
+    with pytest.raises(RuntimeError, match="no failed run for branch"):
+        _collect(tmp_path, FakeRunner(runs=runs))
