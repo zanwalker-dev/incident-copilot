@@ -1,0 +1,15 @@
+{
+  "model": "meta/muse-ember-1.1:free",
+  "recorded_at": "2026-12-11T18:19:17.093873+00:00",
+  "request_key": "de6fc991e2aa6149c7f2d27a56534f87ea7231f36b7dc7520b95a39e2767a50e",
+  "response": {
+    "content": "{\"category\": \"lint\", \"root_cause\": \"Ruff check failed with I001 in httpx/__init__.py: the import block is un-sorted or un-formatted and needs to be fixed with ruff --fix.\", \"suspected_files\": [{\"path\": \"httpx/__init__.py\", \"line_start\": 1, \"line_end\": 1}], \"evidence\": [{\"source\": \"log\", \"quote\": \"httpx/__init__.py:1:1: I001 [*] Import block is un-sorted or un-formatted\", \"line\": 14}, {\"source\": \"log\", \"quote\": \"+ ruff check httpx tests\", \"line\": 13}], \"confidence\": 0.98, \"needs_human\": false}",
+    "from_recording": false,
+    "model": "meta/muse-ember-1.1:free",
+    "provider": "Meta",
+    "usage": {
+      "completion_tokens": 584,
+      "prompt_tokens": 2657
+    }
+  }
+}

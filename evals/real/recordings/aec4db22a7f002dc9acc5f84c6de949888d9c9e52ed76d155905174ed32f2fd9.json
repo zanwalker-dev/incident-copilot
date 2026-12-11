@@ -1,0 +1,15 @@
+{
+  "model": "meta/muse-ember-1.1:free",
+  "recorded_at": "2026-12-11T18:23:08.982349+00:00",
+  "request_key": "aec4db22a7f002dc9acc5f84c6de949888d9c9e52ed76d155905174ed32f2fd9",
+  "response": {
+    "content": "{\"category\": \"lint\", \"root_cause\": \"Black formatting check in the tox format_check environment fails because beetsplug/listenbrainz.py would be reformatted, causing black --check to exit 1.\", \"suspected_files\": [{\"path\": \"beetsplug/listenbrainz.py\", \"line_start\": null, \"line_end\": null}], \"evidence\": [{\"source\": \"log\", \"quote\": \"stderr: would reformat /home/runner/work/beets/beets/beetsplug/listenbrainz.py\", \"line\": 28}, {\"source\": \"log\", \"quote\": \"1 file would be reformatted, 186 files would be left unchanged.\", \"line\": 32}, {\"source\": \"log\", \"quote\": \"stdout: format_check: exit 1 (4.15 seconds) /home/runner/work/beets/beets> black beets beetsplug test --check pid=1777\", \"line\": 34}], \"confidence\": 0.95, \"needs_human\": false}",
+    "from_recording": false,
+    "model": "meta/muse-ember-1.1:free",
+    "provider": "Meta",
+    "usage": {
+      "completion_tokens": 1287,
+      "prompt_tokens": 2036
+    }
+  }
+}

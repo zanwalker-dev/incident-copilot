@@ -1,0 +1,3371 @@
+{
+  "config_hash": "f917abedf329",
+  "model": "meta/muse-ember-1.1:free",
+  "config": {
+    "model": "meta/muse-ember-1.1:free",
+    "prompt_version": "v5",
+    "temperature": 0.0,
+    "max_tokens": 4000,
+    "supports_json_schema": true,
+    "diagnosis": {
+      "max_calls_per_failure": 3,
+      "context_token_budget": 6000,
+      "min_quote_chars": 12,
+      "line_tolerance": 5,
+      "include_diff": false
+    },
+    "case_ids": [
+      "lca-105",
+      "lca-106",
+      "lca-107",
+      "lca-108",
+      "lca-109",
+      "lca-116",
+      "lca-119",
+      "lca-127",
+      "lca-128",
+      "lca-129",
+      "lca-130",
+      "lca-140",
+      "lca-142",
+      "lca-144",
+      "lca-155",
+      "lca-158",
+      "lca-159",
+      "lca-160",
+      "lca-161",
+      "lca-162",
+      "lca-168",
+      "lca-180",
+      "lca-181",
+      "lca-188",
+      "lca-189",
+      "lca-195",
+      "lca-196",
+      "lca-21",
+      "lca-33",
+      "lca-34",
+      "lca-35",
+      "lca-36",
+      "lca-37",
+      "lca-38",
+      "lca-39",
+      "lca-4",
+      "lca-40",
+      "lca-41",
+      "lca-43",
+      "lca-44",
+      "lca-45",
+      "lca-5",
+      "lca-53",
+      "lca-55",
+      "lca-57",
+      "lca-60",
+      "lca-68",
+      "lca-69"
+    ]
+  },
+  "started_at": "2026-12-11T18:18:37.536701Z",
+  "updated_at": "2026-12-11T18:24:08.443357Z",
+  "cases": {
+    "lca-105": {
+      "case_id": "lca-105",
+      "status": "done",
+      "result": {
+        "diagnosis": {
+          "category": "test_assertion",
+          "root_cause": "Cookies set on responses are not persisted into the client's cookie jar: response.cookies contains example-name but client.cookies is empty, raising KeyError on access and causing the redirect login session cookie not to be sent on the following request. The diff is empty, so the regressing implementation change cannot be identified from the provided context.",
+          "suspected_files": [
+            {
+              "path": "httpx/_models.py",
+              "line_start": 1154,
+              "line_end": 1154
+            },
+            {
+              "path": "tests/client/test_cookies.py",
+              "line_start": 148,
+              "line_end": 164
+            },
+            {
+              "path": "tests/client/test_redirects.py",
+              "line_start": 416,
+              "line_end": 416
+            }
+          ],
+          "evidence": [
+            {
+              "source": "log",
+              "quote": "assert client.cookies[\"example-name\"] == \"example-value\"",
+              "line": 6
+            },
+            {
+              "source": "log",
+              "quote": "self = <Cookies[]>, name = 'example-name'",
+              "line": 11
+            },
+            {
+              "source": "log",
+              "quote": "KeyError: 'example-name'",
+              "line": 17
+            },
+            {
+              "source": "log",
+              "quote": "AssertionError: assert 'Not logged in' == 'Logged in'",
+              "line": 65
+            }
+          ],
+          "confidence": 0.5,
+          "needs_human": true
+        },
+        "verified": true,
+        "status": "ok",
+        "reason": null,
+        "calls": 1,
+        "call_records": [
+          {
+            "model": "meta/muse-ember-1.1:free",
+            "status": "ok",
+            "prompt_tokens": 3325,
+            "completion_tokens": 2539,
+            "latency_ms": 14152.426584041677,
+            "error": null,
+            "provider": "Meta",
+            "at": "2026-12-11T18:18:51.698747Z"
+          }
+        ],
+        "context_tokens": 1836
+      },
+      "score": {
+        "case_id": "lca-105",
+        "status": "ok",
+        "category_ok": true,
+        "top_file_ok": false,
+        "any_file_ok": false,
+        "line_near": false,
+        "evidence_valid": true,
+        "calls": 1,
+        "prompt_tokens": 3325,
+        "completion_tokens": 2539,
+        "latency_ms": 14152.426584041677
+      },
+      "error": null
+    },
+    "lca-106": {
+      "case_id": "lca-106",
+      "status": "done",
+      "result": {
+        "diagnosis": {
+          "category": "lint",
+          "root_cause": "Ruff check failed with I001 import sorting errors in httpx/_config.py and httpx/_transports/default.py, causing the linting step to exit with code 1.",
+          "suspected_files": [
+            {
+              "path": "httpx/_config.py",
+              "line_start": 1,
+              "line_end": 1
+            },
+            {
+              "path": "httpx/_transports/default.py",
+              "line_start": 26,
+              "line_end": 26
+            }
+          ],
+          "evidence": [
+            {
+              "source": "log",
+              "quote": "httpx/_config.py:1:1: I001 [*] Import block is un-sorted or un-formatted",
+              "line": 13
+            },
+            {
+              "source": "log",
+              "quote": "httpx/_transports/default.py:26:1: I001 [*] Import block is un-sorted or un-formatted",
+              "line": 14
+            },
+            {
+              "source": "log",
+              "quote": "Found 2 errors.",
+              "line": 15
+            }
+          ],
+          "confidence": 0.98,
+          "needs_human": false
+        },
+        "verified": true,
+        "status": "ok",
+        "reason": null,
+        "calls": 1,
+        "call_records": [
+          {
+            "model": "meta/muse-ember-1.1:free",
+            "status": "ok",
+            "prompt_tokens": 1957,
+            "completion_tokens": 665,
+            "latency_ms": 3181.7594590829685,
+            "error": null,
+            "provider": "Meta",
+            "at": "2026-12-11T18:18:54.904892Z"
+          }
+        ],
+        "context_tokens": 500
+      },
+      "score": {
+        "case_id": "lca-106",
+        "status": "ok",
+        "category_ok": true,
+        "top_file_ok": true,
+        "any_file_ok": true,
+        "line_near": false,
+        "evidence_valid": true,
+        "calls": 1,
+        "prompt_tokens": 1957,
+        "completion_tokens": 665,
+        "latency_ms": 3181.7594590829685
+      },
+      "error": null
+    },
+    "lca-107": {
+      "case_id": "lca-107",
+      "status": "done",
+      "result": {
+        "diagnosis": {
+          "category": "type_error",
+          "root_cause": "mypy fails in httpx/_client.py: AsyncHTTPTransport is called with unexpected verify/cert keyword arguments at line 1456, and verify/cert names are undefined at lines 1458-1459. AsyncHTTPTransport defined at httpx/_transports/default.py:260 does not accept those arguments, indicating mismatched/incomplete transport construction.",
+          "suspected_files": [
+            {
+              "path": "httpx/_client.py",
+              "line_start": 1456,
+              "line_end": 1459
+            },
+            {
+              "path": "httpx/_transports/default.py",
+              "line_start": 260,
+              "line_end": 260
+            }
+          ],
+          "evidence": [
+            {
+              "source": "log",
+              "quote": "httpx/_client.py:1456: error: Unexpected keyword argument \"verify\" for \"AsyncHTTPTransport\"  [call-arg]",
+              "line": 17
+            },
+            {
+              "source": "log",
+              "quote": "httpx/_client.py:1458: error: Name \"verify\" is not defined  [name-defined]",
+              "line": 18
+            },
+            {
+              "source": "log",
+              "quote": "httpx/_client.py:1459: error: Name \"cert\" is not defined  [name-defined]",
+              "line": 19
+            },
+            {
+              "source": "log",
+              "quote": "httpx/_transports/default.py:260: note: \"AsyncHTTPTransport\" defined here",
+              "line": 20
+            },
+            {
+              "source": "log",
+              "quote": "httpx/_client.py:1456: error: Unexpected keyword argument \"cert\" for \"AsyncHTTPTransport\"  [call-arg]",
+              "line": 21
+            },
+            {
+              "source": "log",
+              "quote": "Found 4 errors in 1 file (checked 60 source files)",
+              "line": 23
+            }
+          ],
+          "confidence": 0.92,
+          "needs_human": false
+        },
+        "verified": true,
+        "status": "ok",
+        "reason": null,
+        "calls": 1,
+        "call_records": [
+          {
+            "model": "meta/muse-ember-1.1:free",
+            "status": "ok",
+            "prompt_tokens": 2666,
+            "completion_tokens": 1445,
+            "latency_ms": 11607.83683299087,
+            "error": null,
+            "provider": "Meta",
+            "at": "2026-12-11T18:19:06.538032Z"
+          }
+        ],
+        "context_tokens": 1050
+      },
+      "score": {
+        "case_id": "lca-107",
+        "status": "ok",
+        "category_ok": true,
+        "top_file_ok": true,
+        "any_file_ok": true,
+        "line_near": true,
+        "evidence_valid": true,
+        "calls": 1,
+        "prompt_tokens": 2666,
+        "completion_tokens": 1445,
+        "latency_ms": 11607.83683299087
+      },
+      "error": null
+    },
+    "lca-108": {
+      "case_id": "lca-108",
+      "status": "done",
+      "result": {
+        "diagnosis": {
+          "category": "config",
+          "root_cause": "Coverage enforcement fails because httpx/_config.py line 139 is uncovered (1 missed statement, 99% total), below the required fail-under=100 threshold on all Python versions.",
+          "suspected_files": [
+            {
+              "path": "httpx/_config.py",
+              "line_start": 139,
+              "line_end": 139
+            }
+          ],
+          "evidence": [
+            {
+              "source": "log",
+              "quote": "+ coverage report --show-missing --skip-covered --fail-under=100",
+              "line": 8
+            },
+            {
+              "source": "log",
+              "quote": "httpx/_config.py",
+              "line": 11
+            },
+            {
+              "source": "log",
+              "quote": "Coverage failure: total of 99 is less than fail-under=100",
+              "line": 16
+            }
+          ],
+          "confidence": 0.65,
+          "needs_human": true
+        },
+        "verified": true,
+        "status": "ok",
+        "reason": null,
+        "calls": 1,
+        "call_records": [
+          {
+            "model": "meta/muse-ember-1.1:free",
+            "status": "ok",
+            "prompt_tokens": 2272,
+            "completion_tokens": 2164,
+            "latency_ms": 7034.391000051983,
+            "error": null,
+            "provider": "Google",
+            "at": "2026-12-11T18:19:13.606762Z"
+          }
+        ],
+        "context_tokens": 1060
+      },
+      "score": {
+        "case_id": "lca-108",
+        "status": "ok",
+        "category_ok": null,
+        "top_file_ok": true,
+        "any_file_ok": true,
+        "line_near": true,
+        "evidence_valid": true,
+        "calls": 1,
+        "prompt_tokens": 2272,
+        "completion_tokens": 2164,
+        "latency_ms": 7034.391000051983
+      },
+      "error": null
+    },
+    "lca-109": {
+      "case_id": "lca-109",
+      "status": "done",
+      "result": {
+        "diagnosis": {
+          "category": "lint",
+          "root_cause": "Ruff check failed with I001 in httpx/__init__.py: the import block is un-sorted or un-formatted and needs to be fixed with ruff --fix.",
+          "suspected_files": [
+            {
+              "path": "httpx/__init__.py",
+              "line_start": 1,
+              "line_end": 1
+            }
+          ],
+          "evidence": [
+            {
+              "source": "log",
+              "quote": "httpx/__init__.py:1:1: I001 [*] Import block is un-sorted or un-formatted",
+              "line": 14
+            },
+            {
+              "source": "log",
+              "quote": "+ ruff check httpx tests",
+              "line": 13
+            }
+          ],
+          "confidence": 0.98,
+          "needs_human": false
+        },
+        "verified": true,
+        "status": "ok",
+        "reason": null,
+        "calls": 1,
+        "call_records": [
+          {
+            "model": "meta/muse-ember-1.1:free",
+            "status": "ok",
+            "prompt_tokens": 2657,
+            "completion_tokens": 584,
+            "latency_ms": 3462.9519999725744,
+            "error": null,
+            "provider": "Meta",
+            "at": "2026-12-11T18:19:17.092964Z"
+          }
+        ],
+        "context_tokens": 976
+      },
+      "score": {
+        "case_id": "lca-109",
+        "status": "ok",
+        "category_ok": true,
+        "top_file_ok": true,
+        "any_file_ok": true,
+        "line_near": true,
+        "evidence_valid": true,
+        "calls": 1,
+        "prompt_tokens": 2657,
+        "completion_tokens": 584,
+        "latency_ms": 3462.9519999725744
+      },
+      "error": null
+    },
+    "lca-116": {
+      "case_id": "lca-116",
+      "status": "done",
+      "result": {
+        "diagnosis": {
+          "category": "lint",
+          "root_cause": "Pre-commit hooks reformatted files in CI (adding blank lines) and failed because the committed files were not formatted accordingly; running pre-commit locally would apply the changes.",
+          "suspected_files": [
+            {
+              "path": "wandb/integration/ultralytics/bbox_utils.py",
+              "line_start": 3,
+              "line_end": 9
+            },
+            {
+              "path": "wandb/integration/ultralytics/callback.py",
+              "line_start": 42,
+              "line_end": 48
+            }
+          ],
+          "evidence": [
+            {
+              "source": "log",
+              "quote": "pre-commit hook(s) made changes.",
+              "line": 13
+            },
+            {
+              "source": "log",
+              "quote": "If you are seeing this message in CI, reproduce locally with: `pre-commit run --all-files`.",
+              "line": 14
+            },
+            {
+              "source": "log",
+              "quote": "diff --git a/wandb/integration/ultralytics/bbox_utils.py b/wandb/integration/ultralytics/bbox_utils.py",
+              "line": 17
+            },
+            {
+              "source": "log",
+              "quote": "diff --git a/wandb/integration/ultralytics/callback.py b/wandb/integration/ultralytics/callback.py",
+              "line": 29
+            }
+          ],
+          "confidence": 0.95,
+          "needs_human": false
+        },
+        "verified": true,
+        "status": "ok",
+        "reason": null,
+        "calls": 1,
+        "call_records": [
+          {
+            "model": "meta/muse-ember-1.1:free",
+            "status": "ok",
+            "prompt_tokens": 1538,
+            "completion_tokens": 2793,
+            "latency_ms": 6349.646500078961,
+            "error": null,
+            "provider": "Google",
+            "at": "2026-12-11T18:19:23.463797Z"
+          }
+        ],
+        "context_tokens": 625
+      },
+      "score": {
+        "case_id": "lca-116",
+        "status": "ok",
+        "category_ok": true,
+        "top_file_ok": true,
+        "any_file_ok": true,
+        "line_near": true,
+        "evidence_valid": true,
+        "calls": 1,
+        "prompt_tokens": 1538,
+        "completion_tokens": 2793,
+        "latency_ms": 6349.646500078961
+      },
+      "error": null
+    },
+    "lca-119": {
+      "case_id": "lca-119",
+      "status": "done",
+      "result": {
+        "diagnosis": {
+          "category": "lint",
+          "root_cause": "Pre-commit formatting hook modified wandb/sdk/data_types/image.py, changing single quotes to double quotes around 'png', so CI failed because hooks made changes that were not committed.",
+          "suspected_files": [
+            {
+              "path": "wandb/sdk/data_types/image.py",
+              "line_start": 280,
+              "line_end": 280
+            }
+          ],
+          "evidence": [
+            {
+              "source": "log",
+              "quote": "pre-commit hook(s) made changes.",
+              "line": 24
+            },
+            {
+              "source": "log",
+              "quote": "util.ensure_matplotlib_figure(data).savefig(buf, format=\"png\")",
+              "line": 37
+            },
+            {
+              "source": "log",
+              "quote": "Process completed with exit code 1.",
+              "line": 41
+            }
+          ],
+          "confidence": 0.95,
+          "needs_human": false
+        },
+        "verified": true,
+        "status": "ok",
+        "reason": null,
+        "calls": 1,
+        "call_records": [
+          {
+            "model": "meta/muse-ember-1.1:free",
+            "status": "ok",
+            "prompt_tokens": 1523,
+            "completion_tokens": 1615,
+            "latency_ms": 6347.214792040177,
+            "error": null,
+            "provider": "Google",
+            "at": "2026-12-11T18:19:29.844223Z"
+          }
+        ],
+        "context_tokens": 761
+      },
+      "score": {
+        "case_id": "lca-119",
+        "status": "ok",
+        "category_ok": true,
+        "top_file_ok": true,
+        "any_file_ok": true,
+        "line_near": true,
+        "evidence_valid": true,
+        "calls": 1,
+        "prompt_tokens": 1523,
+        "completion_tokens": 1615,
+        "latency_ms": 6347.214792040177
+      },
+      "error": null
+    },
+    "lca-127": {
+      "case_id": "lca-127",
+      "status": "done",
+      "result": {
+        "diagnosis": {
+          "category": "lint",
+          "root_cause": "doc-builder style check in 'make quality' failed because 1 file under src/accelerate or docs/source needs restyling",
+          "suspected_files": [],
+          "evidence": [
+            {
+              "source": "log",
+              "quote": "doc-builder style src/accelerate docs/source --max_len 119 --check_only",
+              "line": 12
+            },
+            {
+              "source": "log",
+              "quote": "ValueError: 1 files should be restyled!",
+              "line": 20
+            },
+            {
+              "source": "log",
+              "quote": "make: *** [Makefile:17: quality] Error 1",
+              "line": 21
+            }
+          ],
+          "confidence": 0.85,
+          "needs_human": true
+        },
+        "verified": true,
+        "status": "ok",
+        "reason": null,
+        "calls": 1,
+        "call_records": [
+          {
+            "model": "meta/muse-ember-1.1:free",
+            "status": "ok",
+            "prompt_tokens": 1663,
+            "completion_tokens": 2148,
+            "latency_ms": 8662.676542066038,
+            "error": null,
+            "provider": "Meta",
+            "at": "2026-12-11T18:19:38.521083Z"
+          }
+        ],
+        "context_tokens": 332
+      },
+      "score": {
+        "case_id": "lca-127",
+        "status": "ok",
+        "category_ok": true,
+        "top_file_ok": false,
+        "any_file_ok": false,
+        "line_near": false,
+        "evidence_valid": true,
+        "calls": 1,
+        "prompt_tokens": 1663,
+        "completion_tokens": 2148,
+        "latency_ms": 8662.676542066038
+      },
+      "error": null
+    },
+    "lca-128": {
+      "case_id": "lca-128",
+      "status": "done",
+      "result": {
+        "diagnosis": {
+          "category": "lint",
+          "root_cause": "Ruff lint I001 import block is un-sorted or un-formatted in tests/deepspeed/test_deepspeed.py and tests/fsdp/test_fsdp.py caused make quality to fail.",
+          "suspected_files": [
+            {
+              "path": "tests/deepspeed/test_deepspeed.py",
+              "line_start": 15,
+              "line_end": 15
+            },
+            {
+              "path": "tests/fsdp/test_fsdp.py",
+              "line_start": 16,
+              "line_end": 16
+            }
+          ],
+          "evidence": [
+            {
+              "source": "log",
+              "quote": "tests/deepspeed/test_deepspeed.py:15:1: I001 [*] Import block is un-sorted or un-formatted",
+              "line": 12
+            },
+            {
+              "source": "log",
+              "quote": "tests/fsdp/test_fsdp.py:16:1: I001 [*] Import block is un-sorted or un-formatted",
+              "line": 13
+            }
+          ],
+          "confidence": 0.98,
+          "needs_human": false
+        },
+        "verified": true,
+        "status": "ok",
+        "reason": null,
+        "calls": 1,
+        "call_records": [
+          {
+            "model": "meta/muse-ember-1.1:free",
+            "status": "ok",
+            "prompt_tokens": 1245,
+            "completion_tokens": 1155,
+            "latency_ms": 5904.655292048119,
+            "error": null,
+            "provider": "Google",
+            "at": "2026-12-11T18:19:44.447266Z"
+          }
+        ],
+        "context_tokens": 230
+      },
+      "score": {
+        "case_id": "lca-128",
+        "status": "ok",
+        "category_ok": true,
+        "top_file_ok": true,
+        "any_file_ok": true,
+        "line_near": false,
+        "evidence_valid": true,
+        "calls": 1,
+        "prompt_tokens": 1245,
+        "completion_tokens": 1155,
+        "latency_ms": 5904.655292048119
+      },
+      "error": null
+    },
+    "lca-129": {
+      "case_id": "lca-129",
+      "status": "done",
+      "result": {
+        "diagnosis": {
+          "category": "lint",
+          "root_cause": "Ruff I001 import sorting lint failed: import blocks are un-sorted or un-formatted in src/accelerate/utils/__init__.py and src/accelerate/utils/modeling.py, causing make quality to fail.",
+          "suspected_files": [
+            {
+              "path": "src/accelerate/utils/__init__.py",
+              "line_start": 1,
+              "line_end": 1
+            },
+            {
+              "path": "src/accelerate/utils/modeling.py",
+              "line_start": 15,
+              "line_end": 15
+            }
+          ],
+          "evidence": [
+            {
+              "source": "log",
+              "quote": "src/accelerate/utils/__init__.py:1:1: I001 [*] Import block is un-sorted or un-formatted",
+              "line": 12
+            },
+            {
+              "source": "log",
+              "quote": "src/accelerate/utils/modeling.py:15:1: I001 [*] Import block is un-sorted or un-formatted",
+              "line": 13
+            },
+            {
+              "source": "log",
+              "quote": "Found 2 errors.",
+              "line": 14
+            }
+          ],
+          "confidence": 0.98,
+          "needs_human": false
+        },
+        "verified": true,
+        "status": "ok",
+        "reason": null,
+        "calls": 1,
+        "call_records": [
+          {
+            "model": "meta/muse-ember-1.1:free",
+            "status": "ok",
+            "prompt_tokens": 1552,
+            "completion_tokens": 1521,
+            "latency_ms": 5792.25120798219,
+            "error": null,
+            "provider": "Meta",
+            "at": "2026-12-11T18:19:50.281185Z"
+          }
+        ],
+        "context_tokens": 232
+      },
+      "score": {
+        "case_id": "lca-129",
+        "status": "ok",
+        "category_ok": true,
+        "top_file_ok": true,
+        "any_file_ok": true,
+        "line_near": false,
+        "evidence_valid": true,
+        "calls": 1,
+        "prompt_tokens": 1552,
+        "completion_tokens": 1521,
+        "latency_ms": 5792.25120798219
+      },
+      "error": null
+    },
+    "lca-130": {
+      "case_id": "lca-130",
+      "status": "done",
+      "result": {
+        "diagnosis": {
+          "category": "lint",
+          "root_cause": "Ruff reported I001 import block is un-sorted or un-formatted in src/accelerate/utils/fsdp_utils.py at line 14, causing make quality to fail.",
+          "suspected_files": [
+            {
+              "path": "src/accelerate/utils/fsdp_utils.py",
+              "line_start": 14,
+              "line_end": 14
+            }
+          ],
+          "evidence": [
+            {
+              "source": "log",
+              "quote": "src/accelerate/utils/fsdp_utils.py:14:1: I001 [*] Import block is un-sorted or un-formatted",
+              "line": 12
+            },
+            {
+              "source": "log",
+              "quote": "ruff tests src examples benchmarks utils",
+              "line": 11
+            }
+          ],
+          "confidence": 0.98,
+          "needs_human": false
+        },
+        "verified": true,
+        "status": "ok",
+        "reason": null,
+        "calls": 1,
+        "call_records": [
+          {
+            "model": "meta/muse-ember-1.1:free",
+            "status": "ok",
+            "prompt_tokens": 1522,
+            "completion_tokens": 1448,
+            "latency_ms": 4911.70595807489,
+            "error": null,
+            "provider": "Meta",
+            "at": "2026-12-11T18:19:55.219723Z"
+          }
+        ],
+        "context_tokens": 208
+      },
+      "score": {
+        "case_id": "lca-130",
+        "status": "ok",
+        "category_ok": true,
+        "top_file_ok": true,
+        "any_file_ok": true,
+        "line_near": false,
+        "evidence_valid": true,
+        "calls": 1,
+        "prompt_tokens": 1522,
+        "completion_tokens": 1448,
+        "latency_ms": 4911.70595807489
+      },
+      "error": null
+    },
+    "lca-140": {
+      "case_id": "lca-140",
+      "status": "done",
+      "result": {
+        "diagnosis": {
+          "category": "type_error",
+          "root_cause": "mypy failed in dask/utils.py at lines 231 and 257 because an Optional[str] value is concatenated with str using + without a None guard, producing Unsupported operand types for + (\"str\" and \"None\"). Black also reformatted the file, but the mypy type errors require a code fix.",
+          "suspected_files": [
+            {
+              "path": "dask/utils.py",
+              "line_start": 231,
+              "line_end": 231
+            },
+            {
+              "path": "dask/utils.py",
+              "line_start": 257,
+              "line_end": 257
+            }
+          ],
+          "evidence": [
+            {
+              "source": "log",
+              "quote": "dask/utils.py:231: error: Unsupported operand types for + (\"str\" and \"None\")  [operator]",
+              "line": 18
+            },
+            {
+              "source": "log",
+              "quote": "dask/utils.py:257: error: Unsupported operand types for + (\"str\" and \"None\")  [operator]",
+              "line": 20
+            },
+            {
+              "source": "log",
+              "quote": "Found 2 errors in 1 file (checked 258 source files)",
+              "line": 22
+            }
+          ],
+          "confidence": 0.85,
+          "needs_human": false
+        },
+        "verified": true,
+        "status": "ok",
+        "reason": null,
+        "calls": 1,
+        "call_records": [
+          {
+            "model": "meta/muse-ember-1.1:free",
+            "status": "ok",
+            "prompt_tokens": 1508,
+            "completion_tokens": 2764,
+            "latency_ms": 7912.087916978635,
+            "error": null,
+            "provider": "Google",
+            "at": "2026-12-11T18:20:03.167818Z"
+          }
+        ],
+        "context_tokens": 510
+      },
+      "score": {
+        "case_id": "lca-140",
+        "status": "ok",
+        "category_ok": true,
+        "top_file_ok": true,
+        "any_file_ok": true,
+        "line_near": true,
+        "evidence_valid": true,
+        "calls": 1,
+        "prompt_tokens": 1508,
+        "completion_tokens": 2764,
+        "latency_ms": 7912.087916978635
+      },
+      "error": null
+    },
+    "lca-142": {
+      "case_id": "lca-142",
+      "status": "done",
+      "result": {
+        "diagnosis": {
+          "category": "type_error",
+          "root_cause": "mypy type checking in scripts/check fails with 7 errors in 3 files: starlette/concurrency.py has an unpack mismatch, and starlette/_utils.py and starlette/exceptions.py use X | Y union syntax and builtin generic subscripting that mypy reports as requiring Python 3.10 or a newer configured python_version.",
+          "suspected_files": [
+            {
+              "path": "starlette/concurrency.py",
+              "line_start": 32,
+              "line_end": 32
+            },
+            {
+              "path": "starlette/_utils.py",
+              "line_start": 77,
+              "line_end": 77
+            },
+            {
+              "path": "starlette/exceptions.py",
+              "line_start": 12,
+              "line_end": 13
+            },
+            {
+              "path": "starlette/exceptions.py",
+              "line_start": 30,
+              "line_end": 30
+            },
+            {
+              "path": "starlette/exceptions.py",
+              "line_start": 59,
+              "line_end": 59
+            }
+          ],
+          "evidence": [
+            {
+              "source": "log",
+              "quote": "starlette/concurrency.py:32: error: Need more than 1 value to unpack (2 expected)  [misc]",
+              "line": 16
+            },
+            {
+              "source": "log",
+              "quote": "starlette/_utils.py:77: error: X | Y syntax for unions requires Python 3.10  [syntax]",
+              "line": 17
+            },
+            {
+              "source": "log",
+              "quote": "starlette/exceptions.py:12: error: X | Y syntax for unions requires Python 3.10  [syntax]",
+              "line": 18
+            },
+            {
+              "source": "log",
+              "quote": "Found 7 errors in 3 files (checked 35 source files)",
+              "line": 23
+            }
+          ],
+          "confidence": 0.9,
+          "needs_human": false
+        },
+        "verified": true,
+        "status": "ok",
+        "reason": null,
+        "calls": 1,
+        "call_records": [
+          {
+            "model": "meta/muse-ember-1.1:free",
+            "status": "ok",
+            "prompt_tokens": 3239,
+            "completion_tokens": 1672,
+            "latency_ms": 7759.510125033557,
+            "error": null,
+            "provider": "Meta",
+            "at": "2026-12-11T18:20:10.953824Z"
+          }
+        ],
+        "context_tokens": 1514
+      },
+      "score": {
+        "case_id": "lca-142",
+        "status": "ok",
+        "category_ok": true,
+        "top_file_ok": true,
+        "any_file_ok": true,
+        "line_near": false,
+        "evidence_valid": true,
+        "calls": 1,
+        "prompt_tokens": 3239,
+        "completion_tokens": 1672,
+        "latency_ms": 7759.510125033557
+      },
+      "error": null
+    },
+    "lca-144": {
+      "case_id": "lca-144",
+      "status": "done",
+      "result": {
+        "diagnosis": {
+          "category": "type_error",
+          "root_cause": "The test constructs the ASGI scope with extensions as a set containing a dict: {\"http.response.pathsend\", {}}. Dicts are unhashable, so evaluating the set literal raises TypeError: unhashable type: 'dict' before FileResponse is called. Extensions should be a dict mapping the extension name to its options.",
+          "suspected_files": [
+            {
+              "path": "tests/test_responses.py",
+              "line_start": 358,
+              "line_end": 358
+            }
+          ],
+          "evidence": [
+            {
+              "source": "log",
+              "quote": "{\"type\": \"http\", \"method\": \"get\", \"extensions\": {\"http.response.pathsend\", {}}},",
+              "line": 13
+            },
+            {
+              "source": "log",
+              "quote": "TypeError: unhashable type: 'dict'",
+              "line": 17
+            },
+            {
+              "source": "log",
+              "quote": "tests/test_responses.py:358: TypeError",
+              "line": 19
+            }
+          ],
+          "confidence": 0.92,
+          "needs_human": false
+        },
+        "verified": true,
+        "status": "ok",
+        "reason": null,
+        "calls": 1,
+        "call_records": [
+          {
+            "model": "meta/muse-ember-1.1:free",
+            "status": "ok",
+            "prompt_tokens": 1906,
+            "completion_tokens": 1722,
+            "latency_ms": 7096.800208906643,
+            "error": null,
+            "provider": "Google",
+            "at": "2026-12-11T18:20:18.089693Z"
+          }
+        ],
+        "context_tokens": 944
+      },
+      "score": {
+        "case_id": "lca-144",
+        "status": "ok",
+        "category_ok": true,
+        "top_file_ok": true,
+        "any_file_ok": true,
+        "line_near": true,
+        "evidence_valid": true,
+        "calls": 1,
+        "prompt_tokens": 1906,
+        "completion_tokens": 1722,
+        "latency_ms": 7096.800208906643
+      },
+      "error": null
+    },
+    "lca-155": {
+      "case_id": "lca-155",
+      "status": "done",
+      "result": {
+        "diagnosis": {
+          "category": "dependency",
+          "root_cause": "deptry DEP002 failure: 'sentence-transformers' is defined in mindsdb/integrations/handlers/rag_handler/requirements.txt but not used in the codebase, causing the requirements/imports check to exit with code 1.",
+          "suspected_files": [
+            {
+              "path": "mindsdb/integrations/handlers/rag_handler/requirements.txt",
+              "line_start": null,
+              "line_end": null
+            }
+          ],
+          "evidence": [
+            {
+              "source": "log",
+              "quote": "None:None: DEP002 'sentence-transformers' defined as a dependency but not used in the codebase",
+              "line": 37
+            },
+            {
+              "source": "log",
+              "quote": "- mindsdb/integrations/handlers/rag_handler/requirements.txt",
+              "line": 36
+            },
+            {
+              "source": "log",
+              "quote": "--- Checking that requirements match imports ---",
+              "line": 35
+            }
+          ],
+          "confidence": 0.95,
+          "needs_human": false
+        },
+        "verified": true,
+        "status": "ok",
+        "reason": null,
+        "calls": 1,
+        "call_records": [
+          {
+            "model": "meta/muse-ember-1.1:free",
+            "status": "ok",
+            "prompt_tokens": 2927,
+            "completion_tokens": 939,
+            "latency_ms": 4241.361584048718,
+            "error": null,
+            "provider": "Meta",
+            "at": "2026-12-11T18:20:22.358338Z"
+          }
+        ],
+        "context_tokens": 1046
+      },
+      "score": {
+        "case_id": "lca-155",
+        "status": "ok",
+        "category_ok": true,
+        "top_file_ok": false,
+        "any_file_ok": false,
+        "line_near": false,
+        "evidence_valid": true,
+        "calls": 1,
+        "prompt_tokens": 2927,
+        "completion_tokens": 939,
+        "latency_ms": 4241.361584048718
+      },
+      "error": null
+    },
+    "lca-158": {
+      "case_id": "lca-158",
+      "status": "done",
+      "result": {
+        "diagnosis": {
+          "category": "dependency",
+          "root_cause": "Test uses pandas frequency alias 'ME' in pd.date_range, which is not supported by the older pandas version in CI (where month-end alias is 'M'; 'ME' was introduced in pandas 2.2), causing ValueError: Invalid frequency: ME.",
+          "suspected_files": [
+            {
+              "path": "tests/test_categorical.py",
+              "line_start": 2081,
+              "line_end": 2081
+            }
+          ],
+          "evidence": [
+            {
+              "source": "log",
+              "quote": "x = pd.date_range(\"2010-01-01\", periods=20, freq=\"ME\")",
+              "line": 39
+            },
+            {
+              "source": "log",
+              "quote": "ValueError: Invalid frequency: ME",
+              "line": 52
+            },
+            {
+              "source": "log",
+              "quote": "FAILED tests/test_categorical.py::TestBarPlot::test_datetime_native_scale_axis - ValueError: Invalid frequency: ME",
+              "line": 105
+            }
+          ],
+          "confidence": 0.88,
+          "needs_human": false
+        },
+        "verified": true,
+        "status": "ok",
+        "reason": null,
+        "calls": 1,
+        "call_records": [
+          {
+            "model": "meta/muse-ember-1.1:free",
+            "status": "ok",
+            "prompt_tokens": 2995,
+            "completion_tokens": 1325,
+            "latency_ms": 6681.631791987456,
+            "error": null,
+            "provider": "Meta",
+            "at": "2026-12-11T18:20:29.077914Z"
+          }
+        ],
+        "context_tokens": 1528
+      },
+      "score": {
+        "case_id": "lca-158",
+        "status": "ok",
+        "category_ok": true,
+        "top_file_ok": true,
+        "any_file_ok": true,
+        "line_near": true,
+        "evidence_valid": true,
+        "calls": 1,
+        "prompt_tokens": 2995,
+        "completion_tokens": 1325,
+        "latency_ms": 6681.631791987456
+      },
+      "error": null
+    },
+    "lca-159": {
+      "case_id": "lca-159",
+      "status": "done",
+      "result": {
+        "diagnosis": {
+          "category": "import_error",
+          "root_cause": "seaborn/_core/plot.py uses get_layout_engine in Plotter._finalize_figure at line 1815, but the name is not imported or defined there (unlike set_layout_engine), causing a runtime NameError and flake8 F821 undefined name.",
+          "suspected_files": [
+            {
+              "path": "seaborn/_core/plot.py",
+              "line_start": 1815,
+              "line_end": 1815
+            }
+          ],
+          "evidence": [
+            {
+              "source": "log",
+              "quote": "NameError: name 'get_layout_engine' is not defined",
+              "line": 74
+            },
+            {
+              "source": "log",
+              "quote": "seaborn/_core/plot.py:1815:22: F821 undefined name 'get_layout_engine'",
+              "line": 109
+            },
+            {
+              "source": "log",
+              "quote": "FAILED tests/_core/test_plot.py::TestPlotting::test_layout_extent - NameError: name 'get_layout_engine' is not defined",
+              "line": 258
+            }
+          ],
+          "confidence": 0.9,
+          "needs_human": false
+        },
+        "verified": true,
+        "status": "ok",
+        "reason": null,
+        "calls": 1,
+        "call_records": [
+          {
+            "model": "meta/muse-ember-1.1:free",
+            "status": "ok",
+            "prompt_tokens": 5816,
+            "completion_tokens": 1715,
+            "latency_ms": 8934.91420801729,
+            "error": null,
+            "provider": "Meta",
+            "at": "2026-12-11T18:20:38.065065Z"
+          }
+        ],
+        "context_tokens": 3861
+      },
+      "score": {
+        "case_id": "lca-159",
+        "status": "ok",
+        "category_ok": true,
+        "top_file_ok": true,
+        "any_file_ok": true,
+        "line_near": false,
+        "evidence_valid": true,
+        "calls": 1,
+        "prompt_tokens": 5816,
+        "completion_tokens": 1715,
+        "latency_ms": 8934.91420801729
+      },
+      "error": null
+    },
+    "lca-160": {
+      "case_id": "lca-160",
+      "status": "done",
+      "result": {
+        "diagnosis": {
+          "category": "test_assertion",
+          "root_cause": "TestLinePlotter::test_weights fails when np.average raises ZeroDivisionError because weights sum to zero in numpy/lib/function_base.py:409; the diff is empty and the log is truncated, so whether test data, calling code, or a numpy behavior change is responsible cannot be determined from the context alone.",
+          "suspected_files": [
+            {
+              "path": "tests/test_relational.py",
+              "line_start": null,
+              "line_end": null
+            }
+          ],
+          "evidence": [
+            {
+              "source": "log",
+              "quote": "FAILED tests/test_relational.py::TestLinePlotter::test_weights - ZeroDivisionError: Weights sum to zero, can't be normalized",
+              "line": 104
+            },
+            {
+              "source": "log",
+              "quote": "ZeroDivisionError: Weights sum to zero, can't be normalized",
+              "line": 51
+            },
+            {
+              "source": "log",
+              "quote": "/opt/hostedtoolcache/Python/3.8.18/x64/lib/python3.8/site-packages/numpy/lib/function_base.py:409: ZeroDivisionError",
+              "line": 53
+            }
+          ],
+          "confidence": 0.65,
+          "needs_human": true
+        },
+        "verified": true,
+        "status": "ok",
+        "reason": null,
+        "calls": 1,
+        "call_records": [
+          {
+            "model": "meta/muse-ember-1.1:free",
+            "status": "ok",
+            "prompt_tokens": 2922,
+            "completion_tokens": 1588,
+            "latency_ms": 7376.1812910670415,
+            "error": null,
+            "provider": "Meta",
+            "at": "2026-12-11T18:20:45.806909Z"
+          }
+        ],
+        "context_tokens": 1416
+      },
+      "score": {
+        "case_id": "lca-160",
+        "status": "ok",
+        "category_ok": true,
+        "top_file_ok": true,
+        "any_file_ok": true,
+        "line_near": false,
+        "evidence_valid": true,
+        "calls": 1,
+        "prompt_tokens": 2922,
+        "completion_tokens": 1588,
+        "latency_ms": 7376.1812910670415
+      },
+      "error": null
+    },
+    "lca-161": {
+      "case_id": "lca-161",
+      "status": "done",
+      "result": {
+        "diagnosis": {
+          "category": "lint",
+          "root_cause": "Lint step fails because local variable 'filter_private' is assigned but never used at tests/test_octodns_processor_filter.py:199, causing pyflakes to exit with code 1.",
+          "suspected_files": [
+            {
+              "path": "tests/test_octodns_processor_filter.py",
+              "line_start": 199,
+              "line_end": 199
+            }
+          ],
+          "evidence": [
+            {
+              "source": "log",
+              "quote": "tests/test_octodns_processor_filter.py:199:13: local variable 'filter_private' is assigned to but never used",
+              "line": 16
+            },
+            {
+              "source": "log",
+              "quote": "##[error]Process completed with exit code 1.",
+              "line": 17
+            }
+          ],
+          "confidence": 0.98,
+          "needs_human": false
+        },
+        "verified": true,
+        "status": "ok",
+        "reason": null,
+        "calls": 1,
+        "call_records": [
+          {
+            "model": "meta/muse-ember-1.1:free",
+            "status": "ok",
+            "prompt_tokens": 3656,
+            "completion_tokens": 588,
+            "latency_ms": 3015.7787499483675,
+            "error": null,
+            "provider": "Meta",
+            "at": "2026-12-11T18:20:48.970635Z"
+          }
+        ],
+        "context_tokens": 1821
+      },
+      "score": {
+        "case_id": "lca-161",
+        "status": "ok",
+        "category_ok": true,
+        "top_file_ok": true,
+        "any_file_ok": true,
+        "line_near": true,
+        "evidence_valid": true,
+        "calls": 1,
+        "prompt_tokens": 3656,
+        "completion_tokens": 588,
+        "latency_ms": 3015.7787499483675
+      },
+      "error": null
+    },
+    "lca-162": {
+      "case_id": "lca-162",
+      "status": "done",
+      "result": {
+        "diagnosis": {
+          "category": "test_assertion",
+          "root_cause": "TestManager.test_missing_zone expects ManagerException from Manager.sync(['missing.zones.']) to contain 'Requested zone:', but the actual exception message does not contain that string, so assertTrue fails at tests/test_octodns_manager.py:87. The log does not show the actual exception message and the diff is empty, so the changed message in octodns/manager.py needs inspection.",
+          "suspected_files": [
+            {
+              "path": "tests/test_octodns_manager.py",
+              "line_start": 87,
+              "line_end": 87
+            },
+            {
+              "path": "octodns/manager.py",
+              "line_start": null,
+              "line_end": null
+            }
+          ],
+          "evidence": [
+            {
+              "source": "log",
+              "quote": "self.assertTrue('Requested zone:' in str(ctx.exception))",
+              "line": 16
+            },
+            {
+              "source": "log",
+              "quote": "AssertionError: False is not true",
+              "line": 17
+            },
+            {
+              "source": "log",
+              "quote": "tests/test_octodns_manager.py:87: AssertionError",
+              "line": 19
+            },
+            {
+              "source": "log",
+              "quote": "FAILED tests/test_octodns_manager.py::TestManager::test_missing_zone - AssertionError: False is not true",
+              "line": 21
+            }
+          ],
+          "confidence": 0.7,
+          "needs_human": true
+        },
+        "verified": true,
+        "status": "ok",
+        "reason": null,
+        "calls": 1,
+        "call_records": [
+          {
+            "model": "meta/muse-ember-1.1:free",
+            "status": "ok",
+            "prompt_tokens": 7828,
+            "completion_tokens": 1383,
+            "latency_ms": 6493.26983303763,
+            "error": null,
+            "provider": "Meta",
+            "at": "2026-12-11T18:20:55.577414Z"
+          }
+        ],
+        "context_tokens": 5632
+      },
+      "score": {
+        "case_id": "lca-162",
+        "status": "ok",
+        "category_ok": true,
+        "top_file_ok": true,
+        "any_file_ok": true,
+        "line_near": true,
+        "evidence_valid": true,
+        "calls": 1,
+        "prompt_tokens": 7828,
+        "completion_tokens": 1383,
+        "latency_ms": 6493.26983303763
+      },
+      "error": null
+    },
+    "lca-168": {
+      "case_id": "lca-168",
+      "status": "done",
+      "result": {
+        "diagnosis": {
+          "category": "type_error",
+          "root_cause": "pwndbg/gdblib/heap_tracking.py line 88 uses PEP 604 union syntax 'int | None' in a function annotation evaluated at import time, which fails on Python <3.10 with TypeError: unsupported operand type(s) for |. The import chain pwndbg -> commands.ai -> commands.context -> heap_tracking therefore fails during test collection for all affected tests. Fix by adding 'from __future__ import annotations' or using Optional[int].",
+          "suspected_files": [
+            {
+              "path": "pwndbg/gdblib/heap_tracking.py",
+              "line_start": 88,
+              "line_end": 88
+            }
+          ],
+          "evidence": [
+            {
+              "source": "log",
+              "quote": "../../pwndbg/gdblib/heap_tracking.py:88: in <module>",
+              "line": 28
+            },
+            {
+              "source": "log",
+              "quote": "def resolve_address(name: str) -> int | None:",
+              "line": 29
+            },
+            {
+              "source": "log",
+              "quote": "TypeError: unsupported operand type(s) for |: 'type' and 'NoneType'",
+              "line": 30
+            }
+          ],
+          "confidence": 0.9,
+          "needs_human": false
+        },
+        "verified": true,
+        "status": "ok",
+        "reason": null,
+        "calls": 1,
+        "call_records": [
+          {
+            "model": "meta/muse-ember-1.1:free",
+            "status": "ok",
+            "prompt_tokens": 8442,
+            "completion_tokens": 1752,
+            "latency_ms": 8729.396582930349,
+            "error": null,
+            "provider": "Meta",
+            "at": "2026-12-11T18:21:04.367426Z"
+          }
+        ],
+        "context_tokens": 5991
+      },
+      "score": {
+        "case_id": "lca-168",
+        "status": "ok",
+        "category_ok": false,
+        "top_file_ok": true,
+        "any_file_ok": true,
+        "line_near": true,
+        "evidence_valid": true,
+        "calls": 1,
+        "prompt_tokens": 8442,
+        "completion_tokens": 1752,
+        "latency_ms": 8729.396582930349
+      },
+      "error": null
+    },
+    "lca-180": {
+      "case_id": "lca-180",
+      "status": "done",
+      "result": {
+        "diagnosis": {
+          "category": "lint",
+          "root_cause": "Black codestyle check failed because errbot/core_plugins/vcheck.py would be reformatted; the file is not formatted according to black.",
+          "suspected_files": [
+            {
+              "path": "errbot/core_plugins/vcheck.py",
+              "line_start": null,
+              "line_end": null
+            }
+          ],
+          "evidence": [
+            {
+              "source": "log",
+              "quote": "codestyle: commands[0]> black --check errbot/ tests/ tools/",
+              "line": 27
+            },
+            {
+              "source": "log",
+              "quote": "would reformat /home/runner/work/errbot/errbot/errbot/core_plugins/vcheck.py",
+              "line": 28
+            },
+            {
+              "source": "log",
+              "quote": "1 file would be reformatted, 121 files would be left unchanged.",
+              "line": 31
+            }
+          ],
+          "confidence": 0.98,
+          "needs_human": false
+        },
+        "verified": true,
+        "status": "ok",
+        "reason": null,
+        "calls": 1,
+        "call_records": [
+          {
+            "model": "meta/muse-ember-1.1:free",
+            "status": "ok",
+            "prompt_tokens": 2454,
+            "completion_tokens": 948,
+            "latency_ms": 3440.907415933907,
+            "error": null,
+            "provider": "Google",
+            "at": "2026-12-11T18:21:07.837967Z"
+          }
+        ],
+        "context_tokens": 1013
+      },
+      "score": {
+        "case_id": "lca-180",
+        "status": "ok",
+        "category_ok": true,
+        "top_file_ok": true,
+        "any_file_ok": true,
+        "line_near": false,
+        "evidence_valid": true,
+        "calls": 1,
+        "prompt_tokens": 2454,
+        "completion_tokens": 948,
+        "latency_ms": 3440.907415933907
+      },
+      "error": null
+    },
+    "lca-181": {
+      "case_id": "lca-181",
+      "status": "done",
+      "result": {
+        "diagnosis": {
+          "category": "lint",
+          "root_cause": "Black codestyle check failed: black --check would reformat tests/commands_test.py, causing codestyle tox env to exit 1.",
+          "suspected_files": [
+            {
+              "path": "tests/commands_test.py",
+              "line_start": null,
+              "line_end": null
+            }
+          ],
+          "evidence": [
+            {
+              "source": "log",
+              "quote": "codestyle: commands[0]> black --check errbot/ tests/ tools/",
+              "line": 27
+            },
+            {
+              "source": "log",
+              "quote": "would reformat /home/runner/work/errbot/errbot/tests/commands_test.py",
+              "line": 28
+            },
+            {
+              "source": "log",
+              "quote": "1 file would be reformatted, 121 files would be left unchanged.",
+              "line": 31
+            }
+          ],
+          "confidence": 0.98,
+          "needs_human": false
+        },
+        "verified": true,
+        "status": "ok",
+        "reason": null,
+        "calls": 1,
+        "call_records": [
+          {
+            "model": "meta/muse-ember-1.1:free",
+            "status": "ok",
+            "prompt_tokens": 2455,
+            "completion_tokens": 975,
+            "latency_ms": 2713.7290419777855,
+            "error": null,
+            "provider": "Google",
+            "at": "2026-12-11T18:21:10.590379Z"
+          }
+        ],
+        "context_tokens": 1011
+      },
+      "score": {
+        "case_id": "lca-181",
+        "status": "ok",
+        "category_ok": true,
+        "top_file_ok": true,
+        "any_file_ok": true,
+        "line_near": false,
+        "evidence_valid": true,
+        "calls": 1,
+        "prompt_tokens": 2455,
+        "completion_tokens": 975,
+        "latency_ms": 2713.7290419777855
+      },
+      "error": null
+    },
+    "lca-188": {
+      "case_id": "lca-188",
+      "status": "done",
+      "result": {
+        "diagnosis": {
+          "category": "lint",
+          "root_cause": "Pylint C0301 line-too-long in openvino/tools/accuracy_checker/annotation_converters/amazon.py line 42 exceeds the 120 character limit (125/120), causing the pylint step to fail with exit code 16.",
+          "suspected_files": [
+            {
+              "path": "openvino/tools/accuracy_checker/annotation_converters/amazon.py",
+              "line_start": 42,
+              "line_end": 42
+            }
+          ],
+          "evidence": [
+            {
+              "source": "log",
+              "quote": "openvino/tools/accuracy_checker/annotation_converters/amazon.py:42:0: C0301: Line too long (125/120) (line-too-long)",
+              "line": 12
+            },
+            {
+              "source": "log",
+              "quote": "##[error]Process completed with exit code 16.",
+              "line": 17
+            }
+          ],
+          "confidence": 0.98,
+          "needs_human": false
+        },
+        "verified": true,
+        "status": "ok",
+        "reason": null,
+        "calls": 1,
+        "call_records": [
+          {
+            "model": "meta/muse-ember-1.1:free",
+            "status": "ok",
+            "prompt_tokens": 4637,
+            "completion_tokens": 668,
+            "latency_ms": 3592.7853339817375,
+            "error": null,
+            "provider": "Meta",
+            "at": "2026-12-11T18:21:14.214290Z"
+          }
+        ],
+        "context_tokens": 2701
+      },
+      "score": {
+        "case_id": "lca-188",
+        "status": "ok",
+        "category_ok": true,
+        "top_file_ok": false,
+        "any_file_ok": false,
+        "line_near": false,
+        "evidence_valid": true,
+        "calls": 1,
+        "prompt_tokens": 4637,
+        "completion_tokens": 668,
+        "latency_ms": 3592.7853339817375
+      },
+      "error": null
+    },
+    "lca-189": {
+      "case_id": "lca-189",
+      "status": "done",
+      "result": {
+        "diagnosis": {
+          "category": "lint",
+          "root_cause": "Pylint reported trailing whitespace (C0303) at line 805 of model_evaluator.py, causing the lint step to fail with exit code 16 despite a 10.00/10 rating.",
+          "suspected_files": [
+            {
+              "path": "openvino/tools/accuracy_checker/evaluators/model_evaluator.py",
+              "line_start": 805,
+              "line_end": 805
+            }
+          ],
+          "evidence": [
+            {
+              "source": "log",
+              "quote": "openvino/tools/accuracy_checker/evaluators/model_evaluator.py:805:0: C0303: Trailing whitespace (trailing-whitespace)",
+              "line": 36
+            },
+            {
+              "source": "log",
+              "quote": "##[error]Process completed with exit code 16.",
+              "line": 41
+            }
+          ],
+          "confidence": 0.98,
+          "needs_human": false
+        },
+        "verified": true,
+        "status": "ok",
+        "reason": null,
+        "calls": 1,
+        "call_records": [
+          {
+            "model": "meta/muse-ember-1.1:free",
+            "status": "ok",
+            "prompt_tokens": 2554,
+            "completion_tokens": 597,
+            "latency_ms": 3250.8115000091493,
+            "error": null,
+            "provider": "Meta",
+            "at": "2026-12-11T18:21:17.489565Z"
+          }
+        ],
+        "context_tokens": 1018
+      },
+      "score": {
+        "case_id": "lca-189",
+        "status": "ok",
+        "category_ok": true,
+        "top_file_ok": false,
+        "any_file_ok": false,
+        "line_near": false,
+        "evidence_valid": true,
+        "calls": 1,
+        "prompt_tokens": 2554,
+        "completion_tokens": 597,
+        "latency_ms": 3250.8115000091493
+      },
+      "error": null
+    },
+    "lca-195": {
+      "case_id": "lca-195",
+      "status": "done",
+      "result": {
+        "diagnosis": {
+          "category": "lint",
+          "root_cause": "The lint tox environment failed with code 1 causing overall evaluation failure, while pyright typing errors were marked ignore-outcome and py310 tests passed; the specific lint errors are in the truncated part of the log and no diff is provided, so the exact file or rule cannot be identified from the available context.",
+          "suspected_files": [],
+          "evidence": [
+            {
+              "source": "log",
+              "quote": "lint: FAIL code 1 (36.55=setup[36.46]+cmd[0.10] seconds)",
+              "line": 204
+            },
+            {
+              "source": "log",
+              "quote": "typing: command failed but is marked ignore outcome so handling it as success",
+              "line": 159
+            },
+            {
+              "source": "log",
+              "quote": "evaluation failed :( (199.49 seconds)",
+              "line": 208
+            }
+          ],
+          "confidence": 0.4,
+          "needs_human": true
+        },
+        "verified": true,
+        "status": "ok",
+        "reason": null,
+        "calls": 1,
+        "call_records": [
+          {
+            "model": "meta/muse-ember-1.1:free",
+            "status": "ok",
+            "prompt_tokens": 8602,
+            "completion_tokens": 1355,
+            "latency_ms": 7455.918292049319,
+            "error": null,
+            "provider": "Meta",
+            "at": "2026-12-11T18:21:25.025693Z"
+          }
+        ],
+        "context_tokens": 5992
+      },
+      "score": {
+        "case_id": "lca-195",
+        "status": "ok",
+        "category_ok": true,
+        "top_file_ok": false,
+        "any_file_ok": false,
+        "line_near": false,
+        "evidence_valid": true,
+        "calls": 1,
+        "prompt_tokens": 8602,
+        "completion_tokens": 1355,
+        "latency_ms": 7455.918292049319
+      },
+      "error": null
+    },
+    "lca-196": {
+      "case_id": "lca-196",
+      "status": "done",
+      "result": {
+        "diagnosis": {
+          "category": "dependency",
+          "root_cause": "Installed scikit-learn removed the 'sparse' parameter from OneHotEncoder (deprecated in favor of 'sparse_output' and removed in newer versions), but spektral/datasets/tudataset.py line 219 still calls OneHotEncoder(sparse=False, categories=\"auto\"). This raises TypeError when TUDataset('PROTEINS') is read in general_gnn.py. Fix by using sparse_output=False with fallback for old sklearn, or pinning sklearn to a version still supporting 'sparse'.",
+          "suspected_files": [
+            {
+              "path": "spektral/datasets/tudataset.py",
+              "line_start": 219,
+              "line_end": 219
+            }
+          ],
+          "evidence": [
+            {
+              "source": "log",
+              "quote": "fnorm = OneHotEncoder(sparse=False, categories=\"auto\")",
+              "line": 38
+            },
+            {
+              "source": "log",
+              "quote": "TypeError: OneHotEncoder.__init__() got an unexpected keyword argument 'sparse'",
+              "line": 40
+            },
+            {
+              "source": "log",
+              "quote": "File \"/opt/hostedtoolcache/Python/3.11.7/x64/lib/python3.11/site-packages/spektral/datasets/tudataset.py\", line 219, in _normalize",
+              "line": 37
+            }
+          ],
+          "confidence": 0.8,
+          "needs_human": false
+        },
+        "verified": true,
+        "status": "ok",
+        "reason": null,
+        "calls": 1,
+        "call_records": [
+          {
+            "model": "meta/muse-ember-1.1:free",
+            "status": "ok",
+            "prompt_tokens": 2460,
+            "completion_tokens": 3082,
+            "latency_ms": 21653.051165980287,
+            "error": null,
+            "provider": "Meta",
+            "at": "2026-12-11T18:21:46.710610Z"
+          }
+        ],
+        "context_tokens": 977
+      },
+      "score": {
+        "case_id": "lca-196",
+        "status": "ok",
+        "category_ok": true,
+        "top_file_ok": true,
+        "any_file_ok": true,
+        "line_near": true,
+        "evidence_valid": true,
+        "calls": 1,
+        "prompt_tokens": 2460,
+        "completion_tokens": 3082,
+        "latency_ms": 21653.051165980287
+      },
+      "error": null
+    },
+    "lca-21": {
+      "case_id": "lca-21",
+      "status": "done",
+      "result": {
+        "diagnosis": {
+          "category": "dependency",
+          "root_cause": "Deptry check failed because 'type_infer' is declared in requirements/requirements.txt but not used in the codebase (DEP002).",
+          "suspected_files": [
+            {
+              "path": "requirements/requirements.txt",
+              "line_start": null,
+              "line_end": null
+            }
+          ],
+          "evidence": [
+            {
+              "source": "log",
+              "quote": "DEP002 'type_infer' defined as a dependency but not used in the codebase",
+              "line": 37
+            },
+            {
+              "source": "log",
+              "quote": "--- Checking that requirements match imports ---",
+              "line": 35
+            }
+          ],
+          "confidence": 0.95,
+          "needs_human": false
+        },
+        "verified": true,
+        "status": "ok",
+        "reason": null,
+        "calls": 1,
+        "call_records": [
+          {
+            "model": "meta/muse-ember-1.1:free",
+            "status": "ok",
+            "prompt_tokens": 2610,
+            "completion_tokens": 835,
+            "latency_ms": 2534.5587079646066,
+            "error": null,
+            "provider": "Google",
+            "at": "2026-12-11T18:21:49.298711Z"
+          }
+        ],
+        "context_tokens": 1036
+      },
+      "score": {
+        "case_id": "lca-21",
+        "status": "ok",
+        "category_ok": true,
+        "top_file_ok": false,
+        "any_file_ok": false,
+        "line_near": false,
+        "evidence_valid": true,
+        "calls": 1,
+        "prompt_tokens": 2610,
+        "completion_tokens": 835,
+        "latency_ms": 2534.5587079646066
+      },
+      "error": null
+    },
+    "lca-33": {
+      "case_id": "lca-33",
+      "status": "done",
+      "result": {
+        "diagnosis": {
+          "category": "lint",
+          "root_cause": "CI appears to be a formatting/lint check that failed with exit code 1. The visible log tail shows a formatting diff collapsing multi-line calls and a dict comprehension, with no test assertion, import, type, or syntax error shown; 722 lines are omitted so the exact tool and file are not visible.",
+          "suspected_files": [],
+          "evidence": [
+            {
+              "source": "log",
+              "quote": "##[error]Process completed with exit code 1.",
+              "line": 41
+            },
+            {
+              "source": "log",
+              "quote": "\"_docker_login_config\", None)",
+              "line": 5
+            },
+            {
+              "source": "log",
+              "quote": "accelerator_registry.canonicalize_accelerator_name(acc):",
+              "line": 27
+            }
+          ],
+          "confidence": 0.5,
+          "needs_human": true
+        },
+        "verified": true,
+        "status": "ok",
+        "reason": null,
+        "calls": 1,
+        "call_records": [
+          {
+            "model": "meta/muse-ember-1.1:free",
+            "status": "ok",
+            "prompt_tokens": 1499,
+            "completion_tokens": 2278,
+            "latency_ms": 8007.210416952148,
+            "error": null,
+            "provider": "Google",
+            "at": "2026-12-11T18:21:57.353763Z"
+          }
+        ],
+        "context_tokens": 554
+      },
+      "score": {
+        "case_id": "lca-33",
+        "status": "ok",
+        "category_ok": true,
+        "top_file_ok": false,
+        "any_file_ok": false,
+        "line_near": false,
+        "evidence_valid": true,
+        "calls": 1,
+        "prompt_tokens": 1499,
+        "completion_tokens": 2278,
+        "latency_ms": 8007.210416952148
+      },
+      "error": null
+    },
+    "lca-34": {
+      "case_id": "lca-34",
+      "status": "done",
+      "result": {
+        "diagnosis": {
+          "category": "lint",
+          "root_cause": "yapf formatting check failed because sky/data/storage.py has trailing whitespace after 'if not isinstance(source, list):' at line 822, which yapf reformats by removing it, causing exit code 1.",
+          "suspected_files": [
+            {
+              "path": "sky/data/storage.py",
+              "line_start": 822,
+              "line_end": 822
+            }
+          ],
+          "evidence": [
+            {
+              "source": "log",
+              "quote": "Failed step: format (3.8)/5_Running yapf.txt",
+              "line": 1
+            },
+            {
+              "source": "log",
+              "quote": "--- ./sky/data/storage.py",
+              "line": 16
+            },
+            {
+              "source": "log",
+              "quote": "if not isinstance(source, list):",
+              "line": 22
+            },
+            {
+              "source": "log",
+              "quote": "##[error]Process completed with exit code 1.",
+              "line": 27
+            }
+          ],
+          "confidence": 0.98,
+          "needs_human": false
+        },
+        "verified": true,
+        "status": "ok",
+        "reason": null,
+        "calls": 1,
+        "call_records": [
+          {
+            "model": "meta/muse-ember-1.1:free",
+            "status": "ok",
+            "prompt_tokens": 1433,
+            "completion_tokens": 2088,
+            "latency_ms": 7571.57870894298,
+            "error": null,
+            "provider": "Google",
+            "at": "2026-12-11T18:22:04.964196Z"
+          }
+        ],
+        "context_tokens": 387
+      },
+      "score": {
+        "case_id": "lca-34",
+        "status": "ok",
+        "category_ok": true,
+        "top_file_ok": true,
+        "any_file_ok": true,
+        "line_near": true,
+        "evidence_valid": true,
+        "calls": 1,
+        "prompt_tokens": 1433,
+        "completion_tokens": 2088,
+        "latency_ms": 7571.57870894298
+      },
+      "error": null
+    },
+    "lca-35": {
+      "case_id": "lca-35",
+      "status": "done",
+      "result": {
+        "diagnosis": {
+          "category": "lint",
+          "root_cause": "Pylint reported C0301 line-too-long at sky/resources.py:839 (81/80 characters), causing the pylint step to fail with exit code 16.",
+          "suspected_files": [
+            {
+              "path": "sky/resources.py",
+              "line_start": 839,
+              "line_end": 839
+            }
+          ],
+          "evidence": [
+            {
+              "source": "log",
+              "quote": "sky/resources.py:839:0: C0301: Line too long (81/80) (line-too-long)",
+              "line": 13
+            },
+            {
+              "source": "log",
+              "quote": "Run pylint --load-plugins pylint_quotes sky",
+              "line": 2
+            }
+          ],
+          "confidence": 0.98,
+          "needs_human": false
+        },
+        "verified": true,
+        "status": "ok",
+        "reason": null,
+        "calls": 1,
+        "call_records": [
+          {
+            "model": "meta/muse-ember-1.1:free",
+            "status": "ok",
+            "prompt_tokens": 1278,
+            "completion_tokens": 1187,
+            "latency_ms": 5405.128790996969,
+            "error": null,
+            "provider": "Google",
+            "at": "2026-12-11T18:22:10.402421Z"
+          }
+        ],
+        "context_tokens": 249
+      },
+      "score": {
+        "case_id": "lca-35",
+        "status": "ok",
+        "category_ok": true,
+        "top_file_ok": true,
+        "any_file_ok": true,
+        "line_near": true,
+        "evidence_valid": true,
+        "calls": 1,
+        "prompt_tokens": 1278,
+        "completion_tokens": 1187,
+        "latency_ms": 5405.128790996969
+      },
+      "error": null
+    },
+    "lca-36": {
+      "case_id": "lca-36",
+      "status": "done",
+      "result": {
+        "diagnosis": {
+          "category": "lint",
+          "root_cause": "yapf formatting check failed because docs/source/conf.py contains an extra blank line that yapf would remove, causing yapf --diff to exit with code 1.",
+          "suspected_files": [
+            {
+              "path": "docs/source/conf.py",
+              "line_start": 94,
+              "line_end": 100
+            }
+          ],
+          "evidence": [
+            {
+              "source": "log",
+              "quote": "Failed step: format (3.8)/5_Running yapf.txt",
+              "line": 1
+            },
+            {
+              "source": "log",
+              "quote": "Run yapf --diff --recursive ./ --exclude 'sky/skylet/ray_patches/**'",
+              "line": 2
+            },
+            {
+              "source": "log",
+              "quote": "--- ./docs/source/conf.py",
+              "line": 15
+            },
+            {
+              "source": "log",
+              "quote": "##[error]Process completed with exit code 1.",
+              "line": 25
+            }
+          ],
+          "confidence": 0.97,
+          "needs_human": false
+        },
+        "verified": true,
+        "status": "ok",
+        "reason": null,
+        "calls": 1,
+        "call_records": [
+          {
+            "model": "meta/muse-ember-1.1:free",
+            "status": "ok",
+            "prompt_tokens": 1727,
+            "completion_tokens": 2415,
+            "latency_ms": 10078.713458962739,
+            "error": null,
+            "provider": "Meta",
+            "at": "2026-12-11T18:22:20.521240Z"
+          }
+        ],
+        "context_tokens": 348
+      },
+      "score": {
+        "case_id": "lca-36",
+        "status": "ok",
+        "category_ok": true,
+        "top_file_ok": true,
+        "any_file_ok": true,
+        "line_near": true,
+        "evidence_valid": true,
+        "calls": 1,
+        "prompt_tokens": 1727,
+        "completion_tokens": 2415,
+        "latency_ms": 10078.713458962739
+      },
+      "error": null
+    },
+    "lca-37": {
+      "case_id": "lca-37",
+      "status": "done",
+      "result": {
+        "diagnosis": {
+          "category": "lint",
+          "root_cause": "The yapf format check failed because sky/resources.py is not formatted according to yapf. The diff shows the ternary assignment for size_comp around line 839 should be reformatted, causing the format step to exit with code 1.",
+          "suspected_files": [
+            {
+              "path": "sky/resources.py",
+              "line_start": 836,
+              "line_end": 843
+            }
+          ],
+          "evidence": [
+            {
+              "source": "log",
+              "quote": "Failed step: format (3.8)/5_Running yapf.txt",
+              "line": 1
+            },
+            {
+              "source": "log",
+              "quote": "size_comp = ('larger than' if image_size > self.disk_size",
+              "line": 22
+            },
+            {
+              "source": "log",
+              "quote": "if image_size > self.disk_size else 'equal to')",
+              "line": 25
+            },
+            {
+              "source": "log",
+              "quote": "##[error]Process completed with exit code 1.",
+              "line": 29
+            }
+          ],
+          "confidence": 0.98,
+          "needs_human": false
+        },
+        "verified": true,
+        "status": "ok",
+        "reason": null,
+        "calls": 1,
+        "call_records": [
+          {
+            "model": "meta/muse-ember-1.1:free",
+            "status": "ok",
+            "prompt_tokens": 1790,
+            "completion_tokens": 1999,
+            "latency_ms": 11213.068000040948,
+            "error": null,
+            "provider": "Meta",
+            "at": "2026-12-11T18:22:31.764717Z"
+          }
+        ],
+        "context_tokens": 453
+      },
+      "score": {
+        "case_id": "lca-37",
+        "status": "ok",
+        "category_ok": true,
+        "top_file_ok": true,
+        "any_file_ok": true,
+        "line_near": true,
+        "evidence_valid": true,
+        "calls": 1,
+        "prompt_tokens": 1790,
+        "completion_tokens": 1999,
+        "latency_ms": 11213.068000040948
+      },
+      "error": null
+    },
+    "lca-38": {
+      "case_id": "lca-38",
+      "status": "done",
+      "result": {
+        "diagnosis": {
+          "category": "lint",
+          "root_cause": "isort --check failed in format_check because imports in beetsplug/edit.py are incorrectly sorted and/or formatted.",
+          "suspected_files": [
+            {
+              "path": "beetsplug/edit.py",
+              "line_start": null,
+              "line_end": null
+            }
+          ],
+          "evidence": [
+            {
+              "source": "log",
+              "quote": "stdout: format_check: commands[0]> isort beets beetsplug test --check",
+              "line": 30
+            },
+            {
+              "source": "log",
+              "quote": "stderr: ERROR: /home/runner/work/beets/beets/beetsplug/edit.py Imports are incorrectly sorted and/or formatted.",
+              "line": 32
+            }
+          ],
+          "confidence": 0.98,
+          "needs_human": false
+        },
+        "verified": true,
+        "status": "ok",
+        "reason": null,
+        "calls": 1,
+        "call_records": [
+          {
+            "model": "meta/muse-ember-1.1:free",
+            "status": "ok",
+            "prompt_tokens": 1744,
+            "completion_tokens": 1099,
+            "latency_ms": 6407.888959045522,
+            "error": null,
+            "provider": "Google",
+            "at": "2026-12-11T18:22:38.205451Z"
+          }
+        ],
+        "context_tokens": 574
+      },
+      "score": {
+        "case_id": "lca-38",
+        "status": "ok",
+        "category_ok": true,
+        "top_file_ok": true,
+        "any_file_ok": true,
+        "line_near": false,
+        "evidence_valid": true,
+        "calls": 1,
+        "prompt_tokens": 1744,
+        "completion_tokens": 1099,
+        "latency_ms": 6407.888959045522
+      },
+      "error": null
+    },
+    "lca-39": {
+      "case_id": "lca-39",
+      "status": "done",
+      "result": {
+        "diagnosis": {
+          "category": "lint",
+          "root_cause": "Black formatting check in tox format_check failed: beetsplug/listenbrainz.py would be reformatted, causing black --check to exit 1.",
+          "suspected_files": [
+            {
+              "path": "beetsplug/listenbrainz.py",
+              "line_start": null,
+              "line_end": null
+            }
+          ],
+          "evidence": [
+            {
+              "source": "log",
+              "quote": "would reformat /home/runner/work/beets/beets/beetsplug/listenbrainz.py",
+              "line": 27
+            },
+            {
+              "source": "log",
+              "quote": "1 file would be reformatted, 186 files would be left unchanged.",
+              "line": 32
+            },
+            {
+              "source": "log",
+              "quote": "format_check: commands[1]> black beets beetsplug test --check",
+              "line": 25
+            }
+          ],
+          "confidence": 0.98,
+          "needs_human": false
+        },
+        "verified": true,
+        "status": "ok",
+        "reason": null,
+        "calls": 1,
+        "call_records": [
+          {
+            "model": "meta/muse-ember-1.1:free",
+            "status": "ok",
+            "prompt_tokens": 2025,
+            "completion_tokens": 705,
+            "latency_ms": 3370.229333988391,
+            "error": null,
+            "provider": "Meta",
+            "at": "2026-12-11T18:22:41.600648Z"
+          }
+        ],
+        "context_tokens": 559
+      },
+      "score": {
+        "case_id": "lca-39",
+        "status": "ok",
+        "category_ok": true,
+        "top_file_ok": true,
+        "any_file_ok": true,
+        "line_near": false,
+        "evidence_valid": true,
+        "calls": 1,
+        "prompt_tokens": 2025,
+        "completion_tokens": 705,
+        "latency_ms": 3370.229333988391
+      },
+      "error": null
+    },
+    "lca-4": {
+      "case_id": "lca-4",
+      "status": "done",
+      "result": {
+        "diagnosis": {
+          "category": "lint",
+          "root_cause": "Ruff check failed with I001 import sorting error in examples/community/ip_adapter_face_id.py at line 15; the import block is un-sorted or un-formatted.",
+          "suspected_files": [
+            {
+              "path": "examples/community/ip_adapter_face_id.py",
+              "line_start": 15,
+              "line_end": 15
+            }
+          ],
+          "evidence": [
+            {
+              "source": "log",
+              "quote": "examples/community/ip_adapter_face_id.py:15:1: I001 [*] Import block is un-sorted or un-formatted",
+              "line": 13
+            },
+            {
+              "source": "log",
+              "quote": "ruff check examples tests src utils scripts",
+              "line": 2
+            }
+          ],
+          "confidence": 0.98,
+          "needs_human": false
+        },
+        "verified": true,
+        "status": "ok",
+        "reason": null,
+        "calls": 1,
+        "call_records": [
+          {
+            "model": "meta/muse-ember-1.1:free",
+            "status": "ok",
+            "prompt_tokens": 1597,
+            "completion_tokens": 1194,
+            "latency_ms": 8231.325833010487,
+            "error": null,
+            "provider": "Meta",
+            "at": "2026-12-11T18:22:49.859621Z"
+          }
+        ],
+        "context_tokens": 268
+      },
+      "score": {
+        "case_id": "lca-4",
+        "status": "ok",
+        "category_ok": true,
+        "top_file_ok": true,
+        "any_file_ok": true,
+        "line_near": true,
+        "evidence_valid": true,
+        "calls": 1,
+        "prompt_tokens": 1597,
+        "completion_tokens": 1194,
+        "latency_ms": 8231.325833010487
+      },
+      "error": null
+    },
+    "lca-40": {
+      "case_id": "lca-40",
+      "status": "done",
+      "result": {
+        "diagnosis": {
+          "category": "lint",
+          "root_cause": "Black formatting check in the tox format_check environment failed because test/plugins/test_smartplaylist.py would be reformatted.",
+          "suspected_files": [
+            {
+              "path": "test/plugins/test_smartplaylist.py",
+              "line_start": null,
+              "line_end": null
+            }
+          ],
+          "evidence": [
+            {
+              "source": "log",
+              "quote": "stdout: format_check: commands[1]> black beets beetsplug test --check",
+              "line": 25
+            },
+            {
+              "source": "log",
+              "quote": "stderr: would reformat /home/runner/work/beets/beets/test/plugins/test_smartplaylist.py",
+              "line": 27
+            },
+            {
+              "source": "log",
+              "quote": "1 file would be reformatted, 184 files would be left unchanged.",
+              "line": 32
+            }
+          ],
+          "confidence": 0.97,
+          "needs_human": false
+        },
+        "verified": true,
+        "status": "ok",
+        "reason": null,
+        "calls": 1,
+        "call_records": [
+          {
+            "model": "meta/muse-ember-1.1:free",
+            "status": "ok",
+            "prompt_tokens": 1713,
+            "completion_tokens": 1260,
+            "latency_ms": 6386.168124969117,
+            "error": null,
+            "provider": "Google",
+            "at": "2026-12-11T18:22:56.284741Z"
+          }
+        ],
+        "context_tokens": 561
+      },
+      "score": {
+        "case_id": "lca-40",
+        "status": "ok",
+        "category_ok": true,
+        "top_file_ok": true,
+        "any_file_ok": true,
+        "line_near": false,
+        "evidence_valid": true,
+        "calls": 1,
+        "prompt_tokens": 1713,
+        "completion_tokens": 1260,
+        "latency_ms": 6386.168124969117
+      },
+      "error": null
+    },
+    "lca-41": {
+      "case_id": "lca-41",
+      "status": "done",
+      "result": {
+        "diagnosis": {
+          "category": "lint",
+          "root_cause": "isort format check failed because imports in beetsplug/listenbrainz.py are incorrectly sorted and/or formatted.",
+          "suspected_files": [
+            {
+              "path": "beetsplug/listenbrainz.py",
+              "line_start": null,
+              "line_end": null
+            }
+          ],
+          "evidence": [
+            {
+              "source": "log",
+              "quote": "format_check: commands[0]> isort beets beetsplug test --check",
+              "line": 30
+            },
+            {
+              "source": "log",
+              "quote": "ERROR: /home/runner/work/beets/beets/beetsplug/listenbrainz.py Imports are incorrectly sorted and/or formatted.",
+              "line": 32
+            },
+            {
+              "source": "log",
+              "quote": "format_check: FAIL code 1 (4.17=setup[3.60]+cmd[0.57] seconds)",
+              "line": 36
+            }
+          ],
+          "confidence": 0.98,
+          "needs_human": false
+        },
+        "verified": true,
+        "status": "ok",
+        "reason": null,
+        "calls": 1,
+        "call_records": [
+          {
+            "model": "meta/muse-ember-1.1:free",
+            "status": "ok",
+            "prompt_tokens": 1760,
+            "completion_tokens": 889,
+            "latency_ms": 3272.284667007625,
+            "error": null,
+            "provider": "Google",
+            "at": "2026-12-11T18:22:59.593491Z"
+          }
+        ],
+        "context_tokens": 592
+      },
+      "score": {
+        "case_id": "lca-41",
+        "status": "ok",
+        "category_ok": true,
+        "top_file_ok": true,
+        "any_file_ok": true,
+        "line_near": false,
+        "evidence_valid": true,
+        "calls": 1,
+        "prompt_tokens": 1760,
+        "completion_tokens": 889,
+        "latency_ms": 3272.284667007625
+      },
+      "error": null
+    },
+    "lca-43": {
+      "case_id": "lca-43",
+      "status": "done",
+      "result": {
+        "diagnosis": {
+          "category": "lint",
+          "root_cause": "Black formatting check in the tox format_check environment fails because beetsplug/listenbrainz.py would be reformatted, causing black --check to exit 1.",
+          "suspected_files": [
+            {
+              "path": "beetsplug/listenbrainz.py",
+              "line_start": null,
+              "line_end": null
+            }
+          ],
+          "evidence": [
+            {
+              "source": "log",
+              "quote": "stderr: would reformat /home/runner/work/beets/beets/beetsplug/listenbrainz.py",
+              "line": 28
+            },
+            {
+              "source": "log",
+              "quote": "1 file would be reformatted, 186 files would be left unchanged.",
+              "line": 32
+            },
+            {
+              "source": "log",
+              "quote": "stdout: format_check: exit 1 (4.15 seconds) /home/runner/work/beets/beets> black beets beetsplug test --check pid=1777",
+              "line": 34
+            }
+          ],
+          "confidence": 0.95,
+          "needs_human": false
+        },
+        "verified": true,
+        "status": "ok",
+        "reason": null,
+        "calls": 1,
+        "call_records": [
+          {
+            "model": "meta/muse-ember-1.1:free",
+            "status": "ok",
+            "prompt_tokens": 2036,
+            "completion_tokens": 1287,
+            "latency_ms": 9361.098999972455,
+            "error": null,
+            "provider": "Meta",
+            "at": "2026-12-11T18:23:08.981017Z"
+          }
+        ],
+        "context_tokens": 566
+      },
+      "score": {
+        "case_id": "lca-43",
+        "status": "ok",
+        "category_ok": true,
+        "top_file_ok": true,
+        "any_file_ok": true,
+        "line_near": false,
+        "evidence_valid": true,
+        "calls": 1,
+        "prompt_tokens": 2036,
+        "completion_tokens": 1287,
+        "latency_ms": 9361.098999972455
+      },
+      "error": null
+    },
+    "lca-44": {
+      "case_id": "lca-44",
+      "status": "done",
+      "result": {
+        "diagnosis": {
+          "category": "lint",
+          "root_cause": "Ruff check failed with F401 unused imports in src/diffusers/loaders/single_file_utils.py: `torch` at line 23 and `safetensors.torch.load_file` at line 25 are imported but unused.",
+          "suspected_files": [
+            {
+              "path": "src/diffusers/loaders/single_file_utils.py",
+              "line_start": 23,
+              "line_end": 23
+            },
+            {
+              "path": "src/diffusers/loaders/single_file_utils.py",
+              "line_start": 25,
+              "line_end": 25
+            }
+          ],
+          "evidence": [
+            {
+              "source": "log",
+              "quote": "src/diffusers/loaders/single_file_utils.py:23:8: F401 [*] `torch` imported but unused",
+              "line": 13
+            },
+            {
+              "source": "log",
+              "quote": "src/diffusers/loaders/single_file_utils.py:25:44: F401 [*] `safetensors.torch.load_file` imported but unused",
+              "line": 14
+            },
+            {
+              "source": "log",
+              "quote": "Found 2 errors.",
+              "line": 15
+            }
+          ],
+          "confidence": 0.98,
+          "needs_human": false
+        },
+        "verified": true,
+        "status": "ok",
+        "reason": null,
+        "calls": 1,
+        "call_records": [
+          {
+            "model": "meta/muse-ember-1.1:free",
+            "status": "ok",
+            "prompt_tokens": 1613,
+            "completion_tokens": 1884,
+            "latency_ms": 5984.2752910917625,
+            "error": null,
+            "provider": "Meta",
+            "at": "2026-12-11T18:23:14.991738Z"
+          }
+        ],
+        "context_tokens": 277
+      },
+      "score": {
+        "case_id": "lca-44",
+        "status": "ok",
+        "category_ok": true,
+        "top_file_ok": true,
+        "any_file_ok": true,
+        "line_near": true,
+        "evidence_valid": true,
+        "calls": 1,
+        "prompt_tokens": 1613,
+        "completion_tokens": 1884,
+        "latency_ms": 5984.2752910917625
+      },
+      "error": null
+    },
+    "lca-45": {
+      "case_id": "lca-45",
+      "status": "done",
+      "result": {
+        "diagnosis": {
+          "category": "import_error",
+          "root_cause": "AutoencoderKL and AutoencoderAsymKL import FromSingleFileMixin from diffusers.loaders, but that name is not available in src/diffusers/loaders/__init__.py, causing ImportError when diffusers.models.autoencoders is imported during DependencyTester tests.",
+          "suspected_files": [
+            {
+              "path": "src/diffusers/loaders/__init__.py",
+              "line_start": null,
+              "line_end": null
+            },
+            {
+              "path": "src/diffusers/models/autoencoders/autoencoder_kl.py",
+              "line_start": 20,
+              "line_end": 20
+            },
+            {
+              "path": "src/diffusers/models/autoencoders/autoencoder_asym_kl.py",
+              "line_start": null,
+              "line_end": null
+            }
+          ],
+          "evidence": [
+            {
+              "source": "log",
+              "quote": "from ...loaders import FromSingleFileMixin",
+              "line": 16
+            },
+            {
+              "source": "log",
+              "quote": "ImportError: cannot import name 'FromSingleFileMixin' from 'diffusers.loaders'",
+              "line": 17
+            },
+            {
+              "source": "log",
+              "quote": "src/diffusers/models/autoencoders/autoencoder_kl.py:20: ImportError",
+              "line": 19
+            },
+            {
+              "source": "log",
+              "quote": "cannot import name 'FromSingleFileMixin' from 'diffusers.loaders' (/opt/actions-runner/_work/diffusers/diffusers/src/diffusers/loaders/__init__.py)",
+              "line": 50
+            }
+          ],
+          "confidence": 0.88,
+          "needs_human": false
+        },
+        "verified": true,
+        "status": "ok",
+        "reason": null,
+        "calls": 1,
+        "call_records": [
+          {
+            "model": "meta/muse-ember-1.1:free",
+            "status": "ok",
+            "prompt_tokens": 3417,
+            "completion_tokens": 1908,
+            "latency_ms": 8954.426749958657,
+            "error": null,
+            "provider": "Meta",
+            "at": "2026-12-11T18:23:23.981559Z"
+          }
+        ],
+        "context_tokens": 1852
+      },
+      "score": {
+        "case_id": "lca-45",
+        "status": "ok",
+        "category_ok": true,
+        "top_file_ok": true,
+        "any_file_ok": true,
+        "line_near": true,
+        "evidence_valid": true,
+        "calls": 1,
+        "prompt_tokens": 3417,
+        "completion_tokens": 1908,
+        "latency_ms": 8954.426749958657
+      },
+      "error": null
+    },
+    "lca-5": {
+      "case_id": "lca-5",
+      "status": "done",
+      "result": {
+        "diagnosis": {
+          "category": "lint",
+          "root_cause": "Ruff check failed with F401: `typing.Optional` imported but unused in src/diffusers/loaders/ip_adapter.py at line 15.",
+          "suspected_files": [
+            {
+              "path": "src/diffusers/loaders/ip_adapter.py",
+              "line_start": 15,
+              "line_end": 15
+            }
+          ],
+          "evidence": [
+            {
+              "source": "log",
+              "quote": "src/diffusers/loaders/ip_adapter.py:15:26: F401 [*] `typing.Optional` imported but unused",
+              "line": 13
+            },
+            {
+              "source": "log",
+              "quote": "[*] 1 fixable with the `--fix` option.",
+              "line": 15
+            }
+          ],
+          "confidence": 0.98,
+          "needs_human": false
+        },
+        "verified": true,
+        "status": "ok",
+        "reason": null,
+        "calls": 1,
+        "call_records": [
+          {
+            "model": "meta/muse-ember-1.1:free",
+            "status": "ok",
+            "prompt_tokens": 1578,
+            "completion_tokens": 1280,
+            "latency_ms": 4653.3281250158325,
+            "error": null,
+            "provider": "Meta",
+            "at": "2026-12-11T18:23:28.681589Z"
+          }
+        ],
+        "context_tokens": 249
+      },
+      "score": {
+        "case_id": "lca-5",
+        "status": "ok",
+        "category_ok": true,
+        "top_file_ok": true,
+        "any_file_ok": true,
+        "line_near": true,
+        "evidence_valid": true,
+        "calls": 1,
+        "prompt_tokens": 1578,
+        "completion_tokens": 1280,
+        "latency_ms": 4653.3281250158325
+      },
+      "error": null
+    },
+    "lca-53": {
+      "case_id": "lca-53",
+      "status": "done",
+      "result": {
+        "diagnosis": {
+          "category": "import_error",
+          "root_cause": "yt_dlp/extractor/_extractors.py imports ElevenSportsIE from .elevensports, but the yt_dlp.extractor.elevensports module does not exist, causing ModuleNotFoundError during lazy extractor generation and test collection.",
+          "suspected_files": [
+            {
+              "path": "yt_dlp/extractor/_extractors.py",
+              "line_start": 544,
+              "line_end": 544
+            },
+            {
+              "path": "yt_dlp/extractor/elevensports.py",
+              "line_start": null,
+              "line_end": null
+            }
+          ],
+          "evidence": [
+            {
+              "source": "log",
+              "quote": "from .elevensports import ElevenSportsIE",
+              "line": 15
+            },
+            {
+              "source": "log",
+              "quote": "ModuleNotFoundError: No module named 'yt_dlp.extractor.elevensports'",
+              "line": 16
+            }
+          ],
+          "confidence": 0.95,
+          "needs_human": false
+        },
+        "verified": true,
+        "status": "ok",
+        "reason": null,
+        "calls": 1,
+        "call_records": [
+          {
+            "model": "meta/muse-ember-1.1:free",
+            "status": "ok",
+            "prompt_tokens": 6229,
+            "completion_tokens": 1063,
+            "latency_ms": 5301.102541037835,
+            "error": null,
+            "provider": "Meta",
+            "at": "2026-12-11T18:23:34.020476Z"
+          }
+        ],
+        "context_tokens": 4118
+      },
+      "score": {
+        "case_id": "lca-53",
+        "status": "ok",
+        "category_ok": true,
+        "top_file_ok": true,
+        "any_file_ok": true,
+        "line_near": true,
+        "evidence_valid": true,
+        "calls": 1,
+        "prompt_tokens": 6229,
+        "completion_tokens": 1063,
+        "latency_ms": 5301.102541037835
+      },
+      "error": null
+    },
+    "lca-55": {
+      "case_id": "lca-55",
+      "status": "done",
+      "result": {
+        "diagnosis": {
+          "category": "lint",
+          "root_cause": "Codespell pre-commit hook failed due to misspelling 'instad' instead of 'instead' in tests/repositories/test_remove_repository.py at line 23.",
+          "suspected_files": [
+            {
+              "path": "tests/repositories/test_remove_repository.py",
+              "line_start": 23,
+              "line_end": 23
+            }
+          ],
+          "evidence": [
+            {
+              "source": "log",
+              "quote": "tests/repositories/test_remove_repository.py:23: instad ==> instead",
+              "line": 16
+            },
+            {
+              "source": "log",
+              "quote": "codespell................................................................Failed",
+              "line": 12
+            }
+          ],
+          "confidence": 0.98,
+          "needs_human": false
+        },
+        "verified": true,
+        "status": "ok",
+        "reason": null,
+        "calls": 1,
+        "call_records": [
+          {
+            "model": "meta/muse-ember-1.1:free",
+            "status": "ok",
+            "prompt_tokens": 1597,
+            "completion_tokens": 1350,
+            "latency_ms": 5165.688249981031,
+            "error": null,
+            "provider": "Meta",
+            "at": "2026-12-11T18:23:39.217316Z"
+          }
+        ],
+        "context_tokens": 278
+      },
+      "score": {
+        "case_id": "lca-55",
+        "status": "ok",
+        "category_ok": true,
+        "top_file_ok": true,
+        "any_file_ok": true,
+        "line_near": true,
+        "evidence_valid": true,
+        "calls": 1,
+        "prompt_tokens": 1597,
+        "completion_tokens": 1350,
+        "latency_ms": 5165.688249981031
+      },
+      "error": null
+    },
+    "lca-57": {
+      "case_id": "lca-57",
+      "status": "done",
+      "result": {
+        "diagnosis": {
+          "category": "lint",
+          "root_cause": "Pre-commit pyupgrade and black hooks failed because files were modified by the hooks, indicating unformatted code. Pyupgrade rewrote tests/common.py, and black also modified files, so the changes need to be applied and committed.",
+          "suspected_files": [
+            {
+              "path": "tests/common.py",
+              "line_start": null,
+              "line_end": null
+            }
+          ],
+          "evidence": [
+            {
+              "source": "log",
+              "quote": "- hook id: pyupgrade",
+              "line": 13
+            },
+            {
+              "source": "log",
+              "quote": "- files were modified by this hook",
+              "line": 15
+            },
+            {
+              "source": "log",
+              "quote": "Rewriting tests/common.py",
+              "line": 17
+            },
+            {
+              "source": "log",
+              "quote": "- hook id: black",
+              "line": 33
+            }
+          ],
+          "confidence": 0.9,
+          "needs_human": false
+        },
+        "verified": true,
+        "status": "ok",
+        "reason": null,
+        "calls": 1,
+        "call_records": [
+          {
+            "model": "meta/muse-ember-1.1:free",
+            "status": "ok",
+            "prompt_tokens": 1883,
+            "completion_tokens": 1154,
+            "latency_ms": 6089.418916963041,
+            "error": null,
+            "provider": "Meta",
+            "at": "2026-12-11T18:23:45.344551Z"
+          }
+        ],
+        "context_tokens": 507
+      },
+      "score": {
+        "case_id": "lca-57",
+        "status": "ok",
+        "category_ok": true,
+        "top_file_ok": true,
+        "any_file_ok": true,
+        "line_near": false,
+        "evidence_valid": true,
+        "calls": 1,
+        "prompt_tokens": 1883,
+        "completion_tokens": 1154,
+        "latency_ms": 6089.418916963041
+      },
+      "error": null
+    },
+    "lca-60": {
+      "case_id": "lca-60",
+      "status": "done",
+      "result": {
+        "diagnosis": {
+          "category": "lint",
+          "root_cause": "Pre-commit pyupgrade (and black) hooks failed because files were not formatted/upgraded; the hooks rewrote tests/repositories/test_get_hacs_json.py and tests/repositories/test_get_documentation.py, causing exit code 1. Running the formatters locally and committing the changes would fix it.",
+          "suspected_files": [
+            {
+              "path": "tests/repositories/test_get_hacs_json.py",
+              "line_start": null,
+              "line_end": null
+            },
+            {
+              "path": "tests/repositories/test_get_documentation.py",
+              "line_start": null,
+              "line_end": null
+            }
+          ],
+          "evidence": [
+            {
+              "source": "log",
+              "quote": "- hook id: pyupgrade",
+              "line": 13
+            },
+            {
+              "source": "log",
+              "quote": "- files were modified by this hook",
+              "line": 15
+            },
+            {
+              "source": "log",
+              "quote": "Rewriting tests/repositories/test_get_hacs_json.py",
+              "line": 17
+            },
+            {
+              "source": "log",
+              "quote": "Rewriting tests/repositories/test_get_documentation.py",
+              "line": 18
+            },
+            {
+              "source": "log",
+              "quote": "- hook id: black",
+              "line": 34
+            }
+          ],
+          "confidence": 0.92,
+          "needs_human": false
+        },
+        "verified": true,
+        "status": "ok",
+        "reason": null,
+        "calls": 1,
+        "call_records": [
+          {
+            "model": "meta/muse-ember-1.1:free",
+            "status": "ok",
+            "prompt_tokens": 1903,
+            "completion_tokens": 1097,
+            "latency_ms": 5444.420249899849,
+            "error": null,
+            "provider": "Meta",
+            "at": "2026-12-11T18:23:50.815086Z"
+          }
+        ],
+        "context_tokens": 529
+      },
+      "score": {
+        "case_id": "lca-60",
+        "status": "ok",
+        "category_ok": true,
+        "top_file_ok": true,
+        "any_file_ok": true,
+        "line_near": false,
+        "evidence_valid": true,
+        "calls": 1,
+        "prompt_tokens": 1903,
+        "completion_tokens": 1097,
+        "latency_ms": 5444.420249899849
+      },
+      "error": null
+    },
+    "lca-68": {
+      "case_id": "lca-68",
+      "status": "done",
+      "result": {
+        "diagnosis": {
+          "category": "lint",
+          "root_cause": "Malformed reStructuredText in the TPESampler docstring (unexpected indentation and unclosed interpreted text at docstring lines 20-23) causes Sphinx documentation build warnings treated as errors, failing the Makefile html target. The Optuna trial ValueErrors earlier are expected tutorial behavior, not the CI failure.",
+          "suspected_files": [
+            {
+              "path": "optuna/samplers/_tpe/sampler.py",
+              "line_start": 20,
+              "line_end": 23
+            }
+          ],
+          "evidence": [
+            {
+              "source": "log",
+              "quote": "/opt/hostedtoolcache/Python/3.8.18/x64/lib/python3.8/site-packages/optuna/samplers/_tpe/sampler.py:docstring of optuna.samplers._tpe.sampler.TPESampler:22: ERROR: Unexpected indentation.",
+              "line": 261
+            },
+            {
+              "source": "log",
+              "quote": "/opt/hostedtoolcache/Python/3.8.18/x64/lib/python3.8/site-packages/optuna/samplers/_tpe/sampler.py:docstring of optuna.samplers._tpe.sampler.TPESampler:20: WARNING: Inline interpreted text or phrase reference start-string without end-string.",
+              "line": 262
+            },
+            {
+              "source": "log",
+              "quote": "build finished with problems, 3 warnings.",
+              "line": 315
+            },
+            {
+              "source": "log",
+              "quote": "make: *** [Makefile:20: html] Error 1",
+              "line": 316
+            }
+          ],
+          "confidence": 0.62,
+          "needs_human": true
+        },
+        "verified": true,
+        "status": "ok",
+        "reason": null,
+        "calls": 1,
+        "call_records": [
+          {
+            "model": "meta/muse-ember-1.1:free",
+            "status": "ok",
+            "prompt_tokens": 9164,
+            "completion_tokens": 2391,
+            "latency_ms": 11607.705416972749,
+            "error": null,
+            "provider": "Meta",
+            "at": "2026-12-11T18:24:03.024080Z"
+          }
+        ],
+        "context_tokens": 5990
+      },
+      "score": {
+        "case_id": "lca-68",
+        "status": "ok",
+        "category_ok": null,
+        "top_file_ok": true,
+        "any_file_ok": true,
+        "line_near": false,
+        "evidence_valid": true,
+        "calls": 1,
+        "prompt_tokens": 9164,
+        "completion_tokens": 2391,
+        "latency_ms": 11607.705416972749
+      },
+      "error": null
+    },
+    "lca-69": {
+      "case_id": "lca-69",
+      "status": "done",
+      "result": {
+        "diagnosis": {
+          "category": "lint",
+          "root_cause": "isort check failed because imports in optuna/study/_multi_objective.py are incorrectly sorted/formatted; combined imports from typing and optuna.trial must be split into separate lines as shown in the isort diff.",
+          "suspected_files": [
+            {
+              "path": "optuna/study/_multi_objective.py",
+              "line_start": null,
+              "line_end": null
+            }
+          ],
+          "evidence": [
+            {
+              "source": "log",
+              "quote": "ERROR: /home/runner/work/optuna/optuna/optuna/study/_multi_objective.py Imports are incorrectly sorted and/or formatted.",
+              "line": 12
+            },
+            {
+              "source": "log",
+              "quote": "Run isort . --check --diff",
+              "line": 2
+            },
+            {
+              "source": "log",
+              "quote": "-from typing import List, Optional, Sequence",
+              "line": 19
+            }
+          ],
+          "confidence": 0.98,
+          "needs_human": false
+        },
+        "verified": true,
+        "status": "ok",
+        "reason": null,
+        "calls": 1,
+        "call_records": [
+          {
+            "model": "meta/muse-ember-1.1:free",
+            "status": "ok",
+            "prompt_tokens": 1504,
+            "completion_tokens": 2044,
+            "latency_ms": 5277.9755420051515,
+            "error": null,
+            "provider": "Google",
+            "at": "2026-12-11T18:24:08.416376Z"
+          }
+        ],
+        "context_tokens": 419
+      },
+      "score": {
+        "case_id": "lca-69",
+        "status": "ok",
+        "category_ok": true,
+        "top_file_ok": true,
+        "any_file_ok": true,
+        "line_near": false,
+        "evidence_valid": true,
+        "calls": 1,
+        "prompt_tokens": 1504,
+        "completion_tokens": 2044,
+        "latency_ms": 5277.9755420051515
+      },
+      "error": null
+    }
+  },
+  "stopped_reason": null
+}

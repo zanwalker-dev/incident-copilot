@@ -1,0 +1,15 @@
+{
+  "model": "meta/muse-ember-1.1:free",
+  "recorded_at": "2026-12-11T18:23:45.345760+00:00",
+  "request_key": "6a2b307729fe374b62e7773d46e6700eb1fc64fa3dd170f2034af0d9be4ae04a",
+  "response": {
+    "content": "{\"category\": \"lint\", \"root_cause\": \"Pre-commit pyupgrade and black hooks failed because files were modified by the hooks, indicating unformatted code. Pyupgrade rewrote tests/common.py, and black also modified files, so the changes need to be applied and committed.\", \"suspected_files\": [{\"path\": \"tests/common.py\", \"line_start\": null, \"line_end\": null}], \"evidence\": [{\"source\": \"log\", \"quote\": \"- hook id: pyupgrade\", \"line\": 13}, {\"source\": \"log\", \"quote\": \"- files were modified by this hook\", \"line\": 15}, {\"source\": \"log\", \"quote\": \"Rewriting tests/common.py\", \"line\": 17}, {\"source\": \"log\", \"quote\": \"- hook id: black\", \"line\": 33}], \"confidence\": 0.9, \"needs_human\": false}",
+    "from_recording": false,
+    "model": "meta/muse-ember-1.1:free",
+    "provider": "Meta",
+    "usage": {
+      "completion_tokens": 1154,
+      "prompt_tokens": 1883
+    }
+  }
+}

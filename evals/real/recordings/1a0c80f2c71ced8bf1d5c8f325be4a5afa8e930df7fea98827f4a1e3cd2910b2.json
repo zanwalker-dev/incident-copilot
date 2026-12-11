@@ -1,0 +1,15 @@
+{
+  "model": "meta/muse-ember-1.1:free",
+  "recorded_at": "2026-12-11T18:23:23.982678+00:00",
+  "request_key": "1a0c80f2c71ced8bf1d5c8f325be4a5afa8e930df7fea98827f4a1e3cd2910b2",
+  "response": {
+    "content": "{\"category\": \"import_error\", \"root_cause\": \"AutoencoderKL and AutoencoderAsymKL import FromSingleFileMixin from diffusers.loaders, but that name is not available in src/diffusers/loaders/__init__.py, causing ImportError when diffusers.models.autoencoders is imported during DependencyTester tests.\", \"suspected_files\": [{\"path\": \"src/diffusers/loaders/__init__.py\", \"line_start\": null, \"line_end\": null}, {\"path\": \"src/diffusers/models/autoencoders/autoencoder_kl.py\", \"line_start\": 20, \"line_end\": 20}, {\"path\": \"src/diffusers/models/autoencoders/autoencoder_asym_kl.py\", \"line_start\": null, \"line_end\": null}], \"evidence\": [{\"source\": \"log\", \"quote\": \"from ...loaders import FromSingleFileMixin\", \"line\": 16}, {\"source\": \"log\", \"quote\": \"ImportError: cannot import name 'FromSingleFileMixin' from 'diffusers.loaders'\", \"line\": 17}, {\"source\": \"log\", \"quote\": \"src/diffusers/models/autoencoders/autoencoder_kl.py:20: ImportError\", \"line\": 19}, {\"source\": \"log\", \"quote\": \"cannot import name 'FromSingleFileMixin' from 'diffusers.loaders' (/opt/actions-runner/_work/diffusers/diffusers/src/diffusers/loaders/__init__.py)\", \"line\": 50}], \"confidence\": 0.88, \"needs_human\": false}",
+    "from_recording": false,
+    "model": "meta/muse-ember-1.1:free",
+    "provider": "Meta",
+    "usage": {
+      "completion_tokens": 1908,
+      "prompt_tokens": 3417
+    }
+  }
+}

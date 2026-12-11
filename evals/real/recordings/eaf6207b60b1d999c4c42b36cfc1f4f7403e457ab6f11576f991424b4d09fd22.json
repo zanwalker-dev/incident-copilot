@@ -1,0 +1,15 @@
+{
+  "model": "meta/muse-ember-1.1:free",
+  "recorded_at": "2026-12-11T18:24:03.031841+00:00",
+  "request_key": "eaf6207b60b1d999c4c42b36cfc1f4f7403e457ab6f11576f991424b4d09fd22",
+  "response": {
+    "content": "{\"category\": \"lint\", \"root_cause\": \"Malformed reStructuredText in the TPESampler docstring (unexpected indentation and unclosed interpreted text at docstring lines 20-23) causes Sphinx documentation build warnings treated as errors, failing the Makefile html target. The Optuna trial ValueErrors earlier are expected tutorial behavior, not the CI failure.\", \"suspected_files\": [{\"path\": \"optuna/samplers/_tpe/sampler.py\", \"line_start\": 20, \"line_end\": 23}], \"evidence\": [{\"source\": \"log\", \"quote\": \"/opt/hostedtoolcache/Python/3.8.18/x64/lib/python3.8/site-packages/optuna/samplers/_tpe/sampler.py:docstring of optuna.samplers._tpe.sampler.TPESampler:22: ERROR: Unexpected indentation.\", \"line\": 261}, {\"source\": \"log\", \"quote\": \"/opt/hostedtoolcache/Python/3.8.18/x64/lib/python3.8/site-packages/optuna/samplers/_tpe/sampler.py:docstring of optuna.samplers._tpe.sampler.TPESampler:20: WARNING: Inline interpreted text or phrase reference start-string without end-string.\", \"line\": 262}, {\"source\": \"log\", \"quote\": \"build finished with problems, 3 warnings.\", \"line\": 315}, {\"source\": \"log\", \"quote\": \"make: *** [Makefile:20: html] Error 1\", \"line\": 316}], \"confidence\": 0.62, \"needs_human\": true}",
+    "from_recording": false,
+    "model": "meta/muse-ember-1.1:free",
+    "provider": "Meta",
+    "usage": {
+      "completion_tokens": 2391,
+      "prompt_tokens": 9164
+    }
+  }
+}

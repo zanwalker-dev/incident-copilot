@@ -1,0 +1,15 @@
+{
+  "model": "meta/muse-ember-1.1:free",
+  "recorded_at": "2026-12-11T18:20:29.080171+00:00",
+  "request_key": "60c92e1051bddd4ea4a135e9ccdbc3c02b419dc41dcb987fbff322c8cb270192",
+  "response": {
+    "content": "{\"category\": \"dependency\", \"root_cause\": \"Test uses pandas frequency alias 'ME' in pd.date_range, which is not supported by the older pandas version in CI (where month-end alias is 'M'; 'ME' was introduced in pandas 2.2), causing ValueError: Invalid frequency: ME.\", \"suspected_files\": [{\"path\": \"tests/test_categorical.py\", \"line_start\": 2081, \"line_end\": 2081}], \"evidence\": [{\"source\": \"log\", \"quote\": \"x = pd.date_range(\\\"2010-01-01\\\", periods=20, freq=\\\"ME\\\")\", \"line\": 39}, {\"source\": \"log\", \"quote\": \"ValueError: Invalid frequency: ME\", \"line\": 52}, {\"source\": \"log\", \"quote\": \"FAILED tests/test_categorical.py::TestBarPlot::test_datetime_native_scale_axis - ValueError: Invalid frequency: ME\", \"line\": 105}], \"confidence\": 0.88, \"needs_human\": false}",
+    "from_recording": false,
+    "model": "meta/muse-ember-1.1:free",
+    "provider": "Meta",
+    "usage": {
+      "completion_tokens": 1325,
+      "prompt_tokens": 2995
+    }
+  }
+}

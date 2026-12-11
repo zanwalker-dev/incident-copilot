@@ -1,0 +1,15 @@
+{
+  "model": "meta/muse-ember-1.1:free",
+  "recorded_at": "2026-12-11T18:22:49.867742+00:00",
+  "request_key": "b5426251e5ed77e0f3c6bb98268a13c37e53548a80b656ed5743e3043129cf5b",
+  "response": {
+    "content": "{\"category\": \"lint\", \"root_cause\": \"Ruff check failed with I001 import sorting error in examples/community/ip_adapter_face_id.py at line 15; the import block is un-sorted or un-formatted.\", \"suspected_files\": [{\"path\": \"examples/community/ip_adapter_face_id.py\", \"line_start\": 15, \"line_end\": 15}], \"evidence\": [{\"source\": \"log\", \"quote\": \"examples/community/ip_adapter_face_id.py:15:1: I001 [*] Import block is un-sorted or un-formatted\", \"line\": 13}, {\"source\": \"log\", \"quote\": \"ruff check examples tests src utils scripts\", \"line\": 2}], \"confidence\": 0.98, \"needs_human\": false}",
+    "from_recording": false,
+    "model": "meta/muse-ember-1.1:free",
+    "provider": "Meta",
+    "usage": {
+      "completion_tokens": 1194,
+      "prompt_tokens": 1597
+    }
+  }
+}

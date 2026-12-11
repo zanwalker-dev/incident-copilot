@@ -1,0 +1,15 @@
+{
+  "model": "meta/muse-ember-1.1:free",
+  "recorded_at": "2026-12-11T18:22:10.403422+00:00",
+  "request_key": "4baab10c9f7741337ac907b6767e3fa2f9bb166e8407730be5b2afd3054d5f37",
+  "response": {
+    "content": "{\"category\": \"lint\", \"confidence\": 0.98, \"evidence\": [{\"line\": 13, \"quote\": \"sky/resources.py:839:0: C0301: Line too long (81/80) (line-too-long)\", \"source\": \"log\"}, {\"line\": 2, \"quote\": \"Run pylint --load-plugins pylint_quotes sky\", \"source\": \"log\"}], \"needs_human\": false, \"root_cause\": \"Pylint reported C0301 line-too-long at sky/resources.py:839 (81/80 characters), causing the pylint step to fail with exit code 16.\", \"suspected_files\": [{\"line_end\": 839, \"line_start\": 839, \"path\": \"sky/resources.py\"}]}",
+    "from_recording": false,
+    "model": "meta/muse-ember-1.1:free",
+    "provider": "Google",
+    "usage": {
+      "completion_tokens": 1187,
+      "prompt_tokens": 1278
+    }
+  }
+}

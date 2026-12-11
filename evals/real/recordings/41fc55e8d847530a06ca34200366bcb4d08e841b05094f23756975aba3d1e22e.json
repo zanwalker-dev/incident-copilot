@@ -1,0 +1,15 @@
+{
+  "model": "meta/muse-ember-1.1:free",
+  "recorded_at": "2026-12-11T18:20:55.579935+00:00",
+  "request_key": "41fc55e8d847530a06ca34200366bcb4d08e841b05094f23756975aba3d1e22e",
+  "response": {
+    "content": "{\"category\": \"test_assertion\", \"root_cause\": \"TestManager.test_missing_zone expects ManagerException from Manager.sync(['missing.zones.']) to contain 'Requested zone:', but the actual exception message does not contain that string, so assertTrue fails at tests/test_octodns_manager.py:87. The log does not show the actual exception message and the diff is empty, so the changed message in octodns/manager.py needs inspection.\", \"suspected_files\": [{\"path\": \"tests/test_octodns_manager.py\", \"line_start\": 87, \"line_end\": 87}, {\"path\": \"octodns/manager.py\", \"line_start\": null, \"line_end\": null}], \"evidence\": [{\"source\": \"log\", \"quote\": \"self.assertTrue('Requested zone:' in str(ctx.exception))\", \"line\": 16}, {\"source\": \"log\", \"quote\": \"AssertionError: False is not true\", \"line\": 17}, {\"source\": \"log\", \"quote\": \"tests/test_octodns_manager.py:87: AssertionError\", \"line\": 19}, {\"source\": \"log\", \"quote\": \"FAILED tests/test_octodns_manager.py::TestManager::test_missing_zone - AssertionError: False is not true\", \"line\": 21}], \"confidence\": 0.7, \"needs_human\": true}",
+    "from_recording": false,
+    "model": "meta/muse-ember-1.1:free",
+    "provider": "Meta",
+    "usage": {
+      "completion_tokens": 1383,
+      "prompt_tokens": 7828
+    }
+  }
+}

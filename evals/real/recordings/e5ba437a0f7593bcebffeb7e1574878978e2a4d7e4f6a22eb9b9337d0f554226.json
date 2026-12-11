@@ -1,0 +1,15 @@
+{
+  "model": "meta/muse-ember-1.1:free",
+  "recorded_at": "2026-12-11T18:23:34.021613+00:00",
+  "request_key": "e5ba437a0f7593bcebffeb7e1574878978e2a4d7e4f6a22eb9b9337d0f554226",
+  "response": {
+    "content": "{\"category\": \"import_error\", \"root_cause\": \"yt_dlp/extractor/_extractors.py imports ElevenSportsIE from .elevensports, but the yt_dlp.extractor.elevensports module does not exist, causing ModuleNotFoundError during lazy extractor generation and test collection.\", \"suspected_files\": [{\"path\": \"yt_dlp/extractor/_extractors.py\", \"line_start\": 544, \"line_end\": 544}, {\"path\": \"yt_dlp/extractor/elevensports.py\", \"line_start\": null, \"line_end\": null}], \"evidence\": [{\"source\": \"log\", \"quote\": \"from .elevensports import ElevenSportsIE\", \"line\": 15}, {\"source\": \"log\", \"quote\": \"ModuleNotFoundError: No module named 'yt_dlp.extractor.elevensports'\", \"line\": 16}], \"confidence\": 0.95, \"needs_human\": false}",
+    "from_recording": false,
+    "model": "meta/muse-ember-1.1:free",
+    "provider": "Meta",
+    "usage": {
+      "completion_tokens": 1063,
+      "prompt_tokens": 6229
+    }
+  }
+}

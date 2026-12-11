@@ -1,0 +1,15 @@
+{
+  "model": "meta/muse-ember-1.1:free",
+  "recorded_at": "2026-12-11T18:18:51.700909+00:00",
+  "request_key": "874115c496424d104b844c29b6b276a3b92db899b5cee54bff113a0cb20eb68c",
+  "response": {
+    "content": "{\"category\": \"test_assertion\", \"root_cause\": \"Cookies set on responses are not persisted into the client's cookie jar: response.cookies contains example-name but client.cookies is empty, raising KeyError on access and causing the redirect login session cookie not to be sent on the following request. The diff is empty, so the regressing implementation change cannot be identified from the provided context.\", \"suspected_files\": [{\"path\": \"httpx/_models.py\", \"line_start\": 1154, \"line_end\": 1154}, {\"path\": \"tests/client/test_cookies.py\", \"line_start\": 148, \"line_end\": 164}, {\"path\": \"tests/client/test_redirects.py\", \"line_start\": 416, \"line_end\": 416}], \"evidence\": [{\"source\": \"log\", \"quote\": \"assert client.cookies[\\\"example-name\\\"] == \\\"example-value\\\"\", \"line\": 6}, {\"source\": \"log\", \"quote\": \"self = <Cookies[]>, name = 'example-name'\", \"line\": 11}, {\"source\": \"log\", \"quote\": \"KeyError: 'example-name'\", \"line\": 17}, {\"source\": \"log\", \"quote\": \"AssertionError: assert 'Not logged in' == 'Logged in'\", \"line\": 65}], \"confidence\": 0.5, \"needs_human\": true}",
+    "from_recording": false,
+    "model": "meta/muse-ember-1.1:free",
+    "provider": "Meta",
+    "usage": {
+      "completion_tokens": 2539,
+      "prompt_tokens": 3325
+    }
+  }
+}

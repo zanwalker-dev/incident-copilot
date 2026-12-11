@@ -1,0 +1,15 @@
+{
+  "model": "meta/muse-ember-1.1:free",
+  "recorded_at": "2026-12-11T18:19:23.465359+00:00",
+  "request_key": "1d7384ca72e2b864eae5345a4f0e7c4fd5532f603b71bf9385cea3ab6a15a719",
+  "response": {
+    "content": "{\"category\": \"lint\", \"confidence\": 0.95, \"evidence\": [{\"line\": 13, \"quote\": \"pre-commit hook(s) made changes.\", \"source\": \"log\"}, {\"line\": 14, \"quote\": \"If you are seeing this message in CI, reproduce locally with: `pre-commit run --all-files`.\", \"source\": \"log\"}, {\"line\": 17, \"quote\": \"diff --git a/wandb/integration/ultralytics/bbox_utils.py b/wandb/integration/ultralytics/bbox_utils.py\", \"source\": \"log\"}, {\"line\": 29, \"quote\": \"diff --git a/wandb/integration/ultralytics/callback.py b/wandb/integration/ultralytics/callback.py\", \"source\": \"log\"}], \"needs_human\": false, \"root_cause\": \"Pre-commit hooks reformatted files in CI (adding blank lines) and failed because the committed files were not formatted accordingly; running pre-commit locally would apply the changes.\", \"suspected_files\": [{\"line_end\": 9, \"line_start\": 3, \"path\": \"wandb/integration/ultralytics/bbox_utils.py\"}, {\"line_end\": 48, \"line_start\": 42, \"path\": \"wandb/integration/ultralytics/callback.py\"}]}",
+    "from_recording": false,
+    "model": "meta/muse-ember-1.1:free",
+    "provider": "Google",
+    "usage": {
+      "completion_tokens": 2793,
+      "prompt_tokens": 1538
+    }
+  }
+}

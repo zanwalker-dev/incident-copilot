@@ -1,0 +1,15 @@
+{
+  "model": "meta/muse-ember-1.1:free",
+  "recorded_at": "2026-12-11T18:19:50.282675+00:00",
+  "request_key": "f700bc7fb9fb3b733772ab66f2396af4c6ea9276ed02846587dea6c159ad97de",
+  "response": {
+    "content": "{\"category\": \"lint\", \"root_cause\": \"Ruff I001 import sorting lint failed: import blocks are un-sorted or un-formatted in src/accelerate/utils/__init__.py and src/accelerate/utils/modeling.py, causing make quality to fail.\", \"suspected_files\": [{\"path\": \"src/accelerate/utils/__init__.py\", \"line_start\": 1, \"line_end\": 1}, {\"path\": \"src/accelerate/utils/modeling.py\", \"line_start\": 15, \"line_end\": 15}], \"evidence\": [{\"source\": \"log\", \"quote\": \"src/accelerate/utils/__init__.py:1:1: I001 [*] Import block is un-sorted or un-formatted\", \"line\": 12}, {\"source\": \"log\", \"quote\": \"src/accelerate/utils/modeling.py:15:1: I001 [*] Import block is un-sorted or un-formatted\", \"line\": 13}, {\"source\": \"log\", \"quote\": \"Found 2 errors.\", \"line\": 14}], \"confidence\": 0.98, \"needs_human\": false}",
+    "from_recording": false,
+    "model": "meta/muse-ember-1.1:free",
+    "provider": "Meta",
+    "usage": {
+      "completion_tokens": 1521,
+      "prompt_tokens": 1552
+    }
+  }
+}

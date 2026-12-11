@@ -1,0 +1,15 @@
+{
+  "model": "meta/muse-ember-1.1:free",
+  "recorded_at": "2026-12-11T18:24:08.419112+00:00",
+  "request_key": "5a1c85507c3d608d6a2000c25edd72911ab7f6d9e68137455327c24c4f8ac9a5",
+  "response": {
+    "content": "{\"category\": \"lint\", \"confidence\": 0.98, \"evidence\": [{\"line\": 12, \"quote\": \"ERROR: /home/runner/work/optuna/optuna/optuna/study/_multi_objective.py Imports are incorrectly sorted and/or formatted.\", \"source\": \"log\"}, {\"line\": 2, \"quote\": \"Run isort . --check --diff\", \"source\": \"log\"}, {\"line\": 19, \"quote\": \"-from typing import List, Optional, Sequence\", \"source\": \"log\"}], \"needs_human\": false, \"root_cause\": \"isort check failed because imports in optuna/study/_multi_objective.py are incorrectly sorted/formatted; combined imports from typing and optuna.trial must be split into separate lines as shown in the isort diff.\", \"suspected_files\": [{\"line_end\": null, \"line_start\": null, \"path\": \"optuna/study/_multi_objective.py\"}]}",
+    "from_recording": false,
+    "model": "meta/muse-ember-1.1:free",
+    "provider": "Google",
+    "usage": {
+      "completion_tokens": 2044,
+      "prompt_tokens": 1504
+    }
+  }
+}

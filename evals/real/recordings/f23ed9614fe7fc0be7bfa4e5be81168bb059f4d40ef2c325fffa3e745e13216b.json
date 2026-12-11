@@ -1,0 +1,15 @@
+{
+  "model": "meta/muse-ember-1.1:free",
+  "recorded_at": "2026-12-11T18:20:38.069978+00:00",
+  "request_key": "f23ed9614fe7fc0be7bfa4e5be81168bb059f4d40ef2c325fffa3e745e13216b",
+  "response": {
+    "content": "{\"category\": \"import_error\", \"root_cause\": \"seaborn/_core/plot.py uses get_layout_engine in Plotter._finalize_figure at line 1815, but the name is not imported or defined there (unlike set_layout_engine), causing a runtime NameError and flake8 F821 undefined name.\", \"suspected_files\": [{\"path\": \"seaborn/_core/plot.py\", \"line_start\": 1815, \"line_end\": 1815}], \"evidence\": [{\"source\": \"log\", \"quote\": \"NameError: name 'get_layout_engine' is not defined\", \"line\": 74}, {\"source\": \"log\", \"quote\": \"seaborn/_core/plot.py:1815:22: F821 undefined name 'get_layout_engine'\", \"line\": 109}, {\"source\": \"log\", \"quote\": \"FAILED tests/_core/test_plot.py::TestPlotting::test_layout_extent - NameError: name 'get_layout_engine' is not defined\", \"line\": 258}], \"confidence\": 0.9, \"needs_human\": false}",
+    "from_recording": false,
+    "model": "meta/muse-ember-1.1:free",
+    "provider": "Meta",
+    "usage": {
+      "completion_tokens": 1715,
+      "prompt_tokens": 5816
+    }
+  }
+}

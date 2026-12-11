@@ -1,0 +1,15 @@
+{
+  "model": "meta/muse-ember-1.1:free",
+  "recorded_at": "2026-12-11T18:21:04.369762+00:00",
+  "request_key": "96e7e643120522d765d4f11ea3bc3dce7456e495ee3687dd980bdbb3795e7b81",
+  "response": {
+    "content": "{\"category\": \"type_error\", \"root_cause\": \"pwndbg/gdblib/heap_tracking.py line 88 uses PEP 604 union syntax 'int | None' in a function annotation evaluated at import time, which fails on Python <3.10 with TypeError: unsupported operand type(s) for |. The import chain pwndbg -> commands.ai -> commands.context -> heap_tracking therefore fails during test collection for all affected tests. Fix by adding 'from __future__ import annotations' or using Optional[int].\", \"suspected_files\": [{\"path\": \"pwndbg/gdblib/heap_tracking.py\", \"line_start\": 88, \"line_end\": 88}], \"evidence\": [{\"source\": \"log\", \"quote\": \"../../pwndbg/gdblib/heap_tracking.py:88: in <module>\", \"line\": 28}, {\"source\": \"log\", \"quote\": \"def resolve_address(name: str) -> int | None:\", \"line\": 29}, {\"source\": \"log\", \"quote\": \"TypeError: unsupported operand type(s) for |: 'type' and 'NoneType'\", \"line\": 30}], \"confidence\": 0.9, \"needs_human\": false}",
+    "from_recording": false,
+    "model": "meta/muse-ember-1.1:free",
+    "provider": "Meta",
+    "usage": {
+      "completion_tokens": 1752,
+      "prompt_tokens": 8442
+    }
+  }
+}

@@ -1,0 +1,15 @@
+{
+  "model": "meta/muse-ember-1.1:free",
+  "recorded_at": "2026-12-11T18:23:50.816524+00:00",
+  "request_key": "a7239ce7ed2c82f2298c792e035a30a36386c73ad99be0e412af5a4a1f68a3c5",
+  "response": {
+    "content": "{\"category\": \"lint\", \"root_cause\": \"Pre-commit pyupgrade (and black) hooks failed because files were not formatted/upgraded; the hooks rewrote tests/repositories/test_get_hacs_json.py and tests/repositories/test_get_documentation.py, causing exit code 1. Running the formatters locally and committing the changes would fix it.\", \"suspected_files\": [{\"path\": \"tests/repositories/test_get_hacs_json.py\", \"line_start\": null, \"line_end\": null}, {\"path\": \"tests/repositories/test_get_documentation.py\", \"line_start\": null, \"line_end\": null}], \"evidence\": [{\"source\": \"log\", \"quote\": \"- hook id: pyupgrade\", \"line\": 13}, {\"source\": \"log\", \"quote\": \"- files were modified by this hook\", \"line\": 15}, {\"source\": \"log\", \"quote\": \"Rewriting tests/repositories/test_get_hacs_json.py\", \"line\": 17}, {\"source\": \"log\", \"quote\": \"Rewriting tests/repositories/test_get_documentation.py\", \"line\": 18}, {\"source\": \"log\", \"quote\": \"- hook id: black\", \"line\": 34}], \"confidence\": 0.92, \"needs_human\": false}",
+    "from_recording": false,
+    "model": "meta/muse-ember-1.1:free",
+    "provider": "Meta",
+    "usage": {
+      "completion_tokens": 1097,
+      "prompt_tokens": 1903
+    }
+  }
+}

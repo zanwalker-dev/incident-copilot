@@ -1,0 +1,15 @@
+{
+  "model": "meta/muse-ember-1.1:free",
+  "recorded_at": "2026-12-11T18:20:45.840121+00:00",
+  "request_key": "71e5a62c99728335376e7354085e3d8ddbd4fabe7048cbb79842cb346f09e003",
+  "response": {
+    "content": "{\"category\": \"test_assertion\", \"root_cause\": \"TestLinePlotter::test_weights fails when np.average raises ZeroDivisionError because weights sum to zero in numpy/lib/function_base.py:409; the diff is empty and the log is truncated, so whether test data, calling code, or a numpy behavior change is responsible cannot be determined from the context alone.\", \"suspected_files\": [{\"path\": \"tests/test_relational.py\", \"line_start\": null, \"line_end\": null}], \"evidence\": [{\"source\": \"log\", \"quote\": \"FAILED tests/test_relational.py::TestLinePlotter::test_weights - ZeroDivisionError: Weights sum to zero, can't be normalized\", \"line\": 104}, {\"source\": \"log\", \"quote\": \"ZeroDivisionError: Weights sum to zero, can't be normalized\", \"line\": 51}, {\"source\": \"log\", \"quote\": \"/opt/hostedtoolcache/Python/3.8.18/x64/lib/python3.8/site-packages/numpy/lib/function_base.py:409: ZeroDivisionError\", \"line\": 53}], \"confidence\": 0.65, \"needs_human\": true}",
+    "from_recording": false,
+    "model": "meta/muse-ember-1.1:free",
+    "provider": "Meta",
+    "usage": {
+      "completion_tokens": 1588,
+      "prompt_tokens": 2922
+    }
+  }
+}

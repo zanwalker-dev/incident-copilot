@@ -1,0 +1,15 @@
+{
+  "model": "meta/muse-ember-1.1:free",
+  "recorded_at": "2026-12-11T18:20:03.169224+00:00",
+  "request_key": "ac8189a3590f28a3904453b01a8e1e4ea0926fe6b45064f316832176fc8717dd",
+  "response": {
+    "content": "{\"category\": \"type_error\", \"confidence\": 0.85, \"evidence\": [{\"line\": 18, \"quote\": \"dask/utils.py:231: error: Unsupported operand types for + (\\\"str\\\" and \\\"None\\\")  [operator]\", \"source\": \"log\"}, {\"line\": 20, \"quote\": \"dask/utils.py:257: error: Unsupported operand types for + (\\\"str\\\" and \\\"None\\\")  [operator]\", \"source\": \"log\"}, {\"line\": 22, \"quote\": \"Found 2 errors in 1 file (checked 258 source files)\", \"source\": \"log\"}], \"needs_human\": false, \"root_cause\": \"mypy failed in dask/utils.py at lines 231 and 257 because an Optional[str] value is concatenated with str using + without a None guard, producing Unsupported operand types for + (\\\"str\\\" and \\\"None\\\"). Black also reformatted the file, but the mypy type errors require a code fix.\", \"suspected_files\": [{\"line_end\": 231, \"line_start\": 231, \"path\": \"dask/utils.py\"}, {\"line_end\": 257, \"line_start\": 257, \"path\": \"dask/utils.py\"}]}",
+    "from_recording": false,
+    "model": "meta/muse-ember-1.1:free",
+    "provider": "Google",
+    "usage": {
+      "completion_tokens": 2764,
+      "prompt_tokens": 1508
+    }
+  }
+}

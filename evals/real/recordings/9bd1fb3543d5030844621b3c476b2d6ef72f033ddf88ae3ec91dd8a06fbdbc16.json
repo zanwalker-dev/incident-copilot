@@ -1,0 +1,15 @@
+{
+  "model": "meta/muse-ember-1.1:free",
+  "recorded_at": "2026-12-11T18:22:56.286156+00:00",
+  "request_key": "9bd1fb3543d5030844621b3c476b2d6ef72f033ddf88ae3ec91dd8a06fbdbc16",
+  "response": {
+    "content": "{\"category\": \"lint\", \"confidence\": 0.97, \"evidence\": [{\"line\": 25, \"quote\": \"stdout: format_check: commands[1]> black beets beetsplug test --check\", \"source\": \"log\"}, {\"line\": 27, \"quote\": \"stderr: would reformat /home/runner/work/beets/beets/test/plugins/test_smartplaylist.py\", \"source\": \"log\"}, {\"line\": 32, \"quote\": \"1 file would be reformatted, 184 files would be left unchanged.\", \"source\": \"log\"}], \"needs_human\": false, \"root_cause\": \"Black formatting check in the tox format_check environment failed because test/plugins/test_smartplaylist.py would be reformatted.\", \"suspected_files\": [{\"line_end\": null, \"line_start\": null, \"path\": \"test/plugins/test_smartplaylist.py\"}]}",
+    "from_recording": false,
+    "model": "meta/muse-ember-1.1:free",
+    "provider": "Google",
+    "usage": {
+      "completion_tokens": 1260,
+      "prompt_tokens": 1713
+    }
+  }
+}

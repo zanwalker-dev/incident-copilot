@@ -1,0 +1,15 @@
+{
+  "model": "meta/muse-ember-1.1:free",
+  "recorded_at": "2026-12-11T18:20:10.955453+00:00",
+  "request_key": "1808142eae46afad1d97e40f3ea83b941a82505de9db840898d6b49761aa770f",
+  "response": {
+    "content": "{\"category\": \"type_error\", \"root_cause\": \"mypy type checking in scripts/check fails with 7 errors in 3 files: starlette/concurrency.py has an unpack mismatch, and starlette/_utils.py and starlette/exceptions.py use X | Y union syntax and builtin generic subscripting that mypy reports as requiring Python 3.10 or a newer configured python_version.\", \"suspected_files\": [{\"path\": \"starlette/concurrency.py\", \"line_start\": 32, \"line_end\": 32}, {\"path\": \"starlette/_utils.py\", \"line_start\": 77, \"line_end\": 77}, {\"path\": \"starlette/exceptions.py\", \"line_start\": 12, \"line_end\": 13}, {\"path\": \"starlette/exceptions.py\", \"line_start\": 30, \"line_end\": 30}, {\"path\": \"starlette/exceptions.py\", \"line_start\": 59, \"line_end\": 59}], \"evidence\": [{\"source\": \"log\", \"quote\": \"starlette/concurrency.py:32: error: Need more than 1 value to unpack (2 expected)  [misc]\", \"line\": 16}, {\"source\": \"log\", \"quote\": \"starlette/_utils.py:77: error: X | Y syntax for unions requires Python 3.10  [syntax]\", \"line\": 17}, {\"source\": \"log\", \"quote\": \"starlette/exceptions.py:12: error: X | Y syntax for unions requires Python 3.10  [syntax]\", \"line\": 18}, {\"source\": \"log\", \"quote\": \"Found 7 errors in 3 files (checked 35 source files)\", \"line\": 23}], \"confidence\": 0.9, \"needs_human\": false}",
+    "from_recording": false,
+    "model": "meta/muse-ember-1.1:free",
+    "provider": "Meta",
+    "usage": {
+      "completion_tokens": 1672,
+      "prompt_tokens": 3239
+    }
+  }
+}

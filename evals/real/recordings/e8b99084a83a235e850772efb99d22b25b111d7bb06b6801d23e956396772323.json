@@ -1,0 +1,15 @@
+{
+  "model": "meta/muse-ember-1.1:free",
+  "recorded_at": "2026-12-11T18:19:29.847206+00:00",
+  "request_key": "e8b99084a83a235e850772efb99d22b25b111d7bb06b6801d23e956396772323",
+  "response": {
+    "content": "{\"category\": \"lint\", \"confidence\": 0.95, \"evidence\": [{\"line\": 24, \"quote\": \"pre-commit hook(s) made changes.\", \"source\": \"log\"}, {\"line\": 37, \"quote\": \"util.ensure_matplotlib_figure(data).savefig(buf, format=\\\"png\\\")\", \"source\": \"log\"}, {\"line\": 41, \"quote\": \"Process completed with exit code 1.\", \"source\": \"log\"}], \"needs_human\": false, \"root_cause\": \"Pre-commit formatting hook modified wandb/sdk/data_types/image.py, changing single quotes to double quotes around 'png', so CI failed because hooks made changes that were not committed.\", \"suspected_files\": [{\"line_end\": 280, \"line_start\": 280, \"path\": \"wandb/sdk/data_types/image.py\"}]}",
+    "from_recording": false,
+    "model": "meta/muse-ember-1.1:free",
+    "provider": "Google",
+    "usage": {
+      "completion_tokens": 1615,
+      "prompt_tokens": 1523
+    }
+  }
+}

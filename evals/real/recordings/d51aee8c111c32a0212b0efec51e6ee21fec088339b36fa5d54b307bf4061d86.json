@@ -1,0 +1,15 @@
+{
+  "model": "meta/muse-ember-1.1:free",
+  "recorded_at": "2026-12-11T18:20:48.972188+00:00",
+  "request_key": "d51aee8c111c32a0212b0efec51e6ee21fec088339b36fa5d54b307bf4061d86",
+  "response": {
+    "content": "{\"category\": \"lint\", \"root_cause\": \"Lint step fails because local variable 'filter_private' is assigned but never used at tests/test_octodns_processor_filter.py:199, causing pyflakes to exit with code 1.\", \"suspected_files\": [{\"path\": \"tests/test_octodns_processor_filter.py\", \"line_start\": 199, \"line_end\": 199}], \"evidence\": [{\"source\": \"log\", \"quote\": \"tests/test_octodns_processor_filter.py:199:13: local variable 'filter_private' is assigned to but never used\", \"line\": 16}, {\"source\": \"log\", \"quote\": \"##[error]Process completed with exit code 1.\", \"line\": 17}], \"confidence\": 0.98, \"needs_human\": false}",
+    "from_recording": false,
+    "model": "meta/muse-ember-1.1:free",
+    "provider": "Meta",
+    "usage": {
+      "completion_tokens": 588,
+      "prompt_tokens": 3656
+    }
+  }
+}

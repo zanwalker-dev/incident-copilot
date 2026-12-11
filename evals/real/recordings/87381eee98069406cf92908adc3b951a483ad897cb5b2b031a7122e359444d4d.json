@@ -1,0 +1,15 @@
+{
+  "model": "meta/muse-ember-1.1:free",
+  "recorded_at": "2026-12-11T18:18:54.905718+00:00",
+  "request_key": "87381eee98069406cf92908adc3b951a483ad897cb5b2b031a7122e359444d4d",
+  "response": {
+    "content": "{\"category\": \"lint\", \"root_cause\": \"Ruff check failed with I001 import sorting errors in httpx/_config.py and httpx/_transports/default.py, causing the linting step to exit with code 1.\", \"suspected_files\": [{\"path\": \"httpx/_config.py\", \"line_start\": 1, \"line_end\": 1}, {\"path\": \"httpx/_transports/default.py\", \"line_start\": 26, \"line_end\": 26}], \"evidence\": [{\"source\": \"log\", \"quote\": \"httpx/_config.py:1:1: I001 [*] Import block is un-sorted or un-formatted\", \"line\": 13}, {\"source\": \"log\", \"quote\": \"httpx/_transports/default.py:26:1: I001 [*] Import block is un-sorted or un-formatted\", \"line\": 14}, {\"source\": \"log\", \"quote\": \"Found 2 errors.\", \"line\": 15}], \"confidence\": 0.98, \"needs_human\": false}",
+    "from_recording": false,
+    "model": "meta/muse-ember-1.1:free",
+    "provider": "Meta",
+    "usage": {
+      "completion_tokens": 665,
+      "prompt_tokens": 1957
+    }
+  }
+}

@@ -1,0 +1,15 @@
+{
+  "model": "meta/muse-ember-1.1:free",
+  "recorded_at": "2026-12-11T18:22:59.593997+00:00",
+  "request_key": "2a93ce41cac995395640274396d867be55b39d7498b4c1c32b6490e738d55974",
+  "response": {
+    "content": "{\"category\": \"lint\", \"confidence\": 0.98, \"evidence\": [{\"line\": 30, \"quote\": \"format_check: commands[0]> isort beets beetsplug test --check\", \"source\": \"log\"}, {\"line\": 32, \"quote\": \"ERROR: /home/runner/work/beets/beets/beetsplug/listenbrainz.py Imports are incorrectly sorted and/or formatted.\", \"source\": \"log\"}, {\"line\": 36, \"quote\": \"format_check: FAIL code 1 (4.17=setup[3.60]+cmd[0.57] seconds)\", \"source\": \"log\"}], \"needs_human\": false, \"root_cause\": \"isort format check failed because imports in beetsplug/listenbrainz.py are incorrectly sorted and/or formatted.\", \"suspected_files\": [{\"line_end\": null, \"line_start\": null, \"path\": \"beetsplug/listenbrainz.py\"}]}",
+    "from_recording": false,
+    "model": "meta/muse-ember-1.1:free",
+    "provider": "Google",
+    "usage": {
+      "completion_tokens": 889,
+      "prompt_tokens": 1760
+    }
+  }
+}

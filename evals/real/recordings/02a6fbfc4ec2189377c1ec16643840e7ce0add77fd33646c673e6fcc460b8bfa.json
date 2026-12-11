@@ -1,0 +1,15 @@
+{
+  "model": "meta/muse-ember-1.1:free",
+  "recorded_at": "2026-12-11T18:21:17.490202+00:00",
+  "request_key": "02a6fbfc4ec2189377c1ec16643840e7ce0add77fd33646c673e6fcc460b8bfa",
+  "response": {
+    "content": "{\"category\": \"lint\", \"root_cause\": \"Pylint reported trailing whitespace (C0303) at line 805 of model_evaluator.py, causing the lint step to fail with exit code 16 despite a 10.00/10 rating.\", \"suspected_files\": [{\"path\": \"openvino/tools/accuracy_checker/evaluators/model_evaluator.py\", \"line_start\": 805, \"line_end\": 805}], \"evidence\": [{\"source\": \"log\", \"quote\": \"openvino/tools/accuracy_checker/evaluators/model_evaluator.py:805:0: C0303: Trailing whitespace (trailing-whitespace)\", \"line\": 36}, {\"source\": \"log\", \"quote\": \"##[error]Process completed with exit code 16.\", \"line\": 41}], \"confidence\": 0.98, \"needs_human\": false}",
+    "from_recording": false,
+    "model": "meta/muse-ember-1.1:free",
+    "provider": "Meta",
+    "usage": {
+      "completion_tokens": 597,
+      "prompt_tokens": 2554
+    }
+  }
+}

@@ -1,0 +1,15 @@
+{
+  "model": "meta/muse-ember-1.1:free",
+  "recorded_at": "2026-12-11T18:20:18.090622+00:00",
+  "request_key": "1787001b5ec64a8b73b5360971196127d564d900b238bbbf7f73771750ecd912",
+  "response": {
+    "content": "{\"category\": \"type_error\", \"confidence\": 0.92, \"evidence\": [{\"line\": 13, \"quote\": \"{\\\"type\\\": \\\"http\\\", \\\"method\\\": \\\"get\\\", \\\"extensions\\\": {\\\"http.response.pathsend\\\", {}}},\", \"source\": \"log\"}, {\"line\": 17, \"quote\": \"TypeError: unhashable type: 'dict'\", \"source\": \"log\"}, {\"line\": 19, \"quote\": \"tests/test_responses.py:358: TypeError\", \"source\": \"log\"}], \"needs_human\": false, \"root_cause\": \"The test constructs the ASGI scope with extensions as a set containing a dict: {\\\"http.response.pathsend\\\", {}}. Dicts are unhashable, so evaluating the set literal raises TypeError: unhashable type: 'dict' before FileResponse is called. Extensions should be a dict mapping the extension name to its options.\", \"suspected_files\": [{\"line_end\": 358, \"line_start\": 358, \"path\": \"tests/test_responses.py\"}]}",
+    "from_recording": false,
+    "model": "meta/muse-ember-1.1:free",
+    "provider": "Google",
+    "usage": {
+      "completion_tokens": 1722,
+      "prompt_tokens": 1906
+    }
+  }
+}

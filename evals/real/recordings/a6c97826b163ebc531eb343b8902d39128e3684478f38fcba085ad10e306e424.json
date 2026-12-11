@@ -1,0 +1,15 @@
+{
+  "model": "meta/muse-ember-1.1:free",
+  "recorded_at": "2026-12-11T18:21:57.355412+00:00",
+  "request_key": "a6c97826b163ebc531eb343b8902d39128e3684478f38fcba085ad10e306e424",
+  "response": {
+    "content": "{\"category\": \"lint\", \"confidence\": 0.5, \"evidence\": [{\"line\": 41, \"quote\": \"##[error]Process completed with exit code 1.\", \"source\": \"log\"}, {\"line\": 5, \"quote\": \"\\\"_docker_login_config\\\", None)\", \"source\": \"log\"}, {\"line\": 27, \"quote\": \"accelerator_registry.canonicalize_accelerator_name(acc):\", \"source\": \"log\"}], \"needs_human\": true, \"root_cause\": \"CI appears to be a formatting/lint check that failed with exit code 1. The visible log tail shows a formatting diff collapsing multi-line calls and a dict comprehension, with no test assertion, import, type, or syntax error shown; 722 lines are omitted so the exact tool and file are not visible.\", \"suspected_files\": []}",
+    "from_recording": false,
+    "model": "meta/muse-ember-1.1:free",
+    "provider": "Google",
+    "usage": {
+      "completion_tokens": 2278,
+      "prompt_tokens": 1499
+    }
+  }
+}

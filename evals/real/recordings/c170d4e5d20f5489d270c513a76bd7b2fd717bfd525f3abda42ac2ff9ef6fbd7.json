@@ -1,0 +1,15 @@
+{
+  "model": "meta/muse-ember-1.1:free",
+  "recorded_at": "2026-12-11T18:21:49.301901+00:00",
+  "request_key": "c170d4e5d20f5489d270c513a76bd7b2fd717bfd525f3abda42ac2ff9ef6fbd7",
+  "response": {
+    "content": "{\"category\": \"dependency\", \"confidence\": 0.95, \"evidence\": [{\"line\": 37, \"quote\": \"DEP002 'type_infer' defined as a dependency but not used in the codebase\", \"source\": \"log\"}, {\"line\": 35, \"quote\": \"--- Checking that requirements match imports ---\", \"source\": \"log\"}], \"needs_human\": false, \"root_cause\": \"Deptry check failed because 'type_infer' is declared in requirements/requirements.txt but not used in the codebase (DEP002).\", \"suspected_files\": [{\"line_end\": null, \"line_start\": null, \"path\": \"requirements/requirements.txt\"}]}",
+    "from_recording": false,
+    "model": "meta/muse-ember-1.1:free",
+    "provider": "Google",
+    "usage": {
+      "completion_tokens": 835,
+      "prompt_tokens": 2610
+    }
+  }
+}

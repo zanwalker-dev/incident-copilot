@@ -1,0 +1,15 @@
+{
+  "model": "meta/muse-ember-1.1:free",
+  "recorded_at": "2026-12-11T18:21:07.839650+00:00",
+  "request_key": "ee897a00ce23c18ed9ba48975e39b8b10cc6b9f18abcc8904a86d7fb30e32f5c",
+  "response": {
+    "content": "{\"category\": \"lint\", \"confidence\": 0.98, \"evidence\": [{\"line\": 27, \"quote\": \"codestyle: commands[0]> black --check errbot/ tests/ tools/\", \"source\": \"log\"}, {\"line\": 28, \"quote\": \"would reformat /home/runner/work/errbot/errbot/errbot/core_plugins/vcheck.py\", \"source\": \"log\"}, {\"line\": 31, \"quote\": \"1 file would be reformatted, 121 files would be left unchanged.\", \"source\": \"log\"}], \"needs_human\": false, \"root_cause\": \"Black codestyle check failed because errbot/core_plugins/vcheck.py would be reformatted; the file is not formatted according to black.\", \"suspected_files\": [{\"line_end\": null, \"line_start\": null, \"path\": \"errbot/core_plugins/vcheck.py\"}]}",
+    "from_recording": false,
+    "model": "meta/muse-ember-1.1:free",
+    "provider": "Google",
+    "usage": {
+      "completion_tokens": 948,
+      "prompt_tokens": 2454
+    }
+  }
+}

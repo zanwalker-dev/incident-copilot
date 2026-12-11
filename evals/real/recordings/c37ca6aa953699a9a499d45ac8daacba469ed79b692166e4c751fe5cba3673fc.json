@@ -1,0 +1,15 @@
+{
+  "model": "meta/muse-ember-1.1:free",
+  "recorded_at": "2026-12-11T18:21:25.030009+00:00",
+  "request_key": "c37ca6aa953699a9a499d45ac8daacba469ed79b692166e4c751fe5cba3673fc",
+  "response": {
+    "content": "{\"category\": \"lint\", \"root_cause\": \"The lint tox environment failed with code 1 causing overall evaluation failure, while pyright typing errors were marked ignore-outcome and py310 tests passed; the specific lint errors are in the truncated part of the log and no diff is provided, so the exact file or rule cannot be identified from the available context.\", \"suspected_files\": [], \"evidence\": [{\"source\": \"log\", \"quote\": \"lint: FAIL code 1 (36.55=setup[36.46]+cmd[0.10] seconds)\", \"line\": 204}, {\"source\": \"log\", \"quote\": \"typing: command failed but is marked ignore outcome so handling it as success\", \"line\": 159}, {\"source\": \"log\", \"quote\": \"evaluation failed :( (199.49 seconds)\", \"line\": 208}], \"confidence\": 0.4, \"needs_human\": true}",
+    "from_recording": false,
+    "model": "meta/muse-ember-1.1:free",
+    "provider": "Meta",
+    "usage": {
+      "completion_tokens": 1355,
+      "prompt_tokens": 8602
+    }
+  }
+}

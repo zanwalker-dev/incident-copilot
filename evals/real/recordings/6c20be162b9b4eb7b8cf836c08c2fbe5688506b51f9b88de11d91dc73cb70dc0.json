@@ -1,0 +1,15 @@
+{
+  "model": "meta/muse-ember-1.1:free",
+  "recorded_at": "2026-12-11T18:22:20.523178+00:00",
+  "request_key": "6c20be162b9b4eb7b8cf836c08c2fbe5688506b51f9b88de11d91dc73cb70dc0",
+  "response": {
+    "content": "{\"category\": \"lint\", \"root_cause\": \"yapf formatting check failed because docs/source/conf.py contains an extra blank line that yapf would remove, causing yapf --diff to exit with code 1.\", \"suspected_files\": [{\"path\": \"docs/source/conf.py\", \"line_start\": 94, \"line_end\": 100}], \"evidence\": [{\"source\": \"log\", \"quote\": \"Failed step: format (3.8)/5_Running yapf.txt\", \"line\": 1}, {\"source\": \"log\", \"quote\": \"Run yapf --diff --recursive ./ --exclude 'sky/skylet/ray_patches/**'\", \"line\": 2}, {\"source\": \"log\", \"quote\": \"--- ./docs/source/conf.py\", \"line\": 15}, {\"source\": \"log\", \"quote\": \"##[error]Process completed with exit code 1.\", \"line\": 25}], \"confidence\": 0.97, \"needs_human\": false}",
+    "from_recording": false,
+    "model": "meta/muse-ember-1.1:free",
+    "provider": "Meta",
+    "usage": {
+      "completion_tokens": 2415,
+      "prompt_tokens": 1727
+    }
+  }
+}

@@ -1,0 +1,15 @@
+{
+  "model": "meta/muse-ember-1.1:free",
+  "recorded_at": "2026-12-11T18:23:28.682640+00:00",
+  "request_key": "bd7df67170c2e1bfdca2c5bf92f1e34ee08fc895accf4fae9475e4d8b18a987a",
+  "response": {
+    "content": "{\"category\": \"lint\", \"root_cause\": \"Ruff check failed with F401: `typing.Optional` imported but unused in src/diffusers/loaders/ip_adapter.py at line 15.\", \"suspected_files\": [{\"path\": \"src/diffusers/loaders/ip_adapter.py\", \"line_start\": 15, \"line_end\": 15}], \"evidence\": [{\"source\": \"log\", \"quote\": \"src/diffusers/loaders/ip_adapter.py:15:26: F401 [*] `typing.Optional` imported but unused\", \"line\": 13}, {\"source\": \"log\", \"quote\": \"[*] 1 fixable with the `--fix` option.\", \"line\": 15}], \"confidence\": 0.98, \"needs_human\": false}",
+    "from_recording": false,
+    "model": "meta/muse-ember-1.1:free",
+    "provider": "Meta",
+    "usage": {
+      "completion_tokens": 1280,
+      "prompt_tokens": 1578
+    }
+  }
+}

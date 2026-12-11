@@ -1,0 +1,15 @@
+{
+  "model": "meta/muse-ember-1.1:free",
+  "recorded_at": "2026-12-11T18:19:44.448515+00:00",
+  "request_key": "8398ab61310704fa892dd65147d2ff73edeba72e7e2a08ea2859e78cc379c662",
+  "response": {
+    "content": "{\"category\": \"lint\", \"confidence\": 0.98, \"evidence\": [{\"line\": 12, \"quote\": \"tests/deepspeed/test_deepspeed.py:15:1: I001 [*] Import block is un-sorted or un-formatted\", \"source\": \"log\"}, {\"line\": 13, \"quote\": \"tests/fsdp/test_fsdp.py:16:1: I001 [*] Import block is un-sorted or un-formatted\", \"source\": \"log\"}], \"needs_human\": false, \"root_cause\": \"Ruff lint I001 import block is un-sorted or un-formatted in tests/deepspeed/test_deepspeed.py and tests/fsdp/test_fsdp.py caused make quality to fail.\", \"suspected_files\": [{\"line_end\": 15, \"line_start\": 15, \"path\": \"tests/deepspeed/test_deepspeed.py\"}, {\"line_end\": 16, \"line_start\": 16, \"path\": \"tests/fsdp/test_fsdp.py\"}]}",
+    "from_recording": false,
+    "model": "meta/muse-ember-1.1:free",
+    "provider": "Google",
+    "usage": {
+      "completion_tokens": 1155,
+      "prompt_tokens": 1245
+    }
+  }
+}

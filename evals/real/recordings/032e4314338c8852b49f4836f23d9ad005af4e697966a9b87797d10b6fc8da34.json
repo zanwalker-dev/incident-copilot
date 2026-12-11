@@ -1,0 +1,15 @@
+{
+  "model": "meta/muse-ember-1.1:free",
+  "recorded_at": "2026-12-11T18:21:14.215274+00:00",
+  "request_key": "032e4314338c8852b49f4836f23d9ad005af4e697966a9b87797d10b6fc8da34",
+  "response": {
+    "content": "{\"category\": \"lint\", \"root_cause\": \"Pylint C0301 line-too-long in openvino/tools/accuracy_checker/annotation_converters/amazon.py line 42 exceeds the 120 character limit (125/120), causing the pylint step to fail with exit code 16.\", \"suspected_files\": [{\"path\": \"openvino/tools/accuracy_checker/annotation_converters/amazon.py\", \"line_start\": 42, \"line_end\": 42}], \"evidence\": [{\"source\": \"log\", \"quote\": \"openvino/tools/accuracy_checker/annotation_converters/amazon.py:42:0: C0301: Line too long (125/120) (line-too-long)\", \"line\": 12}, {\"source\": \"log\", \"quote\": \"##[error]Process completed with exit code 16.\", \"line\": 17}], \"confidence\": 0.98, \"needs_human\": false}",
+    "from_recording": false,
+    "model": "meta/muse-ember-1.1:free",
+    "provider": "Meta",
+    "usage": {
+      "completion_tokens": 668,
+      "prompt_tokens": 4637
+    }
+  }
+}

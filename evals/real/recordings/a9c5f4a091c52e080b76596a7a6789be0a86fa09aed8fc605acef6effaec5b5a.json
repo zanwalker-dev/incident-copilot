@@ -1,0 +1,15 @@
+{
+  "model": "meta/muse-ember-1.1:free",
+  "recorded_at": "2026-12-11T18:19:06.540044+00:00",
+  "request_key": "a9c5f4a091c52e080b76596a7a6789be0a86fa09aed8fc605acef6effaec5b5a",
+  "response": {
+    "content": "{\"category\": \"type_error\", \"root_cause\": \"mypy fails in httpx/_client.py: AsyncHTTPTransport is called with unexpected verify/cert keyword arguments at line 1456, and verify/cert names are undefined at lines 1458-1459. AsyncHTTPTransport defined at httpx/_transports/default.py:260 does not accept those arguments, indicating mismatched/incomplete transport construction.\", \"suspected_files\": [{\"path\": \"httpx/_client.py\", \"line_start\": 1456, \"line_end\": 1459}, {\"path\": \"httpx/_transports/default.py\", \"line_start\": 260, \"line_end\": 260}], \"evidence\": [{\"source\": \"log\", \"quote\": \"httpx/_client.py:1456: error: Unexpected keyword argument \\\"verify\\\" for \\\"AsyncHTTPTransport\\\"  [call-arg]\", \"line\": 17}, {\"source\": \"log\", \"quote\": \"httpx/_client.py:1458: error: Name \\\"verify\\\" is not defined  [name-defined]\", \"line\": 18}, {\"source\": \"log\", \"quote\": \"httpx/_client.py:1459: error: Name \\\"cert\\\" is not defined  [name-defined]\", \"line\": 19}, {\"source\": \"log\", \"quote\": \"httpx/_transports/default.py:260: note: \\\"AsyncHTTPTransport\\\" defined here\", \"line\": 20}, {\"source\": \"log\", \"quote\": \"httpx/_client.py:1456: error: Unexpected keyword argument \\\"cert\\\" for \\\"AsyncHTTPTransport\\\"  [call-arg]\", \"line\": 21}, {\"source\": \"log\", \"quote\": \"Found 4 errors in 1 file (checked 60 source files)\", \"line\": 23}], \"confidence\": 0.92, \"needs_human\": false}",
+    "from_recording": false,
+    "model": "meta/muse-ember-1.1:free",
+    "provider": "Meta",
+    "usage": {
+      "completion_tokens": 1445,
+      "prompt_tokens": 2666
+    }
+  }
+}

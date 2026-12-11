@@ -1,0 +1,15 @@
+{
+  "model": "meta/muse-ember-1.1:free",
+  "recorded_at": "2026-12-11T18:23:14.992728+00:00",
+  "request_key": "8012258f516be02cdab5c3bf149170843455fe217def0e8b05b0485563b5731c",
+  "response": {
+    "content": "{\"category\": \"lint\", \"root_cause\": \"Ruff check failed with F401 unused imports in src/diffusers/loaders/single_file_utils.py: `torch` at line 23 and `safetensors.torch.load_file` at line 25 are imported but unused.\", \"suspected_files\": [{\"path\": \"src/diffusers/loaders/single_file_utils.py\", \"line_start\": 23, \"line_end\": 23}, {\"path\": \"src/diffusers/loaders/single_file_utils.py\", \"line_start\": 25, \"line_end\": 25}], \"evidence\": [{\"source\": \"log\", \"quote\": \"src/diffusers/loaders/single_file_utils.py:23:8: F401 [*] `torch` imported but unused\", \"line\": 13}, {\"source\": \"log\", \"quote\": \"src/diffusers/loaders/single_file_utils.py:25:44: F401 [*] `safetensors.torch.load_file` imported but unused\", \"line\": 14}, {\"source\": \"log\", \"quote\": \"Found 2 errors.\", \"line\": 15}], \"confidence\": 0.98, \"needs_human\": false}",
+    "from_recording": false,
+    "model": "meta/muse-ember-1.1:free",
+    "provider": "Meta",
+    "usage": {
+      "completion_tokens": 1884,
+      "prompt_tokens": 1613
+    }
+  }
+}

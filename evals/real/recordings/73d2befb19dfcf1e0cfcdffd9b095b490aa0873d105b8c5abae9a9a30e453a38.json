@@ -1,0 +1,15 @@
+{
+  "model": "meta/muse-ember-1.1:free",
+  "recorded_at": "2026-12-11T18:19:38.522158+00:00",
+  "request_key": "73d2befb19dfcf1e0cfcdffd9b095b490aa0873d105b8c5abae9a9a30e453a38",
+  "response": {
+    "content": "{\"category\": \"lint\", \"root_cause\": \"doc-builder style check in 'make quality' failed because 1 file under src/accelerate or docs/source needs restyling\", \"suspected_files\": [], \"evidence\": [{\"source\": \"log\", \"quote\": \"doc-builder style src/accelerate docs/source --max_len 119 --check_only\", \"line\": 12}, {\"source\": \"log\", \"quote\": \"ValueError: 1 files should be restyled!\", \"line\": 20}, {\"source\": \"log\", \"quote\": \"make: *** [Makefile:17: quality] Error 1\", \"line\": 21}], \"confidence\": 0.85, \"needs_human\": true}",
+    "from_recording": false,
+    "model": "meta/muse-ember-1.1:free",
+    "provider": "Meta",
+    "usage": {
+      "completion_tokens": 2148,
+      "prompt_tokens": 1663
+    }
+  }
+}

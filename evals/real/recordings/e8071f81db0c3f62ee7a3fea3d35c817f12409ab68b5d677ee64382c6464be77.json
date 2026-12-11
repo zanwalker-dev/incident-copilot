@@ -1,0 +1,15 @@
+{
+  "model": "meta/muse-ember-1.1:free",
+  "recorded_at": "2026-12-11T18:22:38.206699+00:00",
+  "request_key": "e8071f81db0c3f62ee7a3fea3d35c817f12409ab68b5d677ee64382c6464be77",
+  "response": {
+    "content": "{\"category\": \"lint\", \"confidence\": 0.98, \"evidence\": [{\"line\": 30, \"quote\": \"stdout: format_check: commands[0]> isort beets beetsplug test --check\", \"source\": \"log\"}, {\"line\": 32, \"quote\": \"stderr: ERROR: /home/runner/work/beets/beets/beetsplug/edit.py Imports are incorrectly sorted and/or formatted.\", \"source\": \"log\"}], \"needs_human\": false, \"root_cause\": \"isort --check failed in format_check because imports in beetsplug/edit.py are incorrectly sorted and/or formatted.\", \"suspected_files\": [{\"line_end\": null, \"line_start\": null, \"path\": \"beetsplug/edit.py\"}]}",
+    "from_recording": false,
+    "model": "meta/muse-ember-1.1:free",
+    "provider": "Google",
+    "usage": {
+      "completion_tokens": 1099,
+      "prompt_tokens": 1744
+    }
+  }
+}

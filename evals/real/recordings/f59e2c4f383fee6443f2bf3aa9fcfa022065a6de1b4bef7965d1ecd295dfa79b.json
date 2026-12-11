@@ -1,0 +1,15 @@
+{
+  "model": "meta/muse-ember-1.1:free",
+  "recorded_at": "2026-12-11T18:20:22.359465+00:00",
+  "request_key": "f59e2c4f383fee6443f2bf3aa9fcfa022065a6de1b4bef7965d1ecd295dfa79b",
+  "response": {
+    "content": "{\"category\": \"dependency\", \"root_cause\": \"deptry DEP002 failure: 'sentence-transformers' is defined in mindsdb/integrations/handlers/rag_handler/requirements.txt but not used in the codebase, causing the requirements/imports check to exit with code 1.\", \"suspected_files\": [{\"path\": \"mindsdb/integrations/handlers/rag_handler/requirements.txt\", \"line_start\": null, \"line_end\": null}], \"evidence\": [{\"source\": \"log\", \"quote\": \"None:None: DEP002 'sentence-transformers' defined as a dependency but not used in the codebase\", \"line\": 37}, {\"source\": \"log\", \"quote\": \"- mindsdb/integrations/handlers/rag_handler/requirements.txt\", \"line\": 36}, {\"source\": \"log\", \"quote\": \"--- Checking that requirements match imports ---\", \"line\": 35}], \"confidence\": 0.95, \"needs_human\": false}",
+    "from_recording": false,
+    "model": "meta/muse-ember-1.1:free",
+    "provider": "Meta",
+    "usage": {
+      "completion_tokens": 939,
+      "prompt_tokens": 2927
+    }
+  }
+}

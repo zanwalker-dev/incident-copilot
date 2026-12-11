@@ -1,0 +1,15 @@
+{
+  "model": "meta/muse-ember-1.1:free",
+  "recorded_at": "2026-12-11T18:19:13.607563+00:00",
+  "request_key": "e6360dd67ed85e95a6bb66aefe659a2f14984e4656d3dec6294432e2e4c01d5f",
+  "response": {
+    "content": "{\"category\": \"config\", \"confidence\": 0.65, \"evidence\": [{\"line\": 8, \"quote\": \"+ coverage report --show-missing --skip-covered --fail-under=100\", \"source\": \"log\"}, {\"line\": 11, \"quote\": \"httpx/_config.py\", \"source\": \"log\"}, {\"line\": 16, \"quote\": \"Coverage failure: total of 99 is less than fail-under=100\", \"source\": \"log\"}], \"needs_human\": true, \"root_cause\": \"Coverage enforcement fails because httpx/_config.py line 139 is uncovered (1 missed statement, 99% total), below the required fail-under=100 threshold on all Python versions.\", \"suspected_files\": [{\"line_end\": 139, \"line_start\": 139, \"path\": \"httpx/_config.py\"}]}",
+    "from_recording": false,
+    "model": "meta/muse-ember-1.1:free",
+    "provider": "Google",
+    "usage": {
+      "completion_tokens": 2164,
+      "prompt_tokens": 2272
+    }
+  }
+}
