@@ -16,11 +16,20 @@ from incident_copilot.diagnosis.graph import diagnose
 from incident_copilot.evals.cases import load_case, load_cases
 from incident_copilot.evals.report import render_report, summarize
 from incident_copilot.evals.runner import run_dir, run_eval
+from incident_copilot.lca.dataset import (
+    DatasetIntegrityError,
+    default_cache_root,
+    fetch,
+    load_pin,
+)
 from incident_copilot.llm.client import OpenRouterClient, ReplayMiss
 from incident_copilot.llm.limits import RateLimiter
 from incident_copilot.llm.recordings import RecordingStore
 
 app = typer.Typer(help="Copiloto que diagnostica falhas de CI com modelos gratuitos.")
+
+lca_app = typer.Typer(help="Avaliação em falhas reais do dataset LCA CI builds repair.")
+app.add_typer(lca_app, name="lca")
 
 ConfigOption = Annotated[Path, typer.Option("--config", help="Arquivo de configuração TOML.")]
 ModeOption = Annotated[
@@ -204,3 +213,22 @@ def eval_command(
     typer.echo(f"concluídos: {summary.done}/{summary.total}")
     typer.echo(f"parada: {results.stopped_reason or 'nenhuma'}")
     typer.echo(f"veredito: {summary.verdict}")
+
+
+@lca_app.command("fetch")
+def lca_fetch_command(
+    pin: Annotated[Path, typer.Option(help="Arquivo com a revisão fixada.")] = Path(
+        "evals/real/dataset.yaml"
+    ),
+    cache: Annotated[
+        Path | None,
+        typer.Option(help="Pasta de cache (padrão: INCIDENT_COPILOT_LCA_CACHE ou ~/.cache)."),
+    ] = None,
+) -> None:
+    """Baixa o dataset na revisão fixada, confere o sha256 e imprime o caminho."""
+    try:
+        path = fetch(load_pin(pin), cache or default_cache_root())
+    except DatasetIntegrityError as exc:
+        typer.echo(f"integridade do dataset: {exc}", err=True)
+        raise typer.Exit(2) from exc
+    typer.echo(str(path))

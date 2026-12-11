@@ -1,0 +1,6 @@
+# Revisão fixa do dataset público (o parquet fica no cache, fora do git).
+repo: JetBrains-Research/lca-ci-builds-repair
+revision: ebf12dad7a97c3c0cdc38705403d8bc8ddde47dc
+path: data/python/test-00000-of-00001.parquet
+sha256: 0b690ed61eef63f74be425df0010e04afb61ab3821d992a32b76c7c50e81f282
+url: https://huggingface.co/datasets/JetBrains-Research/lca-ci-builds-repair
