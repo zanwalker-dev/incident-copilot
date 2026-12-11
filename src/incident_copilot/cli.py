@@ -1,5 +1,6 @@
 """Interface de linha de comando do incident-copilot."""
 
+import json
 import subprocess
 from collections.abc import Sequence
 from datetime import datetime
@@ -10,7 +11,7 @@ import typer
 
 from incident_copilot import __version__
 from incident_copilot.collect import collect_case, plant_secrets
-from incident_copilot.config import Mode, Settings, api_key, load_settings
+from incident_copilot.config import API_KEY_ENV_VAR, Mode, Settings, api_key, load_settings
 from incident_copilot.diagnosis.graph import diagnose
 from incident_copilot.evals.cases import load_case, load_cases
 from incident_copilot.evals.report import render_report, summarize
@@ -60,6 +61,18 @@ def build_backend(settings: Settings, *, state_dir: Path | None = None) -> OpenR
     return OpenRouterClient(settings.llm, store, limiter, api_key=api_key())
 
 
+def _backend(settings: Settings) -> OpenRouterClient:
+    """Como build_backend, mas sai com código 2 e mensagem clara se faltar a chave."""
+    if settings.llm.mode != "replay" and not api_key():
+        typer.echo(
+            f"error: modo {settings.llm.mode} exige a variável de ambiente {API_KEY_ENV_VAR}; "
+            f"defina-a (export {API_KEY_ENV_VAR}=...) ou use --mode replay.",
+            err=True,
+        )
+        raise typer.Exit(2)
+    return build_backend(settings)
+
+
 def _settings(config: Path, mode: Mode | None) -> Settings:
     settings = load_settings(config)
     if mode is not None:
@@ -88,8 +101,8 @@ def collect(
     config: ConfigOption = Path("incident-copilot.toml"),
 ) -> None:
     """Coleta log, diff e SHAs de uma falha real do repositório cobaia."""
-    settings = load_settings(config)
     try:
+        settings = load_settings(config)
         case_dir = collect_case(
             repo=repo or settings.eval.sandbox_repo,
             branch=branch,
@@ -103,6 +116,17 @@ def collect(
     except (RuntimeError, subprocess.CalledProcessError) as exc:
         typer.echo(f"error: {exc}", err=True)
         raise typer.Exit(1) from exc
+    except FileNotFoundError as exc:
+        missing = exc.filename or exc
+        typer.echo(
+            f"error: arquivo ou programa não encontrado: {missing} "
+            "(confira --config, --sandbox-dir e se o gh está instalado).",
+            err=True,
+        )
+        raise typer.Exit(2) from exc
+    except json.JSONDecodeError as exc:
+        typer.echo(f"error: resposta do gh não é um JSON válido: {exc}", err=True)
+        raise typer.Exit(2) from exc
     typer.echo(f"caso gravado em {case_dir}; preencha truth.yaml")
 
 
@@ -134,7 +158,7 @@ def diagnose_command(
     case = load_case(case_dir)
     try:
         result = diagnose(
-            case.log, case.diff, llm=build_backend(settings), settings=settings, allow_fallback=True
+            case.log, case.diff, llm=_backend(settings), settings=settings, allow_fallback=True
         )
     except ReplayMiss as exc:
         typer.echo(f"replay sem gravação: {exc}", err=True)
@@ -162,7 +186,7 @@ def eval_command(
     selected = load_cases(cases, only or None)
     try:
         results = run_eval(
-            selected, settings=settings, llm=build_backend(settings), reports_root=reports
+            selected, settings=settings, llm=_backend(settings), reports_root=reports
         )
     except ReplayMiss as exc:
         typer.echo(f"replay sem gravação: {exc}", err=True)

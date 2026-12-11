@@ -101,3 +101,50 @@ def test_build_backend_uses_state_dir(tmp_path: Path) -> None:
 def test_commands_registered(cmd: str) -> None:
     result = CliRunner().invoke(app, [cmd, "--help"])
     assert result.exit_code == 0
+
+
+@pytest.mark.parametrize("command", ["eval", "diagnose"])
+def test_record_mode_without_key_exits_2(
+    command: str, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.delenv("OPENROUTER_API_KEY", raising=False)
+    args = (
+        [command, str(FAILURES / "t001-sample")]
+        if command == "diagnose"
+        else [command, "--cases", str(FAILURES), "--reports", str(tmp_path)]
+    )
+    result = CliRunner().invoke(app, [*args, "--mode", "record", "--config", str(CLI_CONFIG)])
+    assert result.exit_code == 2
+    assert "OPENROUTER_API_KEY" in result.output
+    assert "Traceback" not in result.output
+    assert not isinstance(result.exception, ValueError)
+
+
+def test_collect_missing_program_exits_2(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    def boom(**_: object) -> Path:
+        raise FileNotFoundError(2, "No such file", "gh")
+
+    monkeypatch.setattr("incident_copilot.cli.collect_case", boom)
+    result = CliRunner().invoke(
+        app,
+        ["collect", "--branch", "fail/x", "--case-id", "x", "--out", str(tmp_path),
+         "--config", str(CLI_CONFIG)],
+    )  # fmt: skip
+    assert result.exit_code == 2
+    assert "gh" in result.output
+
+
+def test_collect_bad_json_exits_2(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    def boom(**_: object) -> Path:
+        raise json.JSONDecodeError("Expecting value", "", 0)
+
+    monkeypatch.setattr("incident_copilot.cli.collect_case", boom)
+    result = CliRunner().invoke(
+        app,
+        ["collect", "--branch", "fail/x", "--case-id", "x", "--out", str(tmp_path),
+         "--config", str(CLI_CONFIG)],
+    )  # fmt: skip
+    assert result.exit_code == 2
+    assert "JSON" in result.output
