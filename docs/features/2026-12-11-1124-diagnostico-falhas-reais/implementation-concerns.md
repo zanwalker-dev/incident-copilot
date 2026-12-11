@@ -57,3 +57,33 @@ Registro de riscos, dúvidas e desvios. Cada item tem status `aberto`, `resolvid
 - **Decisão:** encerrar a fase dev após 1 iteração. Pelo plano, ela para quando não há melhora clara. Os erros que restam são estruturais e ficam para a análise de erros.
   - O v5 fica, porque corrige uma instrução errada para a condição só log e não piora o dev.
 - **Status:** registrado
+
+### C05 — Congelamento antes da rodada de teste
+- **Tipo:** registro
+- **Descrição:** o congelamento (prompt v5) fixou a configuração `f917abedf329`, a árvore `src/` `514a039` e o dataset `ebf12da`, com os quatro ajustes pedidos por André, e foi aprovado em 2026-12-11.
+- **Status:** registrado
+
+### C06 — Rodada única de teste e provedores
+- **Tipo:** registro
+- **Descrição:** a rodada de teste foi feita uma única vez, em 2026-12-11 entre 18:18 e 18:24 UTC: 48 de 48 casos, sem retomadas por falha de infraestrutura. O mesmo ID de modelo gratuito foi atendido por dois provedores: Google em 16 respostas e Meta em 32. Repetir a rodada pode dar números diferentes.
+- **Status:** registrado
+
+### C07 — Desvio: métricas e cruzamentos pré-registrados fora do relatório gerado
+- **Tipo:** desvio
+- **Descrição:** chamadas, tokens, latência (p50/p95 e quantos casos medidos) e os cruzamentos motivo do erro × dificuldade e × tipo de correção estavam no plano de análise, mas faltaram no `report.md` gerado. Foram calculados depois da rodada, a partir do `results.json` e de `error_analysis.yaml`, e publicados no README. Os números da rodada não mudaram, só a apresentação.
+- **Status:** resolvido (publicado no README)
+
+### C08 — lca-188 e lca-189: caminhos relativos a subdiretório
+- **Tipo:** risco
+- **Descrição:** nos dois casos o modelo repetiu o arquivo e a linha do log, mas o caminho era relativo a um subdiretório e não casou com o gabarito. Foram contados como erro e não foram repontuados, porque a regra de comparação não pode mudar depois da rodada.
+- **Status:** registrado
+
+### C09 — `recorded_at` só nas gravações de teste
+- **Tipo:** desvio
+- **Descrição:** o plano diz que cada gravação guarda também `recorded_at`. Isso vale apenas para as 48 gravações de teste; as 42 do dev são anteriores ao campo.
+- **Status:** registrado
+
+### C10 — Trava do congelamento e reprodução
+- **Tipo:** risco
+- **Descrição:** depois de qualquer mudança em `src/`, a trava recusa `lca eval --split test` em qualquer modo, inclusive replay. A reprodução da rodada fica garantida por `tests/e2e/test_real_replay.py` (replay das pontuações, relatório publicado idêntico ao regenerado e análise de erros completa). Está planejada uma branch de acompanhamento para isentar o modo replay da trava.
+- **Status:** aberto

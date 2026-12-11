@@ -62,7 +62,20 @@ uv run incident-copilot diagnose fixtures/failures/t002-lint --mode record
 # 4. Avalia todos os casos e grava report.md com o veredito go/no-go
 uv run incident-copilot eval --mode replay
 uv run incident-copilot eval --only t002-lint --only t003-pip   # usa pasta de relatório própria
+
+# 5. Falhas reais (dataset público de revisão fixa)
+uv run incident-copilot lca fetch                      # baixa o parquet na revisão fixada e confere o sha256
+uv run incident-copilot lca import                     # grava gabarito, rótulo, origem e divisão dos casos
+uv run incident-copilot lca eval --split dev           # avalia a divisão dev (--mode replay|record|live)
+uv run incident-copilot lca eval --split test          # só roda com a configuração congelada
+uv run incident-copilot lca report --split test \
+  --baseline "sintético só log=reports/72d3022a7668-meta_muse-ember-1.1_free/results.json" \
+  --baseline "sintético com diff=reports/82712df39bb2-meta_muse-ember-1.1_free/results.json" \
+  --error-analysis evals/real/error_analysis.yaml
+uv run incident-copilot lca report --split dev --error-analysis /caminho/inexistente
 ```
+
+`lca eval --split test` se recusa a rodar a menos que a configuração (hash), a árvore `src/` e a revisão do dataset batam com `evals/real/frozen.yaml`. `lca report --split dev` precisa de `--error-analysis` apontando para um arquivo sem ids de teste ou para um caminho inexistente; o padrão (`evals/real/error_analysis.yaml`) lista casos de teste.
 
 ### Cota e retomada
 
@@ -105,7 +118,7 @@ Ressalvas:
 
 Fonte: dataset [`JetBrains-Research/lca-ci-builds-repair`](https://huggingface.co/datasets/JetBrains-Research/lca-ci-builds-repair), revisão fixa [`ebf12dad7a97c3c0cdc38705403d8bc8ddde47dc`](https://huggingface.co/datasets/JetBrains-Research/lca-ci-builds-repair/tree/ebf12dad7a97c3c0cdc38705403d8bc8ddde47dc).
 
-Licença: "All the data is collected from repositories published under permissive licenses (MIT, Apache-2.0, BSD-3-Clause, and BSD-2-Clause). The datapoints can be removed upon request." O card não declara licença própria nos metadados. Os dados são usados com atribuição a essa fonte, e pedidos de remoção são atendidos pelo contato `lca@jetbrains.com`, conforme o card.
+Licença: "All the data is collected from repositories published under permissive licenses (MIT, Apache-2.0, BSD-3-Clause, and BSD-2-Clause). The datapoints can be removed upon request." O card não declara licença própria nos metadados. Os dados são usados com atribuição a essa fonte, e pedidos de remoção do dataset vão para `lca@jetbrains.com`, conforme o card. Este repositório também remove um caso a pedido, apagando-o da divisão, do gabarito, dos rótulos, das gravações e dos relatórios.
 
 Resultados: avaliação descritiva, sem veredito go/no-go. Modelo `meta/muse-ember-1.1:free`, prompt `v5`, condição **só log**: sem diff e sem metadados. O plano de análise ([`evals/real/analysis-plan.md`](evals/real/analysis-plan.md)) e o congelamento do prompt, da configuração, do código e do dataset foram commitados antes da rodada. O gabarito vem do diff da correção, e os rótulos de categoria foram revisados antes de qualquer chamada ao modelo.
 
@@ -140,7 +153,7 @@ Comparação de arquivo no topo com as falhas sintéticas, no mesmo prompt `v5`:
 | sintético, só log | 65,0% (13/20; IC 43,3–81,9%) |
 | sintético, com diff | 95,0% (19/20; IC 76,4–99,1%) |
 
-O real ficou acima do sintético só com log. A explicação provável é que os logs reais, sobretudo os de lint, costumam citar o arquivo da correção. No sintético, o diff valia cerca de 30 pontos.
+O real ficou acima do sintético só com log. A hipótese é que os logs reais costumam citar o arquivo da correção, independentemente de ser lint (lint 84,4% e não lint 81,2% são praticamente iguais). No sintético, o diff valia cerca de 30 pontos.
 
 **Análise de sensibilidade (pré-registrada):** sem os casos do único repositório que também aparece no dev (`encode/starlette`), o arquivo no topo fica em 82,6% (38/46).
 
@@ -151,10 +164,26 @@ O real ficou acima do sintético só com log. A explicação provável é que os
 
 O modelo acha o arquivo com frequência, e a linha fica limitada pelo que o log mostra.
 
+Custo e latência da rodada de teste (métricas complementares pré-registradas, calculadas a partir do `results.json`; só números descritivos, sem custo em dólar, porque os modelos são `:free`): 48 chamadas, 136.421 tokens de entrada e 72.557 de saída, latência p50 6,4 s e p95 11,6 s, medida em 48 de 48 casos.
+
+Motivo do erro cruzado com dificuldade e com tipo de correção (26 casos que erraram arquivo ou linha; entre parênteses, o total de casos do recorte):
+
+| recorte | causa fora do log | log cortado | outro | erros |
+| --- | --- | --- | --- | --- |
+| dificuldade 0 (25) | 9 | 1 | 4 | 14 |
+| dificuldade 1 (5) | 1 | 1 | 0 | 2 |
+| dificuldade 2 (14) | 7 | 1 | 0 | 8 |
+| dificuldade 3 (4) | 1 | 1 | 0 | 2 |
+| correção em código (36) | 13 | 2 | 4 | 19 |
+| correção só em testes (12) | 5 | 2 | 0 | 7 |
+
+Esses dois recortes e as métricas acima estavam previstos no plano de análise, mas não saíram no relatório gerado; foram calculados depois da rodada e publicados aqui. Os números da rodada não mudaram, só a apresentação.
+
 Relatório completo: [`reports/real/f917abedf329-meta_muse-ember-1.1_free/report.md`](reports/real/f917abedf329-meta_muse-ember-1.1_free/report.md).
 
 Ressalvas:
 
+- As gravações e os relatórios comitados contêm trechos curtos do log citados como evidência pelo modelo, nunca o log inteiro nem o corpo da requisição.
 - O n é pequeno. Os intervalos são largos e a leitura é descritiva, sem teste de hipótese.
 - O gabarito considera certos todos os arquivos e linhas do diff da correção. Uma correção ampla aumenta as chances de acerto.
 - Em 2 casos (lca-188 e lca-189) o modelo repetiu o arquivo e a linha do log, mas o caminho era relativo a um subdiretório e não casou com o gabarito. Foram contados como erro, porque a regra de comparação não foi mudada depois da rodada.
