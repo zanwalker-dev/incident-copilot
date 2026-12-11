@@ -16,11 +16,14 @@ from incident_copilot.diagnosis.graph import diagnose
 from incident_copilot.evals.cases import load_case, load_cases
 from incident_copilot.evals.report import render_report, summarize
 from incident_copilot.evals.runner import run_dir, run_eval
+from incident_copilot.lca.cases import import_cases
 from incident_copilot.lca.dataset import (
     DatasetIntegrityError,
+    cache_path,
     default_cache_root,
     fetch,
     load_pin,
+    load_rows,
 )
 from incident_copilot.llm.client import OpenRouterClient, ReplayMiss
 from incident_copilot.llm.limits import RateLimiter
@@ -232,3 +235,26 @@ def lca_fetch_command(
         typer.echo(f"integridade do dataset: {exc}", err=True)
         raise typer.Exit(2) from exc
     typer.echo(str(path))
+
+
+@lca_app.command("import")
+def lca_import_command(
+    pin: Annotated[Path, typer.Option(help="Arquivo com a revisão fixada.")] = Path(
+        "evals/real/dataset.yaml"
+    ),
+    cache: Annotated[
+        Path | None,
+        typer.Option(help="Pasta de cache (padrão: INCIDENT_COPILOT_LCA_CACHE ou ~/.cache)."),
+    ] = None,
+    out: Annotated[Path, typer.Option(help="Pasta de saída dos casos reais.")] = Path("evals/real"),
+    force: Annotated[
+        bool, typer.Option("--force", help="Sobrescreve truth, source e split já existentes.")
+    ] = False,
+) -> None:
+    """Importa os casos do dataset em cache: grava gabarito, rótulo, origem e divisão."""
+    parquet = cache_path(load_pin(pin), cache or default_cache_root())
+    if not parquet.is_file():
+        typer.echo(f"dataset não encontrado em {parquet}; rode `lca fetch` primeiro", err=True)
+        raise typer.Exit(2)
+    written = import_cases(load_rows(parquet), out, force=force)
+    typer.echo(f"{len(written)} casos gravados em {out}")

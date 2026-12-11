@@ -27,10 +27,10 @@ def normalize_path(path: str) -> str:
 class CaseScore(BaseModel):
     case_id: str
     status: DiagnosisStatus
-    category_ok: bool
+    category_ok: bool | None
     top_file_ok: bool
     any_file_ok: bool
-    line_near: bool
+    line_near: bool | None
     evidence_valid: bool
     calls: int
     prompt_tokens: int
@@ -50,20 +50,25 @@ def score_case(case: FailureCase, result: DiagnosisResult, *, line_tolerance: in
         "latency_ms": sum(r.latency_ms for r in records),
     }
     diagnosis = result.diagnosis
+    truth = case.truth
+    # `None` = não se aplica: sem categoria no gabarito ou sem linhas em nenhum arquivo dele.
+    has_category = truth.category is not None
+    has_lines = any(f.lines is not None for f in truth.files)
     if diagnosis is None:
         return CaseScore(
             **base,
-            category_ok=False,
+            category_ok=False if has_category else None,
             top_file_ok=False,
             any_file_ok=False,
-            line_near=False,
+            line_near=False if has_lines else None,
             evidence_valid=False,
         )
 
-    truth = case.truth
     truth_files: dict[str, list[tuple[int, int]]] = {}
     for truth_file in truth.files:
-        truth_files.setdefault(normalize_path(truth_file.path), []).append(truth_file.lines)
+        ranges_of = truth_files.setdefault(normalize_path(truth_file.path), [])
+        if truth_file.lines is not None:
+            ranges_of.append(truth_file.lines)
     suspected = diagnosis.suspected_files
     matches = [f for f in suspected if normalize_path(f.path) in truth_files]
 
@@ -82,10 +87,14 @@ def score_case(case: FailureCase, result: DiagnosisResult, *, line_tolerance: in
 
     return CaseScore(
         **base,
-        category_ok=diagnosis.category in {truth.category, *truth.accepted_categories},
+        category_ok=(
+            diagnosis.category in {truth.category, *truth.accepted_categories}
+            if has_category
+            else None
+        ),
         top_file_ok=bool(suspected) and normalize_path(suspected[0].path) in truth_files,
         any_file_ok=bool(matches),
-        line_near=line_near,
+        line_near=line_near if has_lines else None,
         evidence_valid=result.verified,
     )
 

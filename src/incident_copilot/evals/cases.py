@@ -4,25 +4,27 @@ from collections.abc import Sequence
 from dataclasses import dataclass
 from datetime import datetime
 from pathlib import Path
+from typing import Literal
 
 import yaml
 from pydantic import BaseModel, Field
 
+from incident_copilot.lca.truth import FixKind
 from incident_copilot.models import Category
 
 
 class TruthFile(BaseModel):
     path: str
-    lines: tuple[int, int]
+    lines: tuple[int, int] | None
 
 
 class Truth(BaseModel):
     id: str
-    category: Category
+    category: Category | None
     accepted_categories: list[Category] = []
-    root_cause: str
+    root_cause: str = ""
     files: list[TruthFile] = Field(min_length=1)
-    fix_hint: str
+    fix_hint: str = ""
 
 
 class Meta(BaseModel):
@@ -37,6 +39,17 @@ class Meta(BaseModel):
     cause_outside_traceback: bool = False
 
 
+class RealInfo(BaseModel):
+    """Metadados de um caso real; nada daqui entra no contexto do modelo."""
+
+    difficulty: int
+    fix_kind: FixKind
+    split: Literal["dev", "test"]
+    truncated: bool
+    omitted_bytes: int
+    label_status: Literal["labeled", "fora_da_taxonomia", "unlabeled"]
+
+
 @dataclass(frozen=True)
 class FailureCase:
     id: str
@@ -44,7 +57,8 @@ class FailureCase:
     log: str
     diff: str
     truth: Truth
-    meta: Meta
+    meta: Meta | None
+    real: RealInfo | None = None
 
 
 def _read(path: Path, name: str) -> str:

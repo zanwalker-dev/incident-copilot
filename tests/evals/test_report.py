@@ -88,7 +88,7 @@ def _result(
 
 def _result_for(case: FailureCase, score: CaseScore) -> DiagnosisResult:
     """Monta um resultado cuja pontuação recalculada reproduz as flags do `score` dado."""
-    category = case.truth.category
+    category = case.truth.category or Category.TEST_ASSERTION
     if not score.category_ok:
         category = next(c for c in Category if c != category)
     files = [case.truth.files[0].path] if score.top_file_ok else ["unrelated/other.py"]

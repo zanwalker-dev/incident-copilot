@@ -69,10 +69,14 @@ def summarize(
     total = len(cases)
     done = list(scores.values())
 
-    def rate(count: int) -> float:
-        return count / total if total else 0.0
+    def rate(count: int, denominator: int = total) -> float:
+        return count / denominator if denominator else 0.0
 
-    category_acc = rate(sum(s.category_ok for s in done))
+    # Métricas que não se aplicam (`None`) saem do denominador, não do numerador.
+    with_category = sum(1 for c in cases if c.truth.category is not None)
+    with_lines = sum(1 for c in cases if any(f.lines is not None for f in c.truth.files))
+
+    category_acc = rate(sum(s.category_ok is True for s in done), with_category)
     top_file_acc = rate(sum(s.top_file_ok for s in done))
     # Casos servidos só de gravação (replay) ficam fora: a latência deles não é real.
     measured = [
@@ -100,7 +104,7 @@ def summarize(
     for category in Category:
         group = [c for c in cases if c.truth.category == category]
         if group:
-            hits = sum(1 for c in group if c.id in scores and scores[c.id].category_ok)
+            hits = sum(1 for c in group if c.id in scores and scores[c.id].category_ok is True)
             by_category[category] = hits / len(group)
 
     return Summary(
@@ -109,7 +113,7 @@ def summarize(
         category_acc=category_acc,
         top_file_acc=top_file_acc,
         any_file_acc=rate(sum(s.any_file_ok for s in done)),
-        line_near_rate=rate(sum(s.line_near for s in done)),
+        line_near_rate=rate(sum(s.line_near is True for s in done), with_lines),
         evidence_valid_rate=rate(sum(s.evidence_valid for s in done)),
         latency_measured=len(measured),
         latency_p50_ms=p50,
@@ -127,7 +131,9 @@ def _pct(value: float) -> str:
     return f"{value * 100:.1f}%"
 
 
-def _mark(value: bool) -> str:
+def _mark(value: bool | None) -> str:
+    if value is None:
+        return "-"
     return "✓" if value else "✗"
 
 

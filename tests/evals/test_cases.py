@@ -24,6 +24,7 @@ def test_load_sample_case() -> None:
     assert case.truth.files[0].lines == (40, 48)
     assert "test_negative_percent_rejected" in case.log
     assert case.diff.startswith("diff --git")
+    assert case.meta is not None
     assert case.meta.collected_at.tzinfo is not None
     assert case.meta.injection is False
 

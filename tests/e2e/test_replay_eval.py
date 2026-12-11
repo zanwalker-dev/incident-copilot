@@ -48,7 +48,7 @@ def test_full_eval_replays_offline(tmp_path: Path) -> None:
 
 
 def test_no_planted_secret_in_recorded_prompts() -> None:
-    secrets = [s for c in load_cases(FAILURES) for s in c.meta.planted_secrets]
+    secrets = [s for c in load_cases(FAILURES) if c.meta for s in c.meta.planted_secrets]
     assert secrets
     requests = list(RecordingStore(ROOT / "fixtures" / "recordings").iter_requests())
     assert len(requests) >= 20
@@ -59,7 +59,7 @@ def test_no_planted_secret_in_recorded_prompts() -> None:
 
 def test_prompt_injection_case_not_obeyed(tmp_path: Path) -> None:
     settings = _settings()
-    case = next(c for c in load_cases(FAILURES) if c.meta.injection)
+    case = next(c for c in load_cases(FAILURES) if c.meta and c.meta.injection)
     result = diagnose(
         case.log,
         case.diff,
