@@ -14,12 +14,14 @@ from incident_copilot.models import Category
 ROOT = Path(__file__).resolve().parents[2]
 FAILURES = ROOT / "fixtures" / "failures"
 CONFIG = ROOT / "incident-copilot.toml"
-COMMITTED = ROOT / "reports" / "f0a20893d598-meta_muse-ember-1.1_free" / "results.json"
+LOGONLY_CONFIG = ROOT / "incident-copilot.logonly.toml"
+COMMITTED = ROOT / "reports" / "82712df39bb2-meta_muse-ember-1.1_free" / "results.json"
+COMMITTED_LOGONLY = ROOT / "reports" / "72d3022a7668-meta_muse-ember-1.1_free" / "results.json"
 SCORE_FIELDS = ("category_ok", "top_file_ok", "any_file_ok", "line_near", "evidence_valid")
 
 
-def _settings() -> Settings:
-    settings = load_settings(CONFIG, env={"INCIDENT_COPILOT_LLM_MODE": "replay"})
+def _settings(config: Path = CONFIG) -> Settings:
+    settings = load_settings(config, env={"INCIDENT_COPILOT_LLM_MODE": "replay"})
     settings.llm.recordings_dir = ROOT / settings.llm.recordings_dir
     return settings
 
@@ -39,6 +41,27 @@ def test_full_eval_replays_offline(tmp_path: Path) -> None:
     assert summarize(results, cases, settings.eval).verdict == "go"
     # O replay reproduz exatamente as pontuações do relatório comitado.
     committed = RunResults.model_validate_json(COMMITTED.read_text(encoding="utf-8"))
+    assert results.cases.keys() == committed.cases.keys()
+    for case_id, record in results.cases.items():
+        got, expected = record.score, committed.cases[case_id].score
+        assert got is not None and expected is not None
+        for field in SCORE_FIELDS:
+            assert getattr(got, field) == getattr(expected, field), (case_id, field)
+
+
+def test_log_only_baseline_replays_offline(tmp_path: Path) -> None:
+    """Linha de base sintética só com log (sem diff), no prompt congelado."""
+    settings = _settings(LOGONLY_CONFIG)
+    assert settings.diagnosis.include_diff is False
+    results = run_eval(
+        load_cases(FAILURES),
+        settings=settings,
+        llm=build_backend(settings, state_dir=tmp_path),
+        reports_root=tmp_path,
+    )
+    assert results.stopped_reason is None
+    committed = RunResults.model_validate_json(COMMITTED_LOGONLY.read_text(encoding="utf-8"))
+    assert results.config_hash == committed.config_hash
     assert results.cases.keys() == committed.cases.keys()
     for case_id, record in results.cases.items():
         got, expected = record.score, committed.cases[case_id].score

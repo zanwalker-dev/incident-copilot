@@ -1,0 +1,103 @@
+{
+  "config_hash": "069c9af2dfc0",
+  "model": "meta/muse-ember-1.1:free",
+  "config": {
+    "model": "meta/muse-ember-1.1:free",
+    "prompt_version": "v5",
+    "temperature": 0.0,
+    "max_tokens": 4000,
+    "supports_json_schema": true,
+    "diagnosis": {
+      "max_calls_per_failure": 3,
+      "context_token_budget": 6000,
+      "min_quote_chars": 12,
+      "line_tolerance": 5,
+      "include_diff": true
+    },
+    "case_ids": [
+      "f021-coupon-code-normalization"
+    ]
+  },
+  "started_at": "2026-12-11T18:15:17.087204Z",
+  "updated_at": "2026-12-11T18:15:24.633081Z",
+  "cases": {
+    "f021-coupon-code-normalization": {
+      "case_id": "f021-coupon-code-normalization",
+      "status": "done",
+      "result": {
+        "diagnosis": {
+          "category": "test_assertion",
+          "root_cause": "The diff lowercases coupon_code via strip().lower() before find_coupon(), so the valid uppercase code PROMO10 sent by the test becomes promo10, the lookup returns None, and the API raises 404 coupon not found instead of returning 200.",
+          "suspected_files": [
+            {
+              "path": "src/freight/api.py",
+              "line_start": 30,
+              "line_end": 30
+            },
+            {
+              "path": "tests/test_api.py",
+              "line_start": 20,
+              "line_end": 20
+            }
+          ],
+          "evidence": [
+            {
+              "source": "log",
+              "quote": "assert 404 == 200",
+              "line": 21
+            },
+            {
+              "source": "log",
+              "quote": "\"coupon_code\": \"PROMO10\"",
+              "line": 18
+            },
+            {
+              "source": "diff",
+              "quote": "coupon = find_coupon(request.coupon_code.strip().lower())",
+              "line": 10
+            },
+            {
+              "source": "diff",
+              "quote": "raise HTTPException(status_code=404, detail=\"coupon not found\")",
+              "line": 12
+            }
+          ],
+          "confidence": 0.92,
+          "needs_human": false
+        },
+        "verified": true,
+        "status": "ok",
+        "reason": null,
+        "calls": 1,
+        "call_records": [
+          {
+            "model": "meta/muse-ember-1.1:free",
+            "status": "ok",
+            "prompt_tokens": 2140,
+            "completion_tokens": 1424,
+            "latency_ms": 7524.910583975725,
+            "error": null,
+            "provider": "Meta",
+            "at": "2026-12-11T18:15:24.618139Z"
+          }
+        ],
+        "context_tokens": 742
+      },
+      "score": {
+        "case_id": "f021-coupon-code-normalization",
+        "status": "ok",
+        "category_ok": true,
+        "top_file_ok": true,
+        "any_file_ok": true,
+        "line_near": true,
+        "evidence_valid": true,
+        "calls": 1,
+        "prompt_tokens": 2140,
+        "completion_tokens": 1424,
+        "latency_ms": 7524.910583975725
+      },
+      "error": null
+    }
+  },
+  "stopped_reason": null
+}
