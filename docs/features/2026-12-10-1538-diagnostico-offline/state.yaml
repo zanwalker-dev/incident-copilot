@@ -2,14 +2,14 @@ feature: diagnostico-offline
 folder: docs/features/2026-12-10-1538-diagnostico-offline
 phase: implement
 status: em_andamento
-updated_at: "2026-12-10T17:09:24-03:00"
+updated_at: "2026-12-10T18:03:53-03:00"
 branch: feature/diagnostico-offline
 execution: subagent-driven
-current_task: A1
+current_task: A17
 artifacts:
   design.md: aprovado
   plan.md: aprovado
   implementation-concerns.md: em_uso
   review.md: pendente
   completion.md: pendente
-next_step: "Executar a Task A1 (esqueleto do projeto e CI)"
+next_step: "André revisa os 20 gabaritos (A17); depois commit, escolha do modelo (A18) e rodada completa (A19)"

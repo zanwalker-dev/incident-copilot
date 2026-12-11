@@ -141,3 +141,16 @@ Itens marcados com dependem de resposta do André antes do plano.
 - **Tipo:** risco
 - **Descrição:** partes da API do LangGraph podem não ter tipos completos. Se o mypy estrito acusar, usar `[[tool.mypy.overrides]]` só para o módulo `langgraph.*` e registrar aqui; nunca relaxar o projeto inteiro.
 - **Status:** aberto
+
+## Implementação (2026-12-10)
+
+### C23 — `gh run list --status failure` não encontra run que falhou no Install
+- **Tipo:** risco
+- **Descrição:** na coleta do f010 (falha no passo Install), `gh run list --status failure` voltou vazio, embora o run tenha `conclusion=failure`. A coleta foi feita chamando `collect_case` sem o filtro; o resultado é idêntico.
+- **Proposta:** o `collect` passa a listar os runs da branch sem `--status` e filtrar por `conclusion == "failure"` em Python. Entra na revisão final.
+- **Status:** aberto
+
+### C24 — Revisão por tarefa: achados menores adiados
+- **Tipo:** risco
+- **Descrição:** os menores encontrados nas revisões das tarefas A1–B2 estão listados no ledger de execução e vão para a revisão final da branch. Os mais relevantes: grupo de setup sem `##[endgroup]` engole o resto do log (A8); citação só com `... [truncated]` passa como evidência (A10); o prompt não informa o tamanho mínimo de citação (A11, mudar antes de gravar respostas reais); erros sem tratamento na CLI quando falta a chave da API (A16).
+- **Status:** aberto
