@@ -27,6 +27,9 @@ class RemoteRateLimited(Exception):
     """429 do servidor: interrompe a execução de forma retomável."""
 
 
+_ERROR_DETAIL_CHARS = 300
+
+
 class _CallError(Exception):
     """Falha de uma tentativa HTTP (5xx, timeout, corpo inválido)."""
 
@@ -151,7 +154,9 @@ class OpenRouterClient:
         if http_response.status_code == 429:
             raise RemoteRateLimited("HTTP 429")
         if http_response.status_code >= 400:
-            raise _CallError(f"HTTP {http_response.status_code}")
+            # Guarda um trecho do corpo para diagnosticar (ex.: response_format não suportado).
+            detail = " ".join(http_response.text.split())[:_ERROR_DETAIL_CHARS]
+            raise _CallError(f"HTTP {http_response.status_code}: {detail}")
         try:
             data = http_response.json()
         except ValueError as exc:

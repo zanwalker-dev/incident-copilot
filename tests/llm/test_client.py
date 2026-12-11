@@ -235,3 +235,18 @@ def test_json_schema_sent_only_when_supported(tmp_path: Path, supported: bool) -
 def test_missing_api_key_fails_before_http(tmp_path: Path, mode: str) -> None:
     with pytest.raises(ValueError, match="OPENROUTER_API_KEY"):
         _make(tmp_path, _fail, mode=mode, api_key=None)
+
+
+def test_4xx_error_keeps_provider_message(tmp_path: Path) -> None:
+    body = {"error": {"code": 400, "message": "response_format json_schema not supported"}}
+    client, _, _ = _make(tmp_path, lambda r: httpx.Response(400, json=body))
+    result = client.complete(_req(), allow_fallback=False, max_attempts=1)
+    error = result.records[0].error or ""
+    assert "HTTP 400" in error
+    assert "json_schema not supported" in error
+
+
+def test_4xx_error_message_is_truncated(tmp_path: Path) -> None:
+    client, _, _ = _make(tmp_path, lambda r: httpx.Response(400, text="x" * 5000))
+    result = client.complete(_req(), allow_fallback=False, max_attempts=1)
+    assert len(result.records[0].error or "") < 400
