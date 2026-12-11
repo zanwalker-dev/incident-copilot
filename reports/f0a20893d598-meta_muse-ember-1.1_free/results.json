@@ -1,0 +1,1399 @@
+{
+  "config_hash": "f0a20893d598",
+  "model": "meta/muse-ember-1.1:free",
+  "config": {
+    "model": "meta/muse-ember-1.1:free",
+    "prompt_version": "v4",
+    "temperature": 0.0,
+    "max_tokens": 4000,
+    "supports_json_schema": true,
+    "diagnosis": {
+      "max_calls_per_failure": 3,
+      "context_token_budget": 6000,
+      "min_quote_chars": 12,
+      "line_tolerance": 5,
+      "include_diff": true
+    },
+    "case_ids": [
+      "f001-negative-coupon",
+      "f002-rounding-mode",
+      "f003-weight-band-boundary",
+      "f004-expired-coupon-accepted",
+      "f005-region-rate-table",
+      "f006-renamed-module",
+      "f007-removed-function-import",
+      "f008-missing-third-party",
+      "f009-nonexistent-version",
+      "f010-conflicting-pins",
+      "f011-unused-variable",
+      "f012-unsorted-imports",
+      "f013-mutable-default-arg",
+      "f014-wrong-return-type",
+      "f015-signature-changed-caller",
+      "f016-optional-not-checked",
+      "f017-missing-env-var",
+      "f018-invalid-env-value",
+      "f019-missing-parenthesis",
+      "f020-bad-indentation"
+    ]
+  },
+  "started_at": "2026-12-11T14:52:19.952456Z",
+  "updated_at": "2026-12-11T14:54:45.131402Z",
+  "cases": {
+    "f001-negative-coupon": {
+      "case_id": "f001-negative-coupon",
+      "status": "done",
+      "result": {
+        "diagnosis": {
+          "category": "test_assertion",
+          "root_cause": "The diff removed the negative-percent validation in apply_coupon in src/freight/coupons.py, changing 'coupon.percent < 0 or coupon.percent > 100' to only 'coupon.percent > 100'. Negative percents therefore no longer raise ValueError, causing test_negative_percent_rejected to fail with DID NOT RAISE.",
+          "suspected_files": [
+            {
+              "path": "src/freight/coupons.py",
+              "line_start": 28,
+              "line_end": 28
+            }
+          ],
+          "evidence": [
+            {
+              "source": "log",
+              "quote": "Failed: DID NOT RAISE ValueError",
+              "line": 19
+            },
+            {
+              "source": "log",
+              "quote": "FAILED tests/test_coupons.py::test_negative_percent_rejected - Failed: DID NOT RAISE ValueError",
+              "line": 30
+            },
+            {
+              "source": "diff",
+              "quote": "if coupon.percent < 0 or coupon.percent > 100:",
+              "line": 9
+            },
+            {
+              "source": "diff",
+              "quote": "if coupon.percent > 100:",
+              "line": 10
+            }
+          ],
+          "confidence": 0.98,
+          "needs_human": false
+        },
+        "verified": true,
+        "status": "ok",
+        "reason": null,
+        "calls": 1,
+        "call_records": [
+          {
+            "model": "meta/muse-ember-1.1:free",
+            "status": "ok",
+            "prompt_tokens": 2059,
+            "completion_tokens": 1348,
+            "latency_ms": 6646.761165931821,
+            "error": null,
+            "at": "2026-12-11T14:52:26.606060Z"
+          }
+        ],
+        "context_tokens": 699
+      },
+      "score": {
+        "case_id": "f001-negative-coupon",
+        "status": "ok",
+        "category_ok": true,
+        "top_file_ok": true,
+        "any_file_ok": true,
+        "line_near": true,
+        "evidence_valid": true,
+        "calls": 1,
+        "prompt_tokens": 2059,
+        "completion_tokens": 1348,
+        "latency_ms": 6646.761165931821
+      },
+      "error": null
+    },
+    "f002-rounding-mode": {
+      "case_id": "f002-rounding-mode",
+      "status": "done",
+      "result": {
+        "diagnosis": {
+          "category": "test_assertion",
+          "root_cause": "src/freight/shipping.py changed rounding from ROUND_HALF_UP to ROUND_DOWN, so calculate_shipping quantizes 13.505 to 13.50 instead of 13.51, failing test_rounds_half_up.",
+          "suspected_files": [
+            {
+              "path": "src/freight/shipping.py",
+              "line_start": 1,
+              "line_end": 1
+            },
+            {
+              "path": "src/freight/shipping.py",
+              "line_start": 17,
+              "line_end": 17
+            }
+          ],
+          "evidence": [
+            {
+              "source": "log",
+              "quote": "AssertionError: assert Decimal('13.50') == Decimal('13.51')",
+              "line": 19
+            },
+            {
+              "source": "diff",
+              "quote": "from decimal import ROUND_DOWN, Decimal",
+              "line": 7
+            },
+            {
+              "source": "diff",
+              "quote": "return total.quantize(CENT, rounding=ROUND_DOWN)",
+              "line": 16
+            }
+          ],
+          "confidence": 0.98,
+          "needs_human": false
+        },
+        "verified": true,
+        "status": "ok",
+        "reason": null,
+        "calls": 1,
+        "call_records": [
+          {
+            "model": "meta/muse-ember-1.1:free",
+            "status": "ok",
+            "prompt_tokens": 2356,
+            "completion_tokens": 1299,
+            "latency_ms": 6049.101416952908,
+            "error": null,
+            "at": "2026-12-11T14:52:32.680825Z"
+          }
+        ],
+        "context_tokens": 884
+      },
+      "score": {
+        "case_id": "f002-rounding-mode",
+        "status": "ok",
+        "category_ok": true,
+        "top_file_ok": true,
+        "any_file_ok": true,
+        "line_near": true,
+        "evidence_valid": true,
+        "calls": 1,
+        "prompt_tokens": 2356,
+        "completion_tokens": 1299,
+        "latency_ms": 6049.101416952908
+      },
+      "error": null
+    },
+    "f003-weight-band-boundary": {
+      "case_id": "f003-weight-band-boundary",
+      "status": "done",
+      "result": {
+        "diagnosis": {
+          "category": "test_assertion",
+          "root_cause": "Changing the heavy surcharge condition from > to >= HEAVY_THRESHOLD_KG in calculate_shipping now applies the surcharge at exactly 30kg, so test_exactly_30kg_has_no_surcharge returns 113.85 instead of the expected 99.00.",
+          "suspected_files": [
+            {
+              "path": "src/freight/shipping.py",
+              "line_start": 15,
+              "line_end": 15
+            }
+          ],
+          "evidence": [
+            {
+              "source": "log",
+              "quote": "AssertionError: assert Decimal('113.85') == Decimal('99.00')",
+              "line": 17
+            },
+            {
+              "source": "log",
+              "quote": "test_exactly_30kg_has_no_surcharge",
+              "line": 12
+            },
+            {
+              "source": "diff",
+              "quote": "if weight_kg >= HEAVY_THRESHOLD_KG:",
+              "line": 10
+            },
+            {
+              "source": "diff",
+              "quote": "if weight_kg > HEAVY_THRESHOLD_KG:",
+              "line": 9
+            }
+          ],
+          "confidence": 0.97,
+          "needs_human": false
+        },
+        "verified": true,
+        "status": "ok",
+        "reason": null,
+        "calls": 1,
+        "call_records": [
+          {
+            "model": "meta/muse-ember-1.1:free",
+            "status": "ok",
+            "prompt_tokens": 2401,
+            "completion_tokens": 1230,
+            "latency_ms": 6402.173165930435,
+            "error": null,
+            "at": "2026-12-11T14:52:39.108056Z"
+          }
+        ],
+        "context_tokens": 959
+      },
+      "score": {
+        "case_id": "f003-weight-band-boundary",
+        "status": "ok",
+        "category_ok": true,
+        "top_file_ok": true,
+        "any_file_ok": true,
+        "line_near": true,
+        "evidence_valid": true,
+        "calls": 1,
+        "prompt_tokens": 2401,
+        "completion_tokens": 1230,
+        "latency_ms": 6402.173165930435
+      },
+      "error": null
+    },
+    "f004-expired-coupon-accepted": {
+      "case_id": "f004-expired-coupon-accepted",
+      "status": "done",
+      "result": {
+        "diagnosis": {
+          "category": "test_assertion",
+          "root_cause": "Expiry check in src/freight/coupons.py was inverted from expires_on < today to expires_on > today, so valid future-expiry coupons raise ValueError coupon expired and expired coupons pass, causing coupon and API quote tests to fail.",
+          "suspected_files": [
+            {
+              "path": "src/freight/coupons.py",
+              "line_start": 30,
+              "line_end": 30
+            }
+          ],
+          "evidence": [
+            {
+              "source": "log",
+              "quote": "if coupon.expires_on > today:",
+              "line": 38
+            },
+            {
+              "source": "diff",
+              "quote": "if coupon.expires_on > today:",
+              "line": 10
+            },
+            {
+              "source": "diff",
+              "quote": "if coupon.expires_on < today:",
+              "line": 9
+            },
+            {
+              "source": "log",
+              "quote": "FAILED tests/test_coupons.py::test_apply_discount - ValueError: coupon expired",
+              "line": 134
+            }
+          ],
+          "confidence": 0.97,
+          "needs_human": false
+        },
+        "verified": true,
+        "status": "ok",
+        "reason": null,
+        "calls": 1,
+        "call_records": [
+          {
+            "model": "meta/muse-ember-1.1:free",
+            "status": "ok",
+            "prompt_tokens": 3767,
+            "completion_tokens": 2410,
+            "latency_ms": 6871.117000002414,
+            "error": null,
+            "at": "2026-12-11T14:52:46.016640Z"
+          }
+        ],
+        "context_tokens": 2418
+      },
+      "score": {
+        "case_id": "f004-expired-coupon-accepted",
+        "status": "ok",
+        "category_ok": true,
+        "top_file_ok": true,
+        "any_file_ok": true,
+        "line_near": true,
+        "evidence_valid": true,
+        "calls": 1,
+        "prompt_tokens": 3767,
+        "completion_tokens": 2410,
+        "latency_ms": 6871.117000002414
+      },
+      "error": null
+    },
+    "f005-region-rate-table": {
+      "case_id": "f005-region-rate-table",
+      "status": "done",
+      "result": {
+        "diagnosis": {
+          "category": "test_assertion",
+          "root_cause": "RATE_PER_KG for Region.NORTH was increased from 4.20 to 4.50 in src/freight/regions.py, raising the 10kg NORTH price from 60.00 to 63.00 (10 * 0.30 difference) and changing the 31kg heavy-band calculation to 181.125, which rounds to 181.13 in calculate_shipping versus 181.12 expected via quantize.",
+          "suspected_files": [
+            {
+              "path": "src/freight/regions.py",
+              "line_start": 14,
+              "line_end": 14
+            }
+          ],
+          "evidence": [
+            {
+              "source": "log",
+              "quote": "AssertionError: assert Decimal('63.00') == Decimal('60.00')",
+              "line": 39
+            },
+            {
+              "source": "log",
+              "quote": "AssertionError: assert Decimal('181.13') == Decimal('181.12')",
+              "line": 17
+            },
+            {
+              "source": "diff",
+              "quote": "Region.NORTH: Decimal(\"4.50\"),",
+              "line": 10
+            },
+            {
+              "source": "diff",
+              "quote": "Region.NORTH: Decimal(\"4.20\"),",
+              "line": 9
+            }
+          ],
+          "confidence": 0.95,
+          "needs_human": false
+        },
+        "verified": true,
+        "status": "ok",
+        "reason": null,
+        "calls": 1,
+        "call_records": [
+          {
+            "model": "meta/muse-ember-1.1:free",
+            "status": "ok",
+            "prompt_tokens": 2242,
+            "completion_tokens": 1781,
+            "latency_ms": 5325.414875056595,
+            "error": null,
+            "at": "2026-12-11T14:52:51.372434Z"
+          }
+        ],
+        "context_tokens": 1114
+      },
+      "score": {
+        "case_id": "f005-region-rate-table",
+        "status": "ok",
+        "category_ok": true,
+        "top_file_ok": true,
+        "any_file_ok": true,
+        "line_near": true,
+        "evidence_valid": true,
+        "calls": 1,
+        "prompt_tokens": 2242,
+        "completion_tokens": 1781,
+        "latency_ms": 5325.414875056595
+      },
+      "error": null
+    },
+    "f006-renamed-module": {
+      "case_id": "f006-renamed-module",
+      "status": "done",
+      "result": {
+        "diagnosis": {
+          "category": "import_error",
+          "root_cause": "src/freight/coupons.py was renamed to src/freight/discounts.py and tests were updated to import from freight.discounts, but src/freight/api.py:7 still imports freight.coupons, which no longer exists, causing mypy import-not-found.",
+          "suspected_files": [
+            {
+              "path": "src/freight/api.py",
+              "line_start": 7,
+              "line_end": 7
+            }
+          ],
+          "evidence": [
+            {
+              "source": "log",
+              "quote": "src/freight/api.py:7: error: Cannot find implementation or library stub for module named \"freight.coupons\"",
+              "line": 12
+            },
+            {
+              "source": "diff",
+              "quote": "rename from src/freight/coupons.py",
+              "line": 3
+            },
+            {
+              "source": "diff",
+              "quote": "rename to src/freight/discounts.py",
+              "line": 4
+            },
+            {
+              "source": "diff",
+              "quote": "from freight.discounts import Coupon, apply_coupon, find_coupon",
+              "line": 14
+            }
+          ],
+          "confidence": 0.97,
+          "needs_human": false
+        },
+        "verified": true,
+        "status": "ok",
+        "reason": null,
+        "calls": 1,
+        "call_records": [
+          {
+            "model": "meta/muse-ember-1.1:free",
+            "status": "ok",
+            "prompt_tokens": 1830,
+            "completion_tokens": 1430,
+            "latency_ms": 6215.770250069909,
+            "error": null,
+            "at": "2026-12-11T14:52:57.612046Z"
+          }
+        ],
+        "context_tokens": 429
+      },
+      "score": {
+        "case_id": "f006-renamed-module",
+        "status": "ok",
+        "category_ok": true,
+        "top_file_ok": true,
+        "any_file_ok": true,
+        "line_near": true,
+        "evidence_valid": true,
+        "calls": 1,
+        "prompt_tokens": 1830,
+        "completion_tokens": 1430,
+        "latency_ms": 6215.770250069909
+      },
+      "error": null
+    },
+    "f007-removed-function-import": {
+      "case_id": "f007-removed-function-import",
+      "status": "done",
+      "result": {
+        "diagnosis": {
+          "category": "type_error",
+          "root_cause": "The diff changed the import and call in src/freight/api.py from apply_coupon to apply_discount, but freight.coupons has no attribute apply_discount (mypy suggests apply_coupon), causing an attr-defined error.",
+          "suspected_files": [
+            {
+              "path": "src/freight/api.py",
+              "line_start": 7,
+              "line_end": 7
+            },
+            {
+              "path": "src/freight/api.py",
+              "line_start": 34,
+              "line_end": 34
+            }
+          ],
+          "evidence": [
+            {
+              "source": "log",
+              "quote": "src/freight/api.py:7: error: Module \"freight.coupons\" has no attribute \"apply_discount\"; maybe \"apply_coupon\"?  [attr-defined]",
+              "line": 12
+            },
+            {
+              "source": "diff",
+              "quote": "from freight.coupons import apply_discount, find_coupon",
+              "line": 10
+            },
+            {
+              "source": "diff",
+              "quote": "total = apply_discount(total, coupon, date.today())",
+              "line": 19
+            }
+          ],
+          "confidence": 0.95,
+          "needs_human": false
+        },
+        "verified": true,
+        "status": "ok",
+        "reason": null,
+        "calls": 1,
+        "call_records": [
+          {
+            "model": "meta/muse-ember-1.1:free",
+            "status": "ok",
+            "prompt_tokens": 1903,
+            "completion_tokens": 1228,
+            "latency_ms": 5889.464541920461,
+            "error": null,
+            "at": "2026-12-11T14:53:03.525706Z"
+          }
+        ],
+        "context_tokens": 526
+      },
+      "score": {
+        "case_id": "f007-removed-function-import",
+        "status": "ok",
+        "category_ok": false,
+        "top_file_ok": true,
+        "any_file_ok": true,
+        "line_near": true,
+        "evidence_valid": true,
+        "calls": 1,
+        "prompt_tokens": 1903,
+        "completion_tokens": 1228,
+        "latency_ms": 5889.464541920461
+      },
+      "error": null
+    },
+    "f008-missing-third-party": {
+      "case_id": "f008-missing-third-party",
+      "status": "done",
+      "result": {
+        "diagnosis": {
+          "category": "import_error",
+          "root_cause": "The diff adds 'import babel' in src/freight/shipping.py, but babel is not available to mypy in CI, causing an import-not-found error at line 3. The babel dependency/stub needs to be declared or the import removed.",
+          "suspected_files": [
+            {
+              "path": "src/freight/shipping.py",
+              "line_start": 3,
+              "line_end": 10
+            }
+          ],
+          "evidence": [
+            {
+              "source": "log",
+              "quote": "src/freight/shipping.py:3: error: Cannot find implementation or library stub for module named \"babel\"  [import-not-found]",
+              "line": 12
+            },
+            {
+              "source": "diff",
+              "quote": "LOCALE_MODULE = babel.__name__",
+              "line": 15
+            }
+          ],
+          "confidence": 0.95,
+          "needs_human": false
+        },
+        "verified": true,
+        "status": "ok",
+        "reason": null,
+        "calls": 2,
+        "call_records": [
+          {
+            "model": "meta/muse-ember-1.1:free",
+            "status": "ok",
+            "prompt_tokens": 1517,
+            "completion_tokens": 4000,
+            "latency_ms": 12336.768249981105,
+            "error": null,
+            "at": "2026-12-11T14:53:15.885480Z"
+          },
+          {
+            "model": "meta/muse-ember-1.1:free",
+            "status": "ok",
+            "prompt_tokens": 1868,
+            "completion_tokens": 1948,
+            "latency_ms": 8499.459499958903,
+            "error": null,
+            "at": "2026-12-11T14:53:24.398474Z"
+          }
+        ],
+        "context_tokens": 421
+      },
+      "score": {
+        "case_id": "f008-missing-third-party",
+        "status": "ok",
+        "category_ok": true,
+        "top_file_ok": true,
+        "any_file_ok": true,
+        "line_near": true,
+        "evidence_valid": true,
+        "calls": 2,
+        "prompt_tokens": 3385,
+        "completion_tokens": 5948,
+        "latency_ms": 20836.227749940008
+      },
+      "error": null
+    },
+    "f009-nonexistent-version": {
+      "case_id": "f009-nonexistent-version",
+      "status": "done",
+      "result": {
+        "diagnosis": {
+          "category": "dependency",
+          "root_cause": "requirements.txt was changed to pin fastapi==0.0.999, a version that does not exist on PyPI, so pip install fails with no matching distribution.",
+          "suspected_files": [
+            {
+              "path": "requirements.txt",
+              "line_start": 1,
+              "line_end": 1
+            }
+          ],
+          "evidence": [
+            {
+              "source": "log",
+              "quote": "ERROR: No matching distribution found for fastapi==0.0.999",
+              "line": 16
+            },
+            {
+              "source": "diff",
+              "quote": "fastapi==0.0.999",
+              "line": 7
+            }
+          ],
+          "confidence": 0.98,
+          "needs_human": false
+        },
+        "verified": true,
+        "status": "ok",
+        "reason": null,
+        "calls": 1,
+        "call_records": [
+          {
+            "model": "meta/muse-ember-1.1:free",
+            "status": "ok",
+            "prompt_tokens": 4064,
+            "completion_tokens": 1124,
+            "latency_ms": 6902.500250027515,
+            "error": null,
+            "at": "2026-12-11T14:53:31.324861Z"
+          }
+        ],
+        "context_tokens": 1148
+      },
+      "score": {
+        "case_id": "f009-nonexistent-version",
+        "status": "ok",
+        "category_ok": true,
+        "top_file_ok": true,
+        "any_file_ok": true,
+        "line_near": true,
+        "evidence_valid": true,
+        "calls": 1,
+        "prompt_tokens": 4064,
+        "completion_tokens": 1124,
+        "latency_ms": 6902.500250027515
+      },
+      "error": null
+    },
+    "f010-conflicting-pins": {
+      "case_id": "f010-conflicting-pins",
+      "status": "done",
+      "result": {
+        "diagnosis": {
+          "category": "dependency",
+          "root_cause": "requirements.txt pins pydantic==1.10.13, but fastapi==0.167.0 requires pydantic>=2.9.0, causing pip ResolutionImpossible.",
+          "suspected_files": [
+            {
+              "path": "requirements.txt",
+              "line_start": 2,
+              "line_end": 2
+            }
+          ],
+          "evidence": [
+            {
+              "source": "log",
+              "quote": "ERROR: Cannot install -r requirements.txt (line 1) and pydantic==1.10.13 because these package versions have conflicting dependencies.",
+              "line": 24
+            },
+            {
+              "source": "log",
+              "quote": "fastapi 0.167.0 depends on pydantic>=2.9.0",
+              "line": 28
+            },
+            {
+              "source": "diff",
+              "quote": "pydantic==1.10.13",
+              "line": 8
+            }
+          ],
+          "confidence": 0.98,
+          "needs_human": false
+        },
+        "verified": true,
+        "status": "ok",
+        "reason": null,
+        "calls": 1,
+        "call_records": [
+          {
+            "model": "meta/muse-ember-1.1:free",
+            "status": "ok",
+            "prompt_tokens": 2311,
+            "completion_tokens": 797,
+            "latency_ms": 3899.519665981643,
+            "error": null,
+            "at": "2026-12-11T14:53:35.259487Z"
+          }
+        ],
+        "context_tokens": 766
+      },
+      "score": {
+        "case_id": "f010-conflicting-pins",
+        "status": "ok",
+        "category_ok": true,
+        "top_file_ok": true,
+        "any_file_ok": true,
+        "line_near": true,
+        "evidence_valid": true,
+        "calls": 1,
+        "prompt_tokens": 2311,
+        "completion_tokens": 797,
+        "latency_ms": 3899.519665981643
+      },
+      "error": null
+    },
+    "f011-unused-variable": {
+      "case_id": "f011-unused-variable",
+      "status": "done",
+      "result": {
+        "diagnosis": {
+          "category": "lint",
+          "root_cause": "Ruff F841: the newly added local variable `rate` in calculate_shipping is assigned but never used, causing `ruff check .` to fail.",
+          "suspected_files": [
+            {
+              "path": "src/freight/shipping.py",
+              "line_start": 14,
+              "line_end": 14
+            }
+          ],
+          "evidence": [
+            {
+              "source": "log",
+              "quote": "F841 Local variable `rate` is assigned to but never used",
+              "line": 12
+            },
+            {
+              "source": "log",
+              "quote": "--> src/freight/shipping.py:14:5",
+              "line": 13
+            },
+            {
+              "source": "diff",
+              "quote": "rate = RATE_PER_KG[region]",
+              "line": 9
+            }
+          ],
+          "confidence": 0.98,
+          "needs_human": false
+        },
+        "verified": true,
+        "status": "ok",
+        "reason": null,
+        "calls": 1,
+        "call_records": [
+          {
+            "model": "meta/muse-ember-1.1:free",
+            "status": "ok",
+            "prompt_tokens": 2028,
+            "completion_tokens": 845,
+            "latency_ms": 3725.9465840179473,
+            "error": null,
+            "at": "2026-12-11T14:53:39.011067Z"
+          }
+        ],
+        "context_tokens": 570
+      },
+      "score": {
+        "case_id": "f011-unused-variable",
+        "status": "ok",
+        "category_ok": true,
+        "top_file_ok": true,
+        "any_file_ok": true,
+        "line_near": true,
+        "evidence_valid": true,
+        "calls": 1,
+        "prompt_tokens": 2028,
+        "completion_tokens": 845,
+        "latency_ms": 3725.9465840179473
+      },
+      "error": null
+    },
+    "f012-unsorted-imports": {
+      "case_id": "f012-unsorted-imports",
+      "status": "done",
+      "result": {
+        "diagnosis": {
+          "category": "lint",
+          "root_cause": "Ruff I001: the diff moves 'from freight.regions import Region' after 'from freight.settings import currency', making the import block unsorted (regions should precede settings alphabetically), causing ruff check to fail.",
+          "suspected_files": [
+            {
+              "path": "src/freight/api.py",
+              "line_start": 7,
+              "line_end": 10
+            }
+          ],
+          "evidence": [
+            {
+              "source": "log",
+              "quote": "I001 [*] Import block is un-sorted or un-formatted",
+              "line": 12
+            },
+            {
+              "source": "log",
+              "quote": "--> src/freight/api.py:1:1",
+              "line": 13
+            },
+            {
+              "source": "diff",
+              "quote": "from freight.settings import currency",
+              "line": 10
+            },
+            {
+              "source": "diff",
+              "quote": "from freight.regions import Region",
+              "line": 11
+            }
+          ],
+          "confidence": 0.98,
+          "needs_human": false
+        },
+        "verified": true,
+        "status": "ok",
+        "reason": null,
+        "calls": 1,
+        "call_records": [
+          {
+            "model": "meta/muse-ember-1.1:free",
+            "status": "ok",
+            "prompt_tokens": 1728,
+            "completion_tokens": 1963,
+            "latency_ms": 4850.374832982197,
+            "error": null,
+            "at": "2026-12-11T14:53:43.871983Z"
+          }
+        ],
+        "context_tokens": 599
+      },
+      "score": {
+        "case_id": "f012-unsorted-imports",
+        "status": "ok",
+        "category_ok": true,
+        "top_file_ok": true,
+        "any_file_ok": true,
+        "line_near": true,
+        "evidence_valid": true,
+        "calls": 1,
+        "prompt_tokens": 1728,
+        "completion_tokens": 1963,
+        "latency_ms": 4850.374832982197
+      },
+      "error": null
+    },
+    "f013-mutable-default-arg": {
+      "case_id": "f013-mutable-default-arg",
+      "status": "done",
+      "result": {
+        "diagnosis": {
+          "category": "lint",
+          "root_cause": "Ruff B006 lint error: new list_codes function uses mutable list [] as parameter default in src/freight/coupons.py:26",
+          "suspected_files": [
+            {
+              "path": "src/freight/coupons.py",
+              "line_start": 26,
+              "line_end": 26
+            }
+          ],
+          "evidence": [
+            {
+              "source": "log",
+              "quote": "B006 Do not use mutable data structures for parameter defaults",
+              "line": 12
+            },
+            {
+              "source": "diff",
+              "quote": "+def list_codes(extra: list[str] = []) -> list[str]:",
+              "line": 9
+            }
+          ],
+          "confidence": 0.98,
+          "needs_human": false
+        },
+        "verified": true,
+        "status": "ok",
+        "reason": null,
+        "calls": 1,
+        "call_records": [
+          {
+            "model": "meta/muse-ember-1.1:free",
+            "status": "ok",
+            "prompt_tokens": 1664,
+            "completion_tokens": 1122,
+            "latency_ms": 4310.086166951805,
+            "error": null,
+            "at": "2026-12-11T14:53:48.213387Z"
+          }
+        ],
+        "context_tokens": 544
+      },
+      "score": {
+        "case_id": "f013-mutable-default-arg",
+        "status": "ok",
+        "category_ok": true,
+        "top_file_ok": true,
+        "any_file_ok": true,
+        "line_near": true,
+        "evidence_valid": true,
+        "calls": 1,
+        "prompt_tokens": 1664,
+        "completion_tokens": 1122,
+        "latency_ms": 4310.086166951805
+      },
+      "error": null
+    },
+    "f014-wrong-return-type": {
+      "case_id": "f014-wrong-return-type",
+      "status": "done",
+      "result": {
+        "diagnosis": {
+          "category": "type_error",
+          "root_cause": "The diff changed calculate_shipping to return float(total.quantize(...)) while the function is annotated to return Decimal, causing mypy to report an incompatible return value type.",
+          "suspected_files": [
+            {
+              "path": "src/freight/shipping.py",
+              "line_start": 17,
+              "line_end": 17
+            }
+          ],
+          "evidence": [
+            {
+              "source": "log",
+              "quote": "src/freight/shipping.py:17: error: Incompatible return value type (got \"float\", expected \"Decimal\")  [return-value]",
+              "line": 12
+            },
+            {
+              "source": "diff",
+              "quote": "return float(total.quantize(CENT, rounding=ROUND_HALF_UP))",
+              "line": 10
+            }
+          ],
+          "confidence": 0.98,
+          "needs_human": false
+        },
+        "verified": true,
+        "status": "ok",
+        "reason": null,
+        "calls": 1,
+        "call_records": [
+          {
+            "model": "meta/muse-ember-1.1:free",
+            "status": "ok",
+            "prompt_tokens": 1438,
+            "completion_tokens": 1531,
+            "latency_ms": 6044.538292102516,
+            "error": null,
+            "at": "2026-12-11T14:53:54.281096Z"
+          }
+        ],
+        "context_tokens": 372
+      },
+      "score": {
+        "case_id": "f014-wrong-return-type",
+        "status": "ok",
+        "category_ok": true,
+        "top_file_ok": true,
+        "any_file_ok": true,
+        "line_near": true,
+        "evidence_valid": true,
+        "calls": 1,
+        "prompt_tokens": 1438,
+        "completion_tokens": 1531,
+        "latency_ms": 6044.538292102516
+      },
+      "error": null
+    },
+    "f015-signature-changed-caller": {
+      "case_id": "f015-signature-changed-caller",
+      "status": "done",
+      "result": {
+        "diagnosis": {
+          "category": "type_error",
+          "root_cause": "apply_coupon signature in src/freight/coupons.py was changed to require a new customer_tier argument, but the caller at src/freight/api.py:34 was not updated, causing mypy to report a missing positional argument.",
+          "suspected_files": [
+            {
+              "path": "src/freight/api.py",
+              "line_start": 34,
+              "line_end": 34
+            },
+            {
+              "path": "src/freight/coupons.py",
+              "line_start": 26,
+              "line_end": 26
+            }
+          ],
+          "evidence": [
+            {
+              "source": "log",
+              "quote": "src/freight/api.py:34: error: Missing positional argument \"customer_tier\" in call to \"apply_coupon\"  [call-arg]",
+              "line": 12
+            },
+            {
+              "source": "diff",
+              "quote": "def apply_coupon(total: Decimal, coupon: Coupon, today: date, customer_tier: str) -> Decimal:",
+              "line": 10
+            }
+          ],
+          "confidence": 0.97,
+          "needs_human": false
+        },
+        "verified": true,
+        "status": "ok",
+        "reason": null,
+        "calls": 1,
+        "call_records": [
+          {
+            "model": "meta/muse-ember-1.1:free",
+            "status": "ok",
+            "prompt_tokens": 1783,
+            "completion_tokens": 1916,
+            "latency_ms": 9640.632333932444,
+            "error": null,
+            "at": "2026-12-11T14:54:03.941867Z"
+          }
+        ],
+        "context_tokens": 406
+      },
+      "score": {
+        "case_id": "f015-signature-changed-caller",
+        "status": "ok",
+        "category_ok": true,
+        "top_file_ok": false,
+        "any_file_ok": true,
+        "line_near": true,
+        "evidence_valid": true,
+        "calls": 1,
+        "prompt_tokens": 1783,
+        "completion_tokens": 1916,
+        "latency_ms": 9640.632333932444
+      },
+      "error": null
+    },
+    "f016-optional-not-checked": {
+      "case_id": "f016-optional-not-checked",
+      "status": "done",
+      "result": {
+        "diagnosis": {
+          "category": "type_error",
+          "root_cause": "The diff removed the None guard for coupon in src/freight/api.py, so find_coupon's Coupon | None result flows to apply_coupon at line 32, which expects Coupon, causing the mypy arg-type error.",
+          "suspected_files": [
+            {
+              "path": "src/freight/api.py",
+              "line_start": 32,
+              "line_end": 32
+            }
+          ],
+          "evidence": [
+            {
+              "source": "log",
+              "quote": "src/freight/api.py:32: error: Argument 2 to \"apply_coupon\" has incompatible type \"Coupon | None\"; expected \"Coupon\"  [arg-type]",
+              "line": 12
+            },
+            {
+              "source": "diff",
+              "quote": "if coupon is None:",
+              "line": 9
+            },
+            {
+              "source": "diff",
+              "quote": "raise HTTPException(status_code=404, detail=\"coupon not found\")",
+              "line": 10
+            },
+            {
+              "source": "diff",
+              "quote": "total = apply_coupon(total, coupon, date.today())",
+              "line": 12
+            }
+          ],
+          "confidence": 0.97,
+          "needs_human": false
+        },
+        "verified": true,
+        "status": "ok",
+        "reason": null,
+        "calls": 1,
+        "call_records": [
+          {
+            "model": "meta/muse-ember-1.1:free",
+            "status": "ok",
+            "prompt_tokens": 1763,
+            "completion_tokens": 2755,
+            "latency_ms": 9646.069540991448,
+            "error": null,
+            "at": "2026-12-11T14:54:13.603365Z"
+          }
+        ],
+        "context_tokens": 403
+      },
+      "score": {
+        "case_id": "f016-optional-not-checked",
+        "status": "ok",
+        "category_ok": true,
+        "top_file_ok": true,
+        "any_file_ok": true,
+        "line_near": true,
+        "evidence_valid": true,
+        "calls": 1,
+        "prompt_tokens": 1763,
+        "completion_tokens": 2755,
+        "latency_ms": 9646.069540991448
+      },
+      "error": null
+    },
+    "f017-missing-env-var": {
+      "case_id": "f017-missing-env-var",
+      "status": "done",
+      "result": {
+        "diagnosis": {
+          "category": "config",
+          "root_cause": "The CI workflow diff removed the FRETE_CURRENCY=BRL environment variable, so currency() in src/freight/settings.py raises RuntimeError because FRETE_CURRENCY is unset/invalid in CI.",
+          "suspected_files": [
+            {
+              "path": ".github/workflows/ci.yml",
+              "line_start": 7,
+              "line_end": 8
+            }
+          ],
+          "evidence": [
+            {
+              "source": "log",
+              "quote": "RuntimeError: FRETE_CURRENCY must be set to BRL or USD",
+              "line": 17
+            },
+            {
+              "source": "diff",
+              "quote": "FRETE_CURRENCY: BRL",
+              "line": 10
+            },
+            {
+              "source": "log",
+              "quote": "FAILED tests/test_api.py::test_quote_without_coupon - RuntimeError: FRETE_CURRENCY must be set to BRL or USD",
+              "line": 75
+            }
+          ],
+          "confidence": 0.97,
+          "needs_human": false
+        },
+        "verified": true,
+        "status": "ok",
+        "reason": null,
+        "calls": 1,
+        "call_records": [
+          {
+            "model": "meta/muse-ember-1.1:free",
+            "status": "ok",
+            "prompt_tokens": 2825,
+            "completion_tokens": 1488,
+            "latency_ms": 6793.694416992366,
+            "error": null,
+            "at": "2026-12-11T14:54:20.487478Z"
+          }
+        ],
+        "context_tokens": 1317
+      },
+      "score": {
+        "case_id": "f017-missing-env-var",
+        "status": "ok",
+        "category_ok": true,
+        "top_file_ok": true,
+        "any_file_ok": true,
+        "line_near": true,
+        "evidence_valid": true,
+        "calls": 1,
+        "prompt_tokens": 2825,
+        "completion_tokens": 1488,
+        "latency_ms": 6793.694416992366
+      },
+      "error": null
+    },
+    "f018-invalid-env-value": {
+      "case_id": "f018-invalid-env-value",
+      "status": "done",
+      "result": {
+        "diagnosis": {
+          "category": "config",
+          "root_cause": "CI workflow changed FRETE_CURRENCY from BRL to invalid BRLX, so currency() validation fails because BRLX is not in ALLOWED_CURRENCIES (BRL or USD), raising RuntimeError in settings.py.",
+          "suspected_files": [
+            {
+              "path": ".github/workflows/ci.yml",
+              "line_start": 9,
+              "line_end": 9
+            }
+          ],
+          "evidence": [
+            {
+              "source": "diff",
+              "quote": "FRETE_CURRENCY: BRLX",
+              "line": 10
+            },
+            {
+              "source": "log",
+              "quote": "if value is None or value not in ALLOWED_CURRENCIES:",
+              "line": 15
+            },
+            {
+              "source": "log",
+              "quote": "RuntimeError: FRETE_CURRENCY must be set to BRL or USD",
+              "line": 17
+            }
+          ],
+          "confidence": 0.98,
+          "needs_human": false
+        },
+        "verified": true,
+        "status": "ok",
+        "reason": null,
+        "calls": 1,
+        "call_records": [
+          {
+            "model": "meta/muse-ember-1.1:free",
+            "status": "ok",
+            "prompt_tokens": 2819,
+            "completion_tokens": 1243,
+            "latency_ms": 6971.220667008311,
+            "error": null,
+            "at": "2026-12-11T14:54:27.504095Z"
+          }
+        ],
+        "context_tokens": 1314
+      },
+      "score": {
+        "case_id": "f018-invalid-env-value",
+        "status": "ok",
+        "category_ok": true,
+        "top_file_ok": true,
+        "any_file_ok": true,
+        "line_near": true,
+        "evidence_valid": true,
+        "calls": 1,
+        "prompt_tokens": 2819,
+        "completion_tokens": 1243,
+        "latency_ms": 6971.220667008311
+      },
+      "error": null
+    },
+    "f019-missing-parenthesis": {
+      "case_id": "f019-missing-parenthesis",
+      "status": "done",
+      "result": {
+        "diagnosis": {
+          "category": "syntax_error",
+          "root_cause": "Missing closing parenthesis and comma after Decimal(\"3.01\" on line 18 in src/freight/regions.py, so the parser encounters } on line 19 while expecting ).",
+          "suspected_files": [
+            {
+              "path": "src/freight/regions.py",
+              "line_start": 18,
+              "line_end": 18
+            }
+          ],
+          "evidence": [
+            {
+              "source": "log",
+              "quote": "invalid-syntax: Expected `)`, found `}`",
+              "line": 12
+            },
+            {
+              "source": "log",
+              "quote": "--> src/freight/regions.py:19:1",
+              "line": 13
+            },
+            {
+              "source": "diff",
+              "quote": "Region.MIDWEST: Decimal(\"3.01\",",
+              "line": 10
+            }
+          ],
+          "confidence": 0.98,
+          "needs_human": false
+        },
+        "verified": true,
+        "status": "ok",
+        "reason": null,
+        "calls": 1,
+        "call_records": [
+          {
+            "model": "meta/muse-ember-1.1:free",
+            "status": "ok",
+            "prompt_tokens": 1834,
+            "completion_tokens": 2158,
+            "latency_ms": 7678.08804102242,
+            "error": null,
+            "at": "2026-12-11T14:54:35.207295Z"
+          }
+        ],
+        "context_tokens": 403
+      },
+      "score": {
+        "case_id": "f019-missing-parenthesis",
+        "status": "ok",
+        "category_ok": true,
+        "top_file_ok": true,
+        "any_file_ok": true,
+        "line_near": true,
+        "evidence_valid": true,
+        "calls": 1,
+        "prompt_tokens": 1834,
+        "completion_tokens": 2158,
+        "latency_ms": 7678.08804102242
+      },
+      "error": null
+    },
+    "f020-bad-indentation": {
+      "case_id": "f020-bad-indentation",
+      "status": "done",
+      "result": {
+        "diagnosis": {
+          "category": "syntax_error",
+          "root_cause": "Line 32 in src/freight/coupons.py was indented with extra leading spaces in the diff, causing an unindent mismatch that ruff reports as invalid-syntax.",
+          "suspected_files": [
+            {
+              "path": "src/freight/coupons.py",
+              "line_start": 32,
+              "line_end": 32
+            }
+          ],
+          "evidence": [
+            {
+              "source": "log",
+              "quote": "invalid-syntax: unindent does not match any outer indentation level",
+              "line": 12
+            },
+            {
+              "source": "log",
+              "quote": "invalid-syntax: Expected dedent, found end of file",
+              "line": 22
+            },
+            {
+              "source": "diff",
+              "quote": "discounted = total * (Decimal(\"100\") - coupon.percent) / Decimal(\"100\")",
+              "line": 10
+            }
+          ],
+          "confidence": 0.98,
+          "needs_human": false
+        },
+        "verified": true,
+        "status": "ok",
+        "reason": null,
+        "calls": 1,
+        "call_records": [
+          {
+            "model": "meta/muse-ember-1.1:free",
+            "status": "ok",
+            "prompt_tokens": 1974,
+            "completion_tokens": 1410,
+            "latency_ms": 9896.090167108923,
+            "error": null,
+            "at": "2026-12-11T14:54:45.121076Z"
+          }
+        ],
+        "context_tokens": 579
+      },
+      "score": {
+        "case_id": "f020-bad-indentation",
+        "status": "ok",
+        "category_ok": true,
+        "top_file_ok": true,
+        "any_file_ok": true,
+        "line_near": true,
+        "evidence_valid": true,
+        "calls": 1,
+        "prompt_tokens": 1974,
+        "completion_tokens": 1410,
+        "latency_ms": 9896.090167108923
+      },
+      "error": null
+    }
+  },
+  "stopped_reason": null
+}

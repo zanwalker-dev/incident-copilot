@@ -14,7 +14,7 @@ from incident_copilot.models import Category
 ROOT = Path(__file__).resolve().parents[2]
 FAILURES = ROOT / "fixtures" / "failures"
 CONFIG = ROOT / "incident-copilot.toml"
-COMMITTED = ROOT / "reports" / "c4ff8232f58b-meta_muse-ember-1.1_free" / "results.json"
+COMMITTED = ROOT / "reports" / "f0a20893d598-meta_muse-ember-1.1_free" / "results.json"
 SCORE_FIELDS = ("category_ok", "top_file_ok", "any_file_ok", "line_near", "evidence_valid")
 
 

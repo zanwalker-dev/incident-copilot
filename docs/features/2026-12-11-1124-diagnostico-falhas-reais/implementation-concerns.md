@@ -10,3 +10,15 @@ Registro de riscos, dúvidas e desvios. Cada item tem status `aberto`, `resolvid
 - **Impacto:** sem licença explícita, o uso do dataset conflitaria com a nova regra de dados do CLAUDE.md (dados públicos com licença permissiva, com fonte citada e pedidos de remoção atendidos).
 - **Decisão:** uso permitido pela nova regra, com atribuição à fonte (link do dataset e da revisão fixa, no README) e atendimento de pedidos de remoção pelo contato `lca@jetbrains.com`, conforme o card.
 - **Status:** resolvido (2026-12-11 — decisão registrada no README, seção "Avaliação em falhas reais")
+
+### C02 — Números do sintético com o prompt v4
+- **Tipo:** registro
+- **Descrição:** em 2026-12-11, os 20 casos sintéticos e o holdout f021 foram regravados com o prompt v4. A v4 neutraliza delimitadores forjados e passa a aceitar citações de várias linhas. A regravação gastou 21 chamadas.
+- **Resultado:** os mesmos números da v3.
+  - Categoria: 95%.
+  - Arquivo no topo: 95%.
+  - Algum arquivo, linha próxima e evidência válida: 100%.
+  - Latência p50/p95: 6.524/10.443 ms, medida nos 20 casos.
+  - O holdout f021 continua com acerto total.
+- Relatórios: `reports/f0a20893d598-meta_muse-ember-1.1_free/` e `reports/5706d35b88bc-meta_muse-ember-1.1_free/`. O relatório v3 continua como histórico.
+- **Status:** registrado
