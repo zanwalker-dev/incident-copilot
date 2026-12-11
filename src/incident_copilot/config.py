@@ -9,7 +9,7 @@ from collections.abc import Mapping
 from pathlib import Path
 from typing import Literal
 
-from pydantic import BaseModel, field_validator
+from pydantic import BaseModel, ConfigDict, field_validator
 
 Mode = Literal["replay", "record", "live"]
 
@@ -24,6 +24,8 @@ def _require_free(model: str) -> str:
 
 
 class LLMSettings(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
     model: str
     fallback_models: list[str] = []
     mode: Mode = "replay"
@@ -49,11 +51,15 @@ class LLMSettings(BaseModel):
 
 
 class LimitSettings(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
     requests_per_minute: int = 20
     requests_per_day: int = 50
 
 
 class DiagnosisSettings(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
     max_calls_per_failure: int = 3
     context_token_budget: int = 6000
     min_quote_chars: int = 12
@@ -61,6 +67,8 @@ class DiagnosisSettings(BaseModel):
 
 
 class EvalSettings(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
     reference_model: str
     price_input_per_mtok: float
     price_output_per_mtok: float
@@ -70,6 +78,8 @@ class EvalSettings(BaseModel):
 
 
 class Settings(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
     llm: LLMSettings
     limits: LimitSettings
     diagnosis: DiagnosisSettings

@@ -69,3 +69,10 @@ def test_api_key() -> None:
     assert api_key({"OPENROUTER_API_KEY": "k"}) == "k"
     assert api_key({"OPENROUTER_API_KEY": ""}) is None
     assert api_key({}) is None
+
+
+def test_unknown_key_is_rejected(tmp_path: Path) -> None:
+    path = _write(tmp_path, "a/b:free")
+    path.write_text(path.read_text().replace("[limits]\n", "[limits]\nrequest_per_day = 5\n"))
+    with pytest.raises(ValidationError, match="request_per_day"):
+        load_settings(path, env={})
