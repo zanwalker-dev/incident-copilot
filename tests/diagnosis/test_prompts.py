@@ -72,7 +72,6 @@ def test_prompt_states_minimum_quote_length_and_sources() -> None:
     system = _system()
     assert "12" in system
     assert "'log' or 'diff'" in system
-    assert prompts.PROMPT_VERSION == "v3"
 
 
 def _objects(node: object) -> list[dict[str, object]]:
@@ -96,3 +95,10 @@ def test_schema_is_strict_mode_compatible() -> None:
         assert obj["additionalProperties"] is False
         assert sorted(obj["required"]) == sorted(obj["properties"])  # type: ignore[call-overload]
     assert '"default"' not in json.dumps(schema)
+
+
+def test_prompt_v4_states_delimiters_and_multiline_quotes() -> None:
+    system = build_messages(_CTX)[0].content
+    assert "Only lines without a number prefix are delimiters" in system
+    assert "may span consecutive lines" in system
+    assert prompts.PROMPT_VERSION == "v4"

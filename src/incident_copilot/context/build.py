@@ -65,14 +65,26 @@ def _fit(lines: list[str], allowance: int, *, keep_end: bool) -> tuple[list[str]
     return [*chosen, TRUNCATED], True
 
 
+def _neutralize_delimiters(lines: list[str]) -> list[str]:
+    """Evita que uma linha de dado imite um delimitador `=== ... ===`."""
+    result = []
+    for line in lines:
+        stripped = line.lstrip()
+        if stripped.startswith("==="):
+            indent = line[: len(line) - len(stripped)]
+            line = f"{indent}= = ={stripped[3:]}"
+        result.append(line)
+    return result
+
+
 def _number(lines: list[str]) -> list[str]:
     return [f"{n:04d}| {line}" for n, line in enumerate(lines, start=1)]
 
 
 def build_context(log: str, diff: str, *, token_budget: int) -> Context:
     """Monta o contexto numerado; `estimate_tokens(text) <= token_budget`."""
-    log_lines = reduce_log(mask_secrets(log)).splitlines()
-    diff_lines = annotate_diff(mask_secrets(diff)).splitlines()
+    log_lines = _neutralize_delimiters(reduce_log(mask_secrets(log)).splitlines())
+    diff_lines = _neutralize_delimiters(annotate_diff(mask_secrets(diff)).splitlines())
 
     fixed = [_LOG_HEAD, _LOG_END, _DIFF_HEAD, _DIFF_END]
     avail = max(0, token_budget * 4 - sum(len(h) + 1 for h in fixed))
