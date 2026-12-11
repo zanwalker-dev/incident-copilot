@@ -154,3 +154,12 @@ Itens marcados com dependem de resposta do André antes do plano.
 - **Tipo:** risco
 - **Descrição:** os menores encontrados nas revisões das tarefas A1–B2 estão listados no ledger de execução e vão para a revisão final da branch. Os mais relevantes: grupo de setup sem `##[endgroup]` engole o resto do log (A8); citação só com `... [truncated]` passa como evidência (A10); o prompt não informa o tamanho mínimo de citação (A11, mudar antes de gravar respostas reais); erros sem tratamento na CLI quando falta a chave da API (A16).
 - **Status:** aberto
+
+### C25 — Modelo padrão da configuração não existe mais no tier gratuito
+- **Tipo:** risco
+- **Descrição:** em 2026-12-11, `meta-llama/llama-3.3-70b-instruct:free` (o modelo atual do `incident-copilot.toml`) não aparece mais na lista de modelos `:free` do OpenRouter, que tem 11 modelos. Candidatos para a A18:
+  - `meta/muse-ember-1.1:free`: 1M de contexto, structured_outputs.
+  - `nvidia/nemotron-3.5-super-vl:free`: 1M de contexto, structured_outputs.
+  - `google/gemma-4-31b-it:free`: 262k de contexto, sem structured_outputs, usa a extração tolerante de JSON.
+- **Proposta:** a A18 escolhe entre esses três e fixa o vencedor.
+- **Status:** aberto
