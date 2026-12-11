@@ -93,3 +93,11 @@ def test_empty_inputs() -> None:
         "=== END DIFF ===",
     ]
     assert not ctx.log_truncated and not ctx.diff_truncated
+
+
+def test_single_huge_line_is_cut_not_dropped() -> None:
+    ctx = build_context("x" * 40_000, "", token_budget=6000)
+    assert ctx.log_text.strip()
+    assert ctx.log_text.endswith("[truncated]")
+    assert ctx.log_truncated
+    assert ctx.estimated_tokens <= 6000
