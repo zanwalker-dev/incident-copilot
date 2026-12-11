@@ -38,7 +38,7 @@ Para os modos `record` e `live`, exporte `OPENROUTER_API_KEY`. Em `replay` a cha
 Endpoints gratuitos do OpenRouter podem registrar prompts: nas configurações de privacidade da conta
 (openrouter.ai/settings/privacy), habilite o uso de endpoints gratuitos que publicam/treinam com
 prompts apenas se aceitar isso; sem essa opção os modelos `:free` podem responder 404. Use somente
-dados sintéticos e o repositório cobaia público.
+dados sintéticos ou públicos com licença permissiva (veja "Avaliação em falhas reais"); nunca dados privados.
 
 ### Modos do LLM (`--mode`)
 

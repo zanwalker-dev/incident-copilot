@@ -1,7 +1,6 @@
 # Implementation concerns: diagnostico-falhas-reais
 
 Registro de riscos, dúvidas e desvios. Cada item tem status `aberto`, `resolvido` ou `aceito` (risco conhecido, sem ação).
-Itens marcados com dependem de resposta do André antes do plano.
 
 ## Execução (2026-12-11 11:42)
 
