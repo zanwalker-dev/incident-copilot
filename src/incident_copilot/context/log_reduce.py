@@ -43,7 +43,11 @@ def _strip_groups(lines: list[str]) -> list[str]:
         if dropping:
             if line.startswith(_ENDGROUP):
                 dropping = False
-            continue
+                continue
+            # Grupo sem endgroup: termina no próximo grupo ou numa linha de erro.
+            if not line.startswith(_GROUP) and not any(m in line for m in _ALL_MARKERS):
+                continue
+            dropping = False
         if line.startswith(_GROUP):
             title = line[len(_GROUP) :]
             if title.startswith(_DROPPED_GROUPS):

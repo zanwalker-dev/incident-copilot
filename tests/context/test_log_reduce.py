@@ -84,3 +84,35 @@ def test_empty_input() -> None:
 def test_ruff_log_keeps_error() -> None:
     out = reduce_log(_read("ruff_failed.txt"))
     assert "F841" in out
+
+
+def test_unclosed_dropped_group_does_not_swallow_error_line() -> None:
+    raw = "\n".join(
+        [
+            "##[group]Set up job",
+            "Current runner version",
+            "##[error]Process completed with exit code 1.",
+            "linha depois do erro",
+        ]
+    )
+    out = reduce_log(raw, tail_lines=0)
+    assert "##[error]Process completed with exit code 1." in out
+    assert "linha depois do erro" in out
+    assert "Current runner version" not in out
+
+
+def test_dropped_group_ends_at_next_group() -> None:
+    raw = "\n".join(["##[group]Set up job", "ruido", "##[group]Run pytest", "conteudo"])
+    out = reduce_log(raw)
+    assert "ruido" not in out
+    assert "Run pytest" in out
+    assert "conteudo" in out
+
+
+def test_lone_error_annotation_is_a_marker() -> None:
+    lines = [f"linha {i}" for i in range(100)]
+    lines[50] = "##[error]boom"
+    out = reduce_log("\n".join(lines), context_lines=1, tail_lines=0)
+    assert "##[error]boom" in out
+    assert "linha 49" in out
+    assert "linha 10" not in out
