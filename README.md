@@ -91,7 +91,7 @@ Ressalvas:
 - O dataset é pequeno e plantado pelo próprio autor: uma mudança por falha, com o diff incluso no contexto.
 - O modelo e o `max_tokens` foram escolhidos usando 3 dos 20 casos (f001, f011 e f015), que também entram na avaliação.
 - Com n=20, a incerteza é de cerca de ±10 pontos percentuais.
-- A latência vem de uma única rodada em modo `record`; as respostas repetidas em `replay` não têm latência real.
+- A latência vem de uma única rodada em modo `record`. Casos respondidos a partir de gravação não têm latência real e ficam fora de p50/p95 (no relatório, f001 aparece como `n/d (replay)`, por isso a latência foi medida em 19 de 20 casos).
 
 ## Limites
 

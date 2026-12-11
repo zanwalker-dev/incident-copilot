@@ -1,15 +1,15 @@
 feature: diagnostico-offline
 folder: docs/features/2026-12-10-1538-diagnostico-offline
-phase: implement
-status: em_andamento
-updated_at: "2026-12-10T18:03:53-03:00"
+phase: review
+status: concluida
+updated_at: "2026-12-11T08:45:58-03:00"
 branch: feature/diagnostico-offline
 execution: subagent-driven
-current_task: A19
+current_task: finalizacao-da-branch
 artifacts:
   design.md: aprovado
   plan.md: aprovado
   implementation-concerns.md: em_uso
-  review.md: pendente
+  review.md: concluido
   completion.md: pendente
-next_step: "A19: gravar os 20 casos com meta/muse-ember-1.1:free (retomável, 2+ dias)"
+next_step: "André decide como integrar a branch (merge na main ou PR); depois fase complete com completion.md"

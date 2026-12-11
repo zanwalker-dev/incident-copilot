@@ -30,3 +30,15 @@
   phase: implement
   event: fase_iniciada
   summary: "Início da implementação na branch feature/diagnostico-offline, começando pela A1"
+- at: "2026-12-11T08:36:48-03:00"
+  phase: implement
+  event: implementacao_concluida
+  summary: "A1–A19 e B1–B2 concluídas; rodada real com meta/muse-ember-1.1:free deu 20/20 e veredito go; CI verde"
+- at: "2026-12-11T08:36:48-03:00"
+  phase: review
+  event: fase_iniciada
+  summary: "Início da revisão final da branch inteira"
+- at: "2026-12-11T08:45:58-03:00"
+  phase: review
+  event: revisao_concluida
+  summary: "Revisão final com 4 achados importantes, corrigidos e revisados de novo; review.md escrito; pronto para merge"

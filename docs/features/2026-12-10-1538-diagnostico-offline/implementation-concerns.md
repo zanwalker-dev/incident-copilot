@@ -162,7 +162,7 @@ Itens marcados com dependem de resposta do André antes do plano.
   - `nvidia/nemotron-3.5-super-vl:free`: 1M de contexto, structured_outputs.
   - `google/gemma-4-31b-it:free`: 262k de contexto, sem structured_outputs, usa a extração tolerante de JSON.
 - **Proposta:** a A18 escolhe entre esses três e fixa o vencedor.
-- **Status:** aberto
+- **Status:** resolvido — a A18 escolheu meta/muse-ember-1.1:free (C26)
 
 ### C26 — Seleção do modelo gratuito (A18)
 - **Tipo:** decisão
