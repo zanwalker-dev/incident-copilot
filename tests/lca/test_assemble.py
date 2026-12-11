@@ -126,3 +126,32 @@ def test_three_mb_single_line_becomes_marker() -> None:
     )
     assert result.truncated is True
     assert result.omitted_bytes == 0
+
+
+def test_long_lines_and_cap_report_lines_and_bytes_separately() -> None:
+    normal = [f"linha {i:04d} " + "x" * 40 for i in range(200)]
+    log_lines = [*normal[:100], "L" * 5_000, "M" * 4_500, *normal[100:]]
+    row = make_row([("Build", "\n".join(log_lines))])
+    expected_pre_cap = "\n".join(
+        [
+            "Failed step: Build",
+            *normal[:100],
+            "[linha de 5000 caracteres omitida na importação]",
+            "[linha de 4500 caracteres omitida na importação]",
+            *normal[100:],
+        ]
+    )
+    total = len(expected_pre_cap.encode())
+    cap = 2_000
+    assert total > cap
+
+    result = assemble_log(row, cap_bytes=cap)
+
+    assert result.truncated is True
+    assert result.omitted_lines == 2
+    marker = f"[... {result.omitted_bytes} bytes omitidos na importação ...]"
+    head_text, tail_text = result.text.split(f"\n{marker}\n")
+    assert expected_pre_cap.startswith(head_text + "\n")
+    assert expected_pre_cap.endswith("\n" + tail_text)
+    kept = len(head_text.encode()) + 1 + len(tail_text.encode()) + 1
+    assert result.omitted_bytes == total - kept

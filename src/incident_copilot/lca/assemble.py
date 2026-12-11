@@ -89,16 +89,16 @@ def assemble_log(row: LcaRow, *, cap_bytes: int = LOG_CAP_BYTES) -> AssembledLog
         parts.append(step.log)
     text = "\n".join(parts)
     text = ANSI_PATTERN.sub("", text)
-    text, omitted = _omit_long_lines(text)
+    text, omitted_lines = _omit_long_lines(text)
     text = mask_personal(mask_secrets(text))
 
     total = len(text.encode("utf-8"))
     if total <= cap_bytes:
         return AssembledLog(
             text=text,
-            truncated=omitted > 0,
+            truncated=omitted_lines > 0,
             omitted_bytes=0,
-            omitted_lines=omitted,
+            omitted_lines=omitted_lines,
         )
 
     # Mantém a proporção 1:3 entre início e fim (500 mil / 1,5 milhão no teto padrão).
@@ -108,11 +108,11 @@ def assemble_log(row: LcaRow, *, cap_bytes: int = LOG_CAP_BYTES) -> AssembledLog
     head, head_bytes = _head_lines(lines, head_budget)
     rest = lines[len(head) :] if head_bytes else lines
     tail, tail_bytes = _tail_lines(rest, tail_budget)
-    omitted = max(total - head_bytes - tail_bytes, 0)
-    marker = f"[... {omitted} bytes omitidos na importação ...]"
+    omitted_bytes = max(total - head_bytes - tail_bytes, 0)
+    marker = f"[... {omitted_bytes} bytes omitidos na importação ...]"
     return AssembledLog(
         text="\n".join([*head, marker, *tail]),
         truncated=True,
-        omitted_bytes=omitted,
-        omitted_lines=omitted,
+        omitted_bytes=omitted_bytes,
+        omitted_lines=omitted_lines,
     )
