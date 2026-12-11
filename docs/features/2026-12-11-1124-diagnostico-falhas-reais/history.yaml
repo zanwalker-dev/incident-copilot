@@ -22,3 +22,31 @@
   phase: implement
   event: fase_iniciada
   summary: "Início da implementação pela Task 1"
+- at: "2026-12-11T14:32:08-03:00"
+  phase: implement
+  event: rotulos_aprovados
+  summary: "André aprovou gabarito, rótulos e divisão dos 68 casos (20 dev / 48 teste) antes de qualquer chamada ao modelo"
+- at: "2026-12-11T14:52:47-03:00"
+  phase: implement
+  event: congelamento_aprovado
+  summary: "Plano de análise e congelamento aprovados com quatro ajustes do André (v5, f917abedf329, src 514a039, dataset ebf12da)"
+- at: "2026-12-11T15:24:08-03:00"
+  phase: implement
+  event: rodada_de_teste
+  summary: "Rodada única de teste: 48/48; arquivo no topo 83,3% (IC 70,4–91,3%), linha próxima 45,8%"
+- at: "2026-12-11T15:38:37-03:00"
+  phase: implement
+  event: analise_de_erros_aprovada
+  summary: "Análise de erros de 26 casos aprovada pelo André; resultados publicados no README (holdout como 1/1)"
+- at: "2026-12-11T15:45:15-03:00"
+  phase: review
+  event: fase_iniciada
+  summary: "Revisão final da branch (opus): pronta com correções só em testes e docs; onda de correção em andamento"
+- at: "2026-12-11T15:49:26-03:00"
+  phase: review
+  event: revisao_concluida
+  summary: "Onda única de correção (testes e docs) re-revisada sem pendências; src congelado intacto"
+- at: "2026-12-11T15:49:26-03:00"
+  phase: complete
+  event: fase_iniciada
+  summary: "review.md e completion.md escritos; aguardando decisão do André sobre a integração"
