@@ -1,15 +1,15 @@
 feature: diagnostico-offline
 folder: docs/features/2026-12-10-1538-diagnostico-offline
-phase: review
+phase: complete
 status: concluida
-updated_at: "2026-12-11T08:45:58-03:00"
+updated_at: "2026-12-11T09:54:49-03:00"
 branch: feature/diagnostico-offline
 execution: subagent-driven
-current_task: finalizacao-da-branch
+current_task: nenhuma
 artifacts:
   design.md: aprovado
   plan.md: aprovado
-  implementation-concerns.md: em_uso
+  implementation-concerns.md: encerrado
   review.md: concluido
-  completion.md: pendente
-next_step: "André decide como integrar a branch (merge na main ou PR); depois fase complete com completion.md"
+  completion.md: concluido
+next_step: "Feature concluída e integrada à main; pendências em completion.md"

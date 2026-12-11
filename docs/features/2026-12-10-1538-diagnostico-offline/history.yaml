@@ -42,3 +42,11 @@
   phase: review
   event: revisao_concluida
   summary: "Revisão final com 4 achados importantes, corrigidos e revisados de novo; review.md escrito; pronto para merge"
+- at: "2026-12-11T09:54:49-03:00"
+  phase: complete
+  event: fase_iniciada
+  summary: "André escolheu merge local na main"
+- at: "2026-12-11T09:54:49-03:00"
+  phase: complete
+  event: feature_concluida
+  summary: "completion.md escrito: veredito go (95%/95%), 225 testes, pendências para logs reais registradas"
