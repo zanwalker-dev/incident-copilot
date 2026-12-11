@@ -88,3 +88,10 @@ def score_case(case: FailureCase, result: DiagnosisResult, *, line_tolerance: in
         line_near=line_near,
         evidence_valid=result.verified,
     )
+
+
+def latency_measured(result: DiagnosisResult | None) -> bool:
+    """Diz se a latência do caso é real: chamadas só de replay têm latência zero artificial."""
+    if result is None or not result.call_records:
+        return True
+    return any(r.status != "replayed" for r in result.call_records)

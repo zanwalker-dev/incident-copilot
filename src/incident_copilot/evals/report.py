@@ -10,7 +10,7 @@ from incident_copilot.config import EvalSettings
 from incident_copilot.diagnosis.prompts import PROMPT_VERSION
 from incident_copilot.evals.cases import FailureCase
 from incident_copilot.evals.runner import CaseRecord, RunResults
-from incident_copilot.evals.scoring import CaseScore
+from incident_copilot.evals.scoring import CaseScore, latency_measured
 from incident_copilot.models import Category
 
 
@@ -22,8 +22,9 @@ class Summary(BaseModel):
     any_file_acc: float
     line_near_rate: float
     evidence_valid_rate: float
-    latency_p50_ms: float
-    latency_p95_ms: float
+    latency_measured: int
+    latency_p50_ms: float | None
+    latency_p95_ms: float | None
     prompt_tokens: int
     completion_tokens: int
     calls: int
@@ -41,9 +42,9 @@ def _done_scores(results: RunResults, cases: Sequence[FailureCase]) -> dict[str,
     return scores
 
 
-def _percentiles(values: list[float]) -> tuple[float, float]:
+def _percentiles(values: list[float]) -> tuple[float | None, float | None]:
     if not values:
-        return 0.0, 0.0
+        return None, None
     if len(values) == 1:
         return values[0], values[0]
     cuts = statistics.quantiles(values, n=100, method="inclusive")
@@ -61,7 +62,13 @@ def summarize(results: RunResults, cases: Sequence[FailureCase], settings: EvalS
 
     category_acc = rate(sum(s.category_ok for s in done))
     top_file_acc = rate(sum(s.top_file_ok for s in done))
-    p50, p95 = _percentiles([s.latency_ms for s in done])
+    # Casos servidos só de gravação (replay) ficam fora: a latência deles não é real.
+    measured = [
+        scores[c.id].latency_ms
+        for c in cases
+        if c.id in scores and latency_measured(results.cases[c.id].result)
+    ]
+    p50, p95 = _percentiles(measured)
     prompt_tokens = sum(s.prompt_tokens for s in done)
     completion_tokens = sum(s.completion_tokens for s in done)
     cost = (
@@ -92,6 +99,7 @@ def summarize(results: RunResults, cases: Sequence[FailureCase], settings: EvalS
         any_file_acc=rate(sum(s.any_file_ok for s in done)),
         line_near_rate=rate(sum(s.line_near for s in done)),
         evidence_valid_rate=rate(sum(s.evidence_valid for s in done)),
+        latency_measured=len(measured),
         latency_p50_ms=p50,
         latency_p95_ms=p95,
         prompt_tokens=prompt_tokens,
@@ -116,16 +124,23 @@ def _cell(text: str) -> str:
     return " ".join(text.split()).replace("|", "\\|")
 
 
+def _latency_summary(summary: Summary) -> str:
+    if summary.latency_p50_ms is None or summary.latency_p95_ms is None:
+        return "n/d"
+    return f"{summary.latency_p50_ms:.0f} ms / {summary.latency_p95_ms:.0f} ms"
+
+
 def _row(case: FailureCase, record: CaseRecord | None) -> str:
     if record is None or record.score is None:
         status = record.status if record is not None else "ausente"
         return f"| {_cell(case.id)} | {status} | - | - | - | - | - | - | - | - |"
     s = record.score
+    latency = f"{s.latency_ms:.0f}" if latency_measured(record.result) else "n/d (replay)"
     return (
         f"| {_cell(case.id)} | {s.status.value} | {_mark(s.category_ok)} | "
         f"{_mark(s.top_file_ok)} | {_mark(s.any_file_ok)} | {_mark(s.line_near)} | "
         f"{_mark(s.evidence_valid)} | {s.calls} | {s.prompt_tokens}/{s.completion_tokens} | "
-        f"{s.latency_ms:.0f} |"
+        f"{latency} |"
     )
 
 
@@ -166,7 +181,8 @@ def render_report(results: RunResults, cases: Sequence[FailureCase], settings: E
         f"- Algum arquivo: {_pct(summary.any_file_acc)}",
         f"- Linha próxima: {_pct(summary.line_near_rate)}",
         f"- Evidência válida: {_pct(summary.evidence_valid_rate)}",
-        f"- Latência p50/p95: {summary.latency_p50_ms:.0f} ms / {summary.latency_p95_ms:.0f} ms",
+        f"- Latência medida em {summary.latency_measured} de {summary.done} casos",
+        f"- Latência p50/p95: {_latency_summary(summary)}",
         "",
         "## Por falha",
         "",

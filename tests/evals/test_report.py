@@ -12,6 +12,7 @@ from incident_copilot.evals.cases import FailureCase, load_case
 from incident_copilot.evals.report import render_report, summarize
 from incident_copilot.evals.runner import CaseRecord, RunResults
 from incident_copilot.evals.scoring import CaseScore
+from incident_copilot.llm.types import CallRecord
 from incident_copilot.models import Category, Diagnosis, Evidence
 
 DATA = Path(__file__).parents[1] / "data" / "failures" / "t001-sample"
@@ -59,7 +60,9 @@ def _score(
     )
 
 
-def _result(root_cause: str = "model cause") -> DiagnosisResult:
+def _result(
+    root_cause: str = "model cause", call_records: list[CallRecord] | None = None
+) -> DiagnosisResult:
     diagnosis = Diagnosis(
         category=Category.TEST_ASSERTION,
         root_cause=root_cause,
@@ -74,7 +77,7 @@ def _result(root_cause: str = "model cause") -> DiagnosisResult:
         status=DiagnosisStatus.OK,
         reason=None,
         calls=1,
-        call_records=[],
+        call_records=call_records or [],
         context_tokens=1,
     )
 
@@ -136,7 +139,8 @@ def test_empty_is_incomplete() -> None:
     summary = summarize(results, [], SETTINGS)
     assert summary.verdict == "incomplete"
     assert summary.category_acc == 0.0
-    assert summary.latency_p50_ms == 0.0
+    assert summary.latency_p50_ms is None
+    assert summary.latency_p95_ms is None
 
 
 def test_percentiles(tmp_path: Path) -> None:
@@ -204,3 +208,39 @@ def test_table_rows_have_same_columns(tmp_path: Path) -> None:
     rows = [ln for ln in text.splitlines() if ln.startswith("| t000") or ln.startswith("| t001")]
     counts = {ln.count("|") for ln in rows[:2]}
     assert len(counts) == 1
+
+
+def _call(status: str, latency: float = 0.0) -> CallRecord:
+    return CallRecord.model_validate(
+        {"model": "m:free", "status": status, "latency_ms": latency, "at": NOW}
+    )
+
+
+def _mixed(tmp_path: Path, statuses: list[str]) -> tuple[RunResults, list[FailureCase]]:
+    cases = _cases(tmp_path, len(statuses))
+    results = _results(cases, [_score(c.id, latency=100.0 * (i + 1)) for i, c in enumerate(cases)])
+    for case, status in zip(cases, statuses, strict=True):
+        records = [_call(status, 0.0 if status == "replayed" else 100.0)]
+        results.cases[case.id].result = _result(call_records=records)
+    return results, cases
+
+
+def test_replayed_cases_are_excluded_from_latency(tmp_path: Path) -> None:
+    results, cases = _mixed(tmp_path, ["ok", "replayed", "ok"])
+    summary = summarize(results, cases, SETTINGS)
+    assert summary.latency_measured == 2
+    assert summary.latency_p50_ms == pytest.approx(200.0)  # 100 e 300, sem o caso replayed
+    text = render_report(results, cases, SETTINGS)
+    assert "Latência medida em 2 de 3 casos" in text
+    assert "| n/d (replay) |" in text
+
+
+def test_latency_is_nd_when_nothing_measured(tmp_path: Path) -> None:
+    results, cases = _mixed(tmp_path, ["replayed", "replayed"])
+    summary = summarize(results, cases, SETTINGS)
+    assert summary.latency_measured == 0
+    assert summary.latency_p50_ms is None
+    assert summary.latency_p95_ms is None
+    text = render_report(results, cases, SETTINGS)
+    assert "Latência medida em 0 de 2 casos" in text
+    assert "Latência p50/p95: n/d" in text

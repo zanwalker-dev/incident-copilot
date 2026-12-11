@@ -21,13 +21,14 @@ Limiares: categoria >= 70.0% e arquivo no topo >= 60.0%.
 - Algum arquivo: 100.0%
 - Linha próxima: 100.0%
 - Evidência válida: 100.0%
-- Latência p50/p95: 5943 ms / 10199 ms
+- Latência medida em 19 de 20 casos
+- Latência p50/p95: 5952 ms / 10235 ms
 
 ## Por falha
 
 | id | status | categoria | arquivo no topo | algum arquivo | linha próxima | evidência | chamadas | tokens ent/saí | latência ms |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| f001-negative-coupon | ok | ✓ | ✓ | ✓ | ✓ | ✓ | 1 | 2041/1445 | 0 |
+| f001-negative-coupon | ok | ✓ | ✓ | ✓ | ✓ | ✓ | 1 | 2041/1445 | n/d (replay) |
 | f002-rounding-mode | ok | ✓ | ✓ | ✓ | ✓ | ✓ | 1 | 2338/1276 | 5952 |
 | f003-weight-band-boundary | ok | ✓ | ✓ | ✓ | ✓ | ✓ | 1 | 2383/1321 | 5934 |
 | f004-expired-coupon-accepted | ok | ✓ | ✓ | ✓ | ✓ | ✓ | 1 | 4057/2122 | 8844 |
