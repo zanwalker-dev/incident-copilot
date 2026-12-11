@@ -1,6 +1,7 @@
 import json
 import shutil
 from pathlib import Path
+from typing import Any
 
 import pytest
 from typer.testing import CliRunner
@@ -146,3 +147,34 @@ def test_collect_bad_json_exits_2(tmp_path: Path, monkeypatch: pytest.MonkeyPatc
     )  # fmt: skip
     assert result.exit_code == 2
     assert "JSON" in result.output
+
+
+def test_eval_forwards_configured_line_tolerance(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    import incident_copilot.cli as cli
+    from incident_copilot.evals import report
+
+    config = tmp_path / "cli.toml"
+    config.write_text(
+        CLI_CONFIG.read_text().replace(
+            "context_token_budget = 4000", "context_token_budget = 4000\nline_tolerance = 9"
+        )
+    )
+    seen: dict[str, int] = {}
+
+    def fake_render(*args: Any, **kwargs: Any) -> str:
+        seen["render"] = kwargs["line_tolerance"]
+        return report.render_report(*args, **kwargs)
+
+    def fake_summarize(*args: Any, **kwargs: Any) -> report.Summary:
+        seen["summarize"] = kwargs["line_tolerance"]
+        return report.summarize(*args, **kwargs)
+
+    monkeypatch.setattr(cli, "render_report", fake_render)
+    monkeypatch.setattr(cli, "summarize", fake_summarize)
+    args = ["eval", "--mode", "replay", "--config", str(config),
+            "--cases", str(FAILURES), "--reports", str(tmp_path / "rep")]  # fmt: skip
+    result = CliRunner().invoke(app, args)
+    assert result.exit_code == 0, result.output
+    assert seen == {"render": 9, "summarize": 9}

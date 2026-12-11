@@ -194,10 +194,12 @@ def eval_command(
         typer.echo(f"replay sem gravação: {exc}", err=True)
         raise typer.Exit(1) from exc
     directory = run_dir(reports, settings, [c.id for c in selected])
+    tolerance = settings.diagnosis.line_tolerance
     (directory / "report.md").write_text(
-        render_report(results, selected, settings.eval), encoding="utf-8"
+        render_report(results, selected, settings.eval, line_tolerance=tolerance),
+        encoding="utf-8",
     )
-    summary = summarize(results, selected, settings.eval)
+    summary = summarize(results, selected, settings.eval, line_tolerance=tolerance)
     typer.echo(f"pasta: {directory}")
     typer.echo(f"concluídos: {summary.done}/{summary.total}")
     typer.echo(f"parada: {results.stopped_reason or 'nenhuma'}")
