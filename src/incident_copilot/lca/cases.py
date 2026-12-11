@@ -152,3 +152,21 @@ def load_real_cases(
             )
         )
     return cases
+
+
+def repos_shared_with_dev(root: Path = DEFAULT_ROOT) -> tuple[list[str], frozenset[str]]:
+    """Repositórios com caso em dev e os ids de teste que pertencem a eles.
+
+    O repositório vem de `source.yaml` (`repo_owner/repo_name`); o lado, de `split.yaml`.
+    """
+    split = _load_yaml(root / "split.yaml")
+    assignment: dict[str, str] = split.get("assignment") or {}
+    repo_of: dict[str, str] = {}
+    for case_id in assignment:
+        source = _load_yaml(root / "cases" / case_id / "source.yaml")
+        repo_of[case_id] = f"{source['repo_owner']}/{source['repo_name']}"
+    dev_repos = {repo_of[i] for i, side in assignment.items() if side == "dev"}
+    test_ids = frozenset(
+        i for i, side in assignment.items() if side == "test" and repo_of[i] in dev_repos
+    )
+    return sorted({repo_of[i] for i in test_ids}), test_ids

@@ -4,6 +4,7 @@ import hashlib
 import json
 import os
 from collections.abc import Iterator
+from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
@@ -36,7 +37,10 @@ class RecordingStore:
         """Grava de forma atômica (arquivo temporário + os.replace)."""
         self._root.mkdir(parents=True, exist_ok=True)
         path = self._path(request)
-        data: dict[str, Any] = {"response": response.model_dump(mode="json")}
+        data: dict[str, Any] = {
+            "response": response.model_dump(mode="json"),
+            "recorded_at": datetime.now(UTC).isoformat(),
+        }
         if self._store_request_body:
             data["request"] = request.model_dump(mode="json")
         else:

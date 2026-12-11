@@ -28,6 +28,7 @@ class ChatResponse(BaseModel):
     model: str
     content: str
     usage: Usage | None = None
+    provider: str | None = None
     from_recording: bool = False
 
 
@@ -40,6 +41,7 @@ class CallRecord(BaseModel):
     completion_tokens: int | None = None
     latency_ms: float
     error: str | None = None
+    provider: str | None = None
     at: datetime
 
 

@@ -95,6 +95,7 @@ class OpenRouterClient:
             status="replayed",
             prompt_tokens=usage.prompt_tokens if usage else None,
             completion_tokens=usage.completion_tokens if usage else None,
+            provider=response.provider,
             latency_ms=0.0,
             at=datetime.now(UTC),
         )
@@ -137,6 +138,7 @@ class OpenRouterClient:
                 completion_tokens=usage.completion_tokens if usage else None,
                 latency_ms=latency_ms,
                 error=error,
+                provider=response.provider if response else None,
                 at=datetime.now(UTC),
             )
         )
@@ -184,6 +186,10 @@ class OpenRouterClient:
                 )
             except (KeyError, TypeError, ValueError):
                 usage = None
+        provider = data.get("provider")
         return ChatResponse(
-            model=request.model, content=content if isinstance(content, str) else "", usage=usage
+            model=request.model,
+            content=content if isinstance(content, str) else "",
+            usage=usage,
+            provider=provider if isinstance(provider, str) and provider else None,
         )

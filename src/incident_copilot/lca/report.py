@@ -1,7 +1,9 @@
 """Relatório das falhas reais: taxas com intervalo de Wilson e fatias."""
 
 import math
+from collections import Counter
 from collections.abc import Sequence
+from datetime import datetime
 from pathlib import Path
 from typing import NamedTuple
 
@@ -13,6 +15,7 @@ from incident_copilot.evals.cases import FailureCase
 from incident_copilot.evals.runner import RunResults
 from incident_copilot.evals.scoring import CaseScore, score_case
 from incident_copilot.lca.truth import FixKind
+from incident_copilot.models import Category
 
 METRICS = ("top_file", "any_file", "line_near", "evidence_valid", "invalid_output", "category")
 _LABELS = {
@@ -23,18 +26,22 @@ _LABELS = {
     "invalid_output": "saída inválida",
     "category": "categoria",
 }
-ERROR_REASONS = (
-    "causa_fora_do_log",
-    "log_cortado",
-    "arquivo_do_traceback",
-    "correcao_fora_do_codigo",
+# Quando mais de um motivo se aplica a um erro, vale o primeiro desta ordem.
+ERROR_REASON_PRECEDENCE = (
     "saida_invalida",
+    "log_cortado",
+    "correcao_fora_do_codigo",
+    "causa_fora_do_log",
+    "arquivo_do_traceback",
     "outro",
 )
 SMALL_N = 5
 _NO_LABEL = "sem rótulo"
 _OUT_OF_TAXONOMY = "fora da taxonomia"
 _NO_LINES = "sem linhas"
+_LINT = "lint"
+_NOT_LINT = "não lint"
+_UNKNOWN = "desconhecido"
 
 
 def wilson(k: int, n: int, z: float = 1.96) -> tuple[float, float]:
@@ -66,8 +73,16 @@ class RealSummary(BaseModel):
     overall: dict[str, Cell]
     by_fix_kind: dict[FixKind, dict[str, Cell]]
     by_difficulty: dict[int, dict[str, Cell]]
+    by_lint: dict[str, dict[str, Cell]]
     excluded: list[tuple[str, str]]
     truncated: list[str]
+    case_ids: list[str]
+    sensitivity: Cell | None = None
+    sensitivity_excluded: list[str] = []
+    started_at: datetime
+    updated_at: datetime
+    by_provider: dict[str, int] = {}
+    by_model: dict[str, int] = {}
 
 
 class _Outcome(NamedTuple):
@@ -125,8 +140,27 @@ def _cells(cases: Sequence[FailureCase], outcomes: dict[str, _Outcome]) -> dict[
     }
 
 
+def _traceability(results: RunResults) -> tuple[dict[str, int], dict[str, int]]:
+    """Respostas recebidas por provedor e por modelo, a partir dos registros de chamada."""
+    providers: Counter[str] = Counter()
+    models: Counter[str] = Counter()
+    for record in results.cases.values():
+        if record.result is None:
+            continue
+        for call in record.result.call_records:
+            if call.status == "error":
+                continue
+            providers[call.provider or _UNKNOWN] += 1
+            models[call.model or _UNKNOWN] += 1
+    return dict(sorted(providers.items())), dict(sorted(models.items()))
+
+
 def summarize_real(
-    results: RunResults, cases: list[FailureCase], *, line_tolerance: int = 5
+    results: RunResults,
+    cases: list[FailureCase],
+    *,
+    line_tolerance: int = 5,
+    sensitivity_exclude: frozenset[str] = frozenset(),
 ) -> RealSummary:
     """Taxas gerais e por fatia; exclusões valem só para a métrica afetada."""
     outcomes = {c.id: _outcome(c, results, line_tolerance) for c in cases}
@@ -152,12 +186,28 @@ def summarize_real(
         by_difficulty[level] = _cells(
             [c for c in cases if c.real and c.real.difficulty == level], outcomes
         )
+    lint_cases = [c for c in cases if c.truth.category == Category.LINT]
+    other_cases = [c for c in cases if c.truth.category != Category.LINT]
+    sensitivity: Cell | None = None
+    sensitivity_excluded = sorted(c.id for c in cases if c.id in sensitivity_exclude)
+    if sensitivity_exclude:
+        kept = [c for c in cases if c.id not in sensitivity_exclude]
+        sensitivity = _cells(kept, outcomes)["top_file"]
+    by_provider, by_model = _traceability(results)
     return RealSummary(
         overall=_cells(cases, outcomes),
         by_fix_kind=by_fix_kind,
         by_difficulty=by_difficulty,
+        by_lint={_LINT: _cells(lint_cases, outcomes), _NOT_LINT: _cells(other_cases, outcomes)},
         excluded=excluded,
         truncated=truncated,
+        case_ids=[c.id for c in cases],
+        sensitivity=sensitivity,
+        sensitivity_excluded=sensitivity_excluded,
+        started_at=results.started_at,
+        updated_at=results.updated_at,
+        by_provider=by_provider,
+        by_model=by_model,
     )
 
 
@@ -188,22 +238,98 @@ def _baseline_cell(results: RunResults) -> Cell:
     return make_cell(hits, len(records))
 
 
-def _error_section(path: Path) -> list[str]:
+def _error_entries(path: Path, case_ids: Sequence[str]) -> dict[str, tuple[str, str]]:
+    """Lê e valida `id: {motivo, justificativa}`; levanta `ValueError` se algo estiver errado."""
     data = yaml.safe_load(path.read_text(encoding="utf-8")) or {}
     if not isinstance(data, dict):
-        raise ValueError(f"formato inválido em {path}: esperado id -> motivo")
-    invalid = {k: v for k, v in data.items() if v not in ERROR_REASONS}
-    if invalid:
-        raise ValueError(f"motivos inválidos em {path}: {invalid}; válidos: {list(ERROR_REASONS)}")
-    lines = ["## Análise dos erros", "", "| motivo | casos |", "| --- | --- |"]
-    for reason in ERROR_REASONS:
-        ids = sorted(str(k) for k, v in data.items() if v == reason)
-        lines.append(f"| {reason} | {len(ids)}{': ' + ', '.join(ids) if ids else ''} |")
+        raise ValueError(f"formato inválido em {path}: esperado id -> {{motivo, justificativa}}")
+    entries: dict[str, tuple[str, str]] = {}
+    for key, value in data.items():
+        case_id = str(key)
+        if case_id not in case_ids:
+            raise ValueError(f"id fora dos casos da rodada em {path}: {case_id}")
+        if not isinstance(value, dict):
+            raise ValueError(f"{case_id} em {path}: esperado {{motivo, justificativa}}")
+        reason, note = value.get("motivo"), value.get("justificativa")
+        if reason not in ERROR_REASON_PRECEDENCE:
+            raise ValueError(
+                f"{case_id} em {path}: motivo inválido {reason!r}; "
+                f"válidos: {list(ERROR_REASON_PRECEDENCE)}"
+            )
+        if not isinstance(note, str) or not note.strip():
+            raise ValueError(f"{case_id} em {path}: justificativa obrigatória")
+        if "\n" in note or "\r" in note:
+            raise ValueError(f"{case_id} em {path}: justificativa deve ter uma linha só")
+        entries[case_id] = (reason, note.strip())
+    return entries
+
+
+def _error_section(path: Path, case_ids: Sequence[str]) -> list[str]:
+    entries = _error_entries(path, case_ids)
+    lines = [
+        "## Análise dos erros",
+        "",
+        "Regra: quando mais de um motivo se aplica, vale o primeiro desta ordem: "
+        + " > ".join(ERROR_REASON_PRECEDENCE)
+        + ".",
+        "",
+        "| motivo | casos |",
+        "| --- | --- |",
+    ]
+    for reason in ERROR_REASON_PRECEDENCE:
+        count = sum(1 for r, _ in entries.values() if r == reason)
+        lines.append(f"| {reason} | {count} |")
+    lines += ["", "| caso | motivo | justificativa |", "| --- | --- | --- |"]
+    for case_id in sorted(entries):
+        reason, note = entries[case_id]
+        lines.append(f"| {case_id} | {reason} | {note.replace('|', chr(92) + '|')} |")
     return [*lines, ""]
 
 
+def _sensitivity_section(summary: RealSummary, repos: Sequence[str]) -> list[str]:
+    if summary.sensitivity is None:
+        return []
+    return [
+        "## Sensibilidade: sem repositórios presentes no dev",
+        "",
+        "| conjunto | arquivo no topo |",
+        "| --- | --- |",
+        f"| sem repositórios do dev | {_fmt(summary.sensitivity)} |",
+        "",
+        f"Repositórios excluídos: {', '.join(repos) if repos else 'nenhum'}.",
+        "",
+        f"Casos excluídos ({len(summary.sensitivity_excluded)}): "
+        f"{', '.join(summary.sensitivity_excluded) or 'nenhum'}.",
+        "",
+    ]
+
+
+def _traceability_section(summary: RealSummary) -> list[str]:
+    def counts(data: dict[str, int]) -> list[str]:
+        return [f"- {name}: {n}" for name, n in data.items()] or [f"- {_UNKNOWN}"]
+
+    return [
+        "## Rastreabilidade",
+        "",
+        f"Rodada: de {summary.started_at.isoformat()} a {summary.updated_at.isoformat()}.",
+        "",
+        "Respostas por provedor:",
+        "",
+        *counts(summary.by_provider),
+        "",
+        "Respostas por modelo:",
+        "",
+        *counts(summary.by_model),
+        "",
+    ]
+
+
 def render_real_report(
-    summary: RealSummary, *, baselines: dict[str, Path], error_analysis: Path | None
+    summary: RealSummary,
+    *,
+    baselines: dict[str, Path],
+    error_analysis: Path | None,
+    sensitivity_repos: Sequence[str] = (),
 ) -> str:
     """Relatório em PT-BR; `baselines` mapeia o rótulo ao `results.json` de referência."""
     lines = ["# Relatório de falhas reais", "", "## Geral", ""]
@@ -212,6 +338,8 @@ def render_real_report(
     lines += _table("tipo", {str(k): v for k, v in summary.by_fix_kind.items()})
     lines += ["", "## Por dificuldade", ""]
     lines += _table("dificuldade", {str(k): v for k, v in summary.by_difficulty.items()})
+    lines += ["", "## Lint e não lint", ""]
+    lines += _table("grupo", summary.by_lint)
     lines += [
         "",
         f'\\* n pequeno; sem conclusão (n < {SMALL_N}). "-" indica que nenhum caso se aplica.',
@@ -240,6 +368,8 @@ def render_real_report(
         *[f"- {i}" for i in summary.truncated],
         "",
     ]
+    lines += _sensitivity_section(summary, sensitivity_repos)
+    lines += _traceability_section(summary)
     if error_analysis is not None and error_analysis.is_file():
-        lines += _error_section(error_analysis)
+        lines += _error_section(error_analysis, summary.case_ids)
     return "\n".join(lines) + "\n"

@@ -257,3 +257,21 @@ def test_paid_model_is_refused_before_any_http(tmp_path: Path, mode: str) -> Non
     client, _, _ = _make(tmp_path, _fail, mode=mode)
     with pytest.raises(ValueError, match=":free"):
         client.complete(_req(model="openai/gpt-4o"), allow_fallback=False, max_attempts=1)
+
+
+def test_provider_is_parsed_and_propagated_to_record_and_recording(tmp_path: Path) -> None:
+    body = {**OK_BODY, "provider": "Chutes"}
+    client, store, _ = _make(tmp_path, lambda r: httpx.Response(200, json=body))
+    result = client.complete(_req(), allow_fallback=False, max_attempts=1)
+    assert result.response is not None and result.response.provider == "Chutes"
+    assert result.records[0].provider == "Chutes"
+    replay, _, _ = _make(tmp_path, _fail, mode="replay", api_key=None)
+    again = replay.complete(_req(), allow_fallback=False, max_attempts=1)
+    assert again.response is not None and again.response.provider == "Chutes"
+    assert again.records[0].provider == "Chutes"
+
+
+def test_missing_provider_is_none(tmp_path: Path) -> None:
+    client, _, _ = _make(tmp_path, _ok)
+    result = client.complete(_req(), allow_fallback=False, max_attempts=1)
+    assert result.response is not None and result.response.provider is None

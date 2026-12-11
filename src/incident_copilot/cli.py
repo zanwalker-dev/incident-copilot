@@ -16,7 +16,7 @@ from incident_copilot.diagnosis.graph import diagnose
 from incident_copilot.evals.cases import FailureCase, load_case, load_cases
 from incident_copilot.evals.report import render_report, summarize
 from incident_copilot.evals.runner import RunResults, run_dir, run_eval
-from incident_copilot.lca.cases import import_cases, load_real_cases
+from incident_copilot.lca.cases import import_cases, load_real_cases, repos_shared_with_dev
 from incident_copilot.lca.dataset import (
     DatasetIntegrityError,
     cache_path,
@@ -304,7 +304,7 @@ def lca_eval_command(
     selected = _real_cases(split, pin, cache, root)
     if split == "test":
         try:
-            check_frozen(settings, [c.id for c in selected], frozen)
+            check_frozen(settings, [c.id for c in selected], frozen, pin_path=pin)
         except NotFrozenError as exc:
             typer.echo(f"error: rodada de teste recusada: {exc}", err=True)
             raise typer.Exit(2) from exc
@@ -329,9 +329,9 @@ def lca_report_command(
         list[str] | None,
         typer.Option("--baseline", help="NOME=CAMINHO de um results.json de referência."),
     ] = None,
-    error_analysis: Annotated[Path, typer.Option(help="YAML id -> motivo (opcional).")] = Path(
-        "evals/real/error_analysis.yaml"
-    ),
+    error_analysis: Annotated[
+        Path, typer.Option(help="YAML id -> {motivo, justificativa} (opcional).")
+    ] = Path("evals/real/error_analysis.yaml"),
     pin: PinOption = Path("evals/real/dataset.yaml"),
     cache: CacheOption = None,
     root: RealRootOption = Path("evals/real"),
@@ -355,10 +355,22 @@ def lca_report_command(
         raise typer.Exit(2)
     results = RunResults.model_validate_json(results_path.read_text(encoding="utf-8"))
     try:
+        shared_repos: list[str] = []
+        shared_ids: frozenset[str] = frozenset()
+        if split == "test":
+            shared_repos, shared_ids = repos_shared_with_dev(root)
         summary = summarize_real(
-            results, selected, line_tolerance=settings.diagnosis.line_tolerance
+            results,
+            selected,
+            line_tolerance=settings.diagnosis.line_tolerance,
+            sensitivity_exclude=shared_ids,
         )
-        text = render_real_report(summary, baselines=baselines, error_analysis=error_analysis)
+        text = render_real_report(
+            summary,
+            baselines=baselines,
+            error_analysis=error_analysis,
+            sensitivity_repos=shared_repos,
+        )
     except (OSError, ValueError) as exc:
         typer.echo(f"error: {exc}", err=True)
         raise typer.Exit(2) from exc

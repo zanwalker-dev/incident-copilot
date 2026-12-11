@@ -4,15 +4,22 @@ from pathlib import Path
 import pyarrow as pa  # type: ignore[import-untyped]
 import pyarrow.parquet as pq  # type: ignore[import-untyped]
 import pytest
+import yaml
 from typer.testing import CliRunner
 
 from incident_copilot.cli import app
 from incident_copilot.diagnosis.graph import DiagnosisResult, DiagnosisStatus
 from incident_copilot.evals.cases import FailureCase, RealInfo, Truth, TruthFile
 from incident_copilot.evals.runner import CaseRecord, RunResults
-from incident_copilot.lca.cases import import_cases
+from incident_copilot.lca.cases import import_cases, repos_shared_with_dev
 from incident_copilot.lca.dataset import LcaRow, LcaStep, cache_path, load_pin
-from incident_copilot.lca.report import render_real_report, summarize_real, wilson
+from incident_copilot.lca.report import (
+    ERROR_REASON_PRECEDENCE,
+    render_real_report,
+    summarize_real,
+    wilson,
+)
+from incident_copilot.llm.types import CallRecord
 from incident_copilot.models import Category, Diagnosis, Evidence, FileRef
 
 NOW = datetime(2026, 12, 11, tzinfo=UTC)
@@ -155,18 +162,112 @@ def test_empty_cell_shows_dash() -> None:
     assert "| - |" in text
 
 
-def test_error_analysis_validates_reasons(tmp_path: Path) -> None:
+def _analysis(tmp_path: Path, text: str) -> Path:
+    path = tmp_path / "e.yaml"
+    path.write_text(text, encoding="utf-8")
+    return path
+
+
+def test_error_analysis_renders_counts_and_one_line_per_case(tmp_path: Path) -> None:
+    cases = [make_case(1), make_case(2)]
+    summary = summarize_real(run([hit(c) for c in cases]), cases)
+    good = _analysis(
+        tmp_path,
+        "lca-1: {motivo: log_cortado, justificativa: o log perdeu o meio}\n"
+        "lca-2: {motivo: outro, justificativa: caso a | b}\n",
+    )
+    text = render_real_report(summary, baselines={}, error_analysis=good)
+    assert "| log_cortado | 1 |" in text
+    assert "| lca-1 | log_cortado | o log perdeu o meio |" in text
+    assert "quando mais de um motivo se aplica, vale o primeiro desta ordem" in text
+    assert ERROR_REASON_PRECEDENCE == (
+        "saida_invalida",
+        "log_cortado",
+        "correcao_fora_do_codigo",
+        "causa_fora_do_log",
+        "arquivo_do_traceback",
+        "outro",
+    )
+
+
+@pytest.mark.parametrize(
+    "body",
+    [
+        "lca-1: {motivo: inventado, justificativa: x}\n",
+        "lca-1: {motivo: outro, justificativa: ''}\n",
+        'lca-1: {motivo: outro, justificativa: "a\\nb"}\n',
+        "lca-1: {motivo: outro}\n",
+        "lca-1: outro\n",
+        "lca-9: {motivo: outro, justificativa: x}\n",
+    ],
+)
+def test_error_analysis_rejects_invalid(tmp_path: Path, body: str) -> None:
     cases = [make_case(1)]
     summary = summarize_real(run([hit(cases[0])]), cases)
-    good = tmp_path / "e.yaml"
-    good.write_text("lca-1: log_cortado\n")
-    assert "log_cortado | 1: lca-1" in render_real_report(
-        summary, baselines={}, error_analysis=good
-    )
-    bad = tmp_path / "bad.yaml"
-    bad.write_text("lca-1: inventado\n")
     with pytest.raises(ValueError):
-        render_real_report(summary, baselines={}, error_analysis=bad)
+        render_real_report(summary, baselines={}, error_analysis=_analysis(tmp_path, body))
+
+
+def test_by_lint_slice() -> None:
+    cases = [make_case(1), make_case(2, label="fora_da_taxonomia"), make_case(3, label="unlabeled")]
+    lint = cases[0].__class__(
+        **{
+            **cases[0].__dict__,
+            "truth": Truth(
+                id="lca-1", category=Category.LINT, files=[TruthFile(path="a.py", lines=(10, 12))]
+            ),
+        }
+    )
+    cases[0] = lint
+    summary = summarize_real(run([hit(c) for c in cases]), cases)
+    assert summary.by_lint["lint"]["top_file"].n == 1
+    assert summary.by_lint["não lint"]["top_file"].n == 2
+    text = render_real_report(summary, baselines={}, error_analysis=None)
+    assert "## Lint e não lint" in text
+
+
+def test_sensitivity_excludes_shared_repos() -> None:
+    cases = [make_case(i) for i in range(1, 5)]
+    records = [hit(c) for c in cases[:3]]
+    summary = summarize_real(run(records), cases, sensitivity_exclude=frozenset({"lca-1", "lca-9"}))
+    assert summary.sensitivity is not None
+    assert summary.sensitivity.n == 3 and summary.sensitivity.k == 2
+    assert summary.sensitivity_excluded == ["lca-1"]
+    text = render_real_report(summary, baselines={}, error_analysis=None, sensitivity_repos=["o/r"])
+    assert "Sensibilidade: sem repositórios presentes no dev" in text
+    assert "o/r" in text and "lca-1" in text
+    empty = summarize_real(run(records), cases)
+    assert empty.sensitivity is None
+    assert "Sensibilidade" not in render_real_report(empty, baselines={}, error_analysis=None)
+
+
+def test_traceability_counts_providers_and_models() -> None:
+    cases = [make_case(1), make_case(2), make_case(3)]
+    records = [hit(c) for c in cases]
+    for rec, provider in zip(records, ["Chutes", None, "Chutes"], strict=True):
+        assert rec.result is not None
+        rec.result.call_records.append(
+            CallRecord(model="m:free", status="replayed", latency_ms=0.0, at=NOW, provider=provider)
+        )
+    summary = summarize_real(run(records), cases)
+    assert summary.by_provider == {"Chutes": 2, "desconhecido": 1}
+    assert summary.by_model == {"m:free": 3}
+    text = render_real_report(summary, baselines={}, error_analysis=None)
+    assert "## Rastreabilidade" in text
+    assert "2026-12-11" in text and "Chutes: 2" in text and "desconhecido: 1" in text
+
+
+def test_repos_shared_with_dev(tmp_path: Path) -> None:
+    import_cases(rows3(), tmp_path)
+    split = tmp_path / "split.yaml"
+    data = yaml.safe_load(split.read_text(encoding="utf-8"))
+    data["assignment"] = {"lca-1": "dev", "lca-2": "test", "lca-3": "test"}
+    split.write_text(yaml.safe_dump(data), encoding="utf-8")
+    src = tmp_path / "cases" / "lca-2" / "source.yaml"
+    src.write_text(src.read_text(encoding="utf-8").replace("o2", "o1").replace("r2", "r1"))
+    repos, ids = repos_shared_with_dev(tmp_path)
+    assert repos == ["o1/r1"]
+    assert ids == frozenset({"lca-2"})
 
 
 def test_cli_test_split_refuses_without_freeze(tmp_path: Path) -> None:

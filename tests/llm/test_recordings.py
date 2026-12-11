@@ -92,3 +92,21 @@ def test_iter_requests_skips_files_without_request(tmp_path: Path) -> None:
     with_body = RecordingStore(tmp_path)
     with_body.put(make_request(user="b"), make_response())
     assert [r.messages[-1].content for r in with_body.iter_requests()] == ["b"]
+
+
+def test_recording_has_recorded_at_and_same_key(tmp_path: Path) -> None:
+    store = RecordingStore(tmp_path)
+    path = store.put(make_request(), make_response().model_copy(update={"provider": "P"}))
+    data = json.loads(path.read_text(encoding="utf-8"))
+    assert data["recorded_at"].endswith("+00:00")
+    assert data["response"]["provider"] == "P"
+    assert path.name == f"{request_key(make_request())}.json"
+
+
+def test_old_recording_without_provider_still_reads(tmp_path: Path) -> None:
+    path = tmp_path / f"{request_key(make_request())}.json"
+    path.write_text(
+        json.dumps({"response": {"model": "m", "content": "c", "usage": None}}), encoding="utf-8"
+    )
+    got = RecordingStore(tmp_path).get(make_request())
+    assert got is not None and got.provider is None
