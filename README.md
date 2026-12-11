@@ -95,6 +95,14 @@ Ressalvas:
 - Com n=20, a incerteza é de cerca de ±10 pontos percentuais.
 - A latência vem de uma única rodada em modo `record`. Casos respondidos a partir de gravação não têm latência real e ficam fora de p50/p95 (no relatório, f001 aparece como `n/d (replay)`, por isso a latência foi medida em 19 de 20 casos).
 
+## Avaliação em falhas reais
+
+Fonte: dataset [`JetBrains-Research/lca-ci-builds-repair`](https://huggingface.co/datasets/JetBrains-Research/lca-ci-builds-repair), revisão fixa [`ebf12dad7a97c3c0cdc38705403d8bc8ddde47dc`](https://huggingface.co/datasets/JetBrains-Research/lca-ci-builds-repair/tree/ebf12dad7a97c3c0cdc38705403d8bc8ddde47dc).
+
+Licença: "All the data is collected from repositories published under permissive licenses (MIT, Apache-2.0, BSD-3-Clause, and BSD-2-Clause). The datapoints can be removed upon request." O card não declara licença própria nos metadados. Os dados são usados com atribuição a essa fonte, e pedidos de remoção são atendidos pelo contato `lca@jetbrains.com`, conforme o card.
+
+Resultados: a serem publicados após a rodada de teste.
+
 ## Limites
 
 Não há usuários reais nem operação em produção. As falhas usadas nos testes vêm de uma aplicação de demonstração com falhas plantadas e de bases públicas de falhas de CI.

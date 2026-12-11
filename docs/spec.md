@@ -35,7 +35,7 @@ As chamadas usam modelos gratuitos via OpenRouter, aceitando perda de qualidade.
 | Avaliação não cabe em um dia | Rodar em lotes, retomando de onde parou |
 | Modelos gratuitos mudam ou saem do ar | Modelo definido por configuração, com fallback |
 | Resultados precisam ser comparáveis | Fixar o modelo nos evals, sem o roteador aleatório de modelos gratuitos |
-| Alguns provedores podem treinar com os prompts | Usar apenas código e logs sintéticos |
+| Alguns provedores podem treinar com os prompts | Usar apenas dados sintéticos ou públicos com licença permissiva; nunca privados |
 | Embeddings gastariam cota | Modelo de embeddings rodando localmente |
 | FinOps sem fatura | Medir tokens e estimar quanto custaria em um modelo pago |
 
