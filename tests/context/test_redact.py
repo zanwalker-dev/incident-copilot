@@ -104,3 +104,24 @@ def test_m2_keeps_rest_of_line() -> None:
 def test_mask_personal(raw: str, expected: str) -> None:
     assert mask_personal(raw) == expected
     assert mask_personal(expected) == expected
+
+
+@pytest.mark.parametrize(
+    "raw",
+    ["npm i lodash@4.17.21", "dep pkg@1.2.3 ok", "pull image@sha256:abc", "a@b.c"],
+)
+def test_mask_personal_keeps_package_specifiers(raw: str) -> None:
+    assert mask_personal(raw) == raw
+
+
+@pytest.mark.parametrize(
+    ("raw", "expected"),
+    [
+        ("C:\\\\Users\\\\carol\\\\x.py", "C:\\\\Users\\\\[USER]\\\\x.py"),
+        ("C:/Users/carol/x", "C:/Users/[USER]/x"),
+        ("c:\\users\\carol\\x", "c:\\users\\[USER]\\x"),
+    ],
+)
+def test_mask_personal_windows_forms(raw: str, expected: str) -> None:
+    assert mask_personal(raw) == expected
+    assert mask_personal(expected) == expected
