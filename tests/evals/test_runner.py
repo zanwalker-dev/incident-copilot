@@ -7,6 +7,7 @@ import pytest
 from incident_copilot.config import Settings, load_settings
 from incident_copilot.diagnosis.prompts import PROMPT_VERSION
 from incident_copilot.evals.cases import FailureCase, load_case
+from incident_copilot.evals.report import summarize
 from incident_copilot.evals.runner import RunResults, config_hash, run_dir, run_eval
 from incident_copilot.llm.fake import FakeLLM
 from incident_copilot.llm.limits import DailyLimitReached
@@ -147,3 +148,17 @@ def test_fallback_disabled_in_eval(tmp_path: Path) -> None:
 
     _run(_cases(tmp_path, 1), Spy(), tmp_path)
     assert seen == [False]
+
+
+def test_llm_error_result_is_recorded_as_error_and_retried(tmp_path: Path) -> None:
+    cases = _cases(tmp_path, 2)
+    first = _run(cases, FakeLLM([_json(), None]), tmp_path)
+    record = first.cases[cases[1].id]
+    assert record.status == "error"
+    assert record.result is not None
+    assert record.error == record.result.reason
+    assert summarize(first, cases, SETTINGS.eval).verdict == "incomplete"
+    llm = FakeLLM([_json()])
+    second = _run(cases, llm, tmp_path)
+    assert len(llm.requests) == 1
+    assert second.cases[cases[1].id].status == "done"

@@ -11,7 +11,7 @@ from typing import Any, Literal
 from pydantic import BaseModel
 
 from incident_copilot.config import Settings
-from incident_copilot.diagnosis.graph import DiagnosisResult, diagnose
+from incident_copilot.diagnosis.graph import DiagnosisResult, DiagnosisStatus, diagnose
 from incident_copilot.diagnosis.prompts import PROMPT_VERSION
 from incident_copilot.evals.cases import FailureCase
 from incident_copilot.evals.scoring import CaseScore, score_case
@@ -71,6 +71,15 @@ def _write_atomic(path: Path, results: RunResults) -> None:
     os.replace(tmp, path)
 
 
+def _is_llm_failure(result: DiagnosisResult) -> bool:
+    """Indica falha de infraestrutura do LLM (e não uma resposta ruim do modelo)."""
+    if result.status == DiagnosisStatus.LLM_ERROR:
+        return True
+    return result.status == DiagnosisStatus.BUDGET_EXHAUSTED and any(
+        r.status == "error" for r in result.call_records
+    )
+
+
 def run_eval(
     cases: Sequence[FailureCase],
     *,
@@ -108,6 +117,13 @@ def run_eval(
             continue
         try:
             result = diagnose(case.log, case.diff, llm=llm, settings=settings, allow_fallback=False)
+            if _is_llm_failure(result):
+                # Falha de LLM não é resultado do modelo: guarda como erro para a retomada refazer.
+                results.cases[case.id] = CaseRecord(
+                    case_id=case.id, status="error", result=result, error=result.reason
+                )
+                save()
+                continue
             score = score_case(case, result, line_tolerance=settings.diagnosis.line_tolerance)
             results.cases[case.id] = CaseRecord(
                 case_id=case.id, status="done", result=result, score=score
