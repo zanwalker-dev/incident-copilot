@@ -86,4 +86,4 @@ Registro de riscos, dúvidas e desvios. Cada item tem status `aberto`, `resolvid
 ### C10 — Trava do congelamento e reprodução
 - **Tipo:** risco
 - **Descrição:** depois de qualquer mudança em `src/`, a trava recusa `lca eval --split test` em qualquer modo, inclusive replay. A reprodução da rodada fica garantida por `tests/e2e/test_real_replay.py` (replay das pontuações, relatório publicado idêntico ao regenerado e análise de erros completa). Está planejada uma branch de acompanhamento para isentar o modo replay da trava.
-- **Status:** aberto
+- **Status:** resolvido em `fix/isenta-replay-trava`. Em replay, a árvore `src/` não é conferida; configuração e revisão do dataset continuam travadas.

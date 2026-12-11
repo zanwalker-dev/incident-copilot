@@ -56,6 +56,17 @@ def write_freeze(
     path.write_text(yaml.safe_dump(data, sort_keys=False), encoding="utf-8")
 
 
+def _check_src(data: dict[str, object], git: GitRunner) -> None:
+    if git(["status", "--porcelain", "--", "src/"]).strip():
+        raise NotFrozenError("src/ tem alterações não commitadas; commite e congele de novo")
+    tree = _src_tree(git)
+    if data.get("src_tree") != tree:
+        raise NotFrozenError(
+            f"a árvore src/ mudou depois do congelamento (congelada {data.get('src_tree')}, "
+            f"atual {tree})"
+        )
+
+
 def check_frozen(
     settings: Settings,
     test_ids: Sequence[str],
@@ -63,8 +74,14 @@ def check_frozen(
     *,
     git: GitRunner = run_git,
     pin_path: Path = DEFAULT_PIN_PATH,
+    check_src: bool = True,
 ) -> None:
-    """Levanta `NotFrozenError` se faltar o congelamento ou se algo divergir dele."""
+    """Levanta `NotFrozenError` se faltar o congelamento ou se algo divergir dele.
+
+    Com `check_src=False` (modo replay), a árvore `src/` não é conferida: o replay só lê
+    as respostas gravadas, e uma mudança de código que altere o contexto troca a chave da
+    requisição e falha com `ReplayMiss`. Configuração e revisão do dataset seguem travadas.
+    """
     if not path.is_file():
         raise NotFrozenError(f"configuração não congelada: {path} não existe")
     data = yaml.safe_load(path.read_text(encoding="utf-8"))
@@ -76,14 +93,8 @@ def check_frozen(
         raise NotFrozenError(
             f"a configuração mudou depois do congelamento (congelado {frozen}, atual {current})"
         )
-    if git(["status", "--porcelain", "--", "src/"]).strip():
-        raise NotFrozenError("src/ tem alterações não commitadas; commite e congele de novo")
-    tree = _src_tree(git)
-    if data.get("src_tree") != tree:
-        raise NotFrozenError(
-            f"a árvore src/ mudou depois do congelamento (congelada {data.get('src_tree')}, "
-            f"atual {tree})"
-        )
+    if check_src:
+        _check_src(data, git)
     revision = load_pin(pin_path).revision
     if data.get("dataset_revision") != revision:
         raise NotFrozenError(

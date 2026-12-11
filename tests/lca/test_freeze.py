@@ -103,3 +103,20 @@ def test_real_config_differs_only_in_three_keys() -> None:
         }
     )
     assert normalized == main
+
+
+def test_check_frozen_without_src_check_ignores_src_but_not_config_or_dataset(
+    tmp_path: Path,
+) -> None:
+    """Em replay, mudanças em src/ não bloqueiam; configuração e dataset continuam travados."""
+    path, settings = _frozen(tmp_path)
+    dirty = fake_git(tree="tree2", status=" M src/x.py\n")
+    check_frozen(settings, ["a"], path, git=dirty, pin_path=PIN, check_src=False)
+    with pytest.raises(NotFrozenError):
+        check_frozen(settings, ["a", "b"], path, git=dirty, pin_path=PIN, check_src=False)
+    other_pin = tmp_path / "dataset.yaml"
+    pin = yaml.safe_load(PIN.read_text(encoding="utf-8"))
+    pin["revision"] = "0" * 40
+    other_pin.write_text(yaml.safe_dump(pin), encoding="utf-8")
+    with pytest.raises(NotFrozenError, match="dataset"):
+        check_frozen(settings, ["a"], path, git=dirty, pin_path=other_pin, check_src=False)

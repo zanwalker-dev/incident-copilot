@@ -13,6 +13,7 @@ from incident_copilot.evals.cases import FailureCase, RealInfo, Truth, TruthFile
 from incident_copilot.evals.runner import CaseRecord, RunResults
 from incident_copilot.lca.cases import import_cases, repos_shared_with_dev
 from incident_copilot.lca.dataset import LcaRow, LcaStep, cache_path, load_pin
+from incident_copilot.lca.freeze import NotFrozenError
 from incident_copilot.lca.report import (
     ERROR_REASON_PRECEDENCE,
     render_real_report,
@@ -289,3 +290,34 @@ def test_cli_test_split_refuses_without_freeze(tmp_path: Path) -> None:
     )  # fmt: skip
     assert result.exit_code == 2
     assert "congelada" in result.output
+
+
+@pytest.mark.parametrize(("mode", "check_src"), [("replay", False), ("record", True)])
+def test_cli_test_split_checks_src_only_outside_replay(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, mode: str, check_src: bool
+) -> None:
+    out = tmp_path / "real"
+    import_cases(rows3(), out)
+    pin = ROOT / "evals" / "real" / "dataset.yaml"
+    cache = tmp_path / "cache"
+    parquet = cache_path(load_pin(pin), cache)
+    parquet.parent.mkdir(parents=True)
+    pq.write_table(pa.Table.from_pylist([r.model_dump() for r in rows3()]), parquet)
+    seen: dict[str, object] = {}
+
+    def fake_check(*args: object, **kwargs: object) -> None:
+        seen.update(kwargs)
+        raise NotFrozenError("parada do teste")
+
+    monkeypatch.setattr("incident_copilot.cli.check_frozen", fake_check)
+    result = CliRunner().invoke(
+        app,
+        [
+            "lca", "eval", "--split", "test", "--mode", mode,
+            "--pin", str(pin), "--cache", str(cache), "--root", str(out),
+            "--reports", str(tmp_path / "r"), "--frozen", str(tmp_path / "f.yaml"),
+            "--config", str(ROOT / "incident-copilot.real.toml"),
+        ],
+    )  # fmt: skip
+    assert result.exit_code == 2
+    assert seen["check_src"] is check_src

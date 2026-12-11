@@ -75,7 +75,7 @@ uv run incident-copilot lca report --split test \
 uv run incident-copilot lca report --split dev --error-analysis /caminho/inexistente
 ```
 
-`lca eval --split test` se recusa a rodar a menos que a configuração (hash), a árvore `src/` e a revisão do dataset batam com `evals/real/frozen.yaml`. `lca report --split dev` precisa de `--error-analysis` apontando para um arquivo sem ids de teste ou para um caminho inexistente; o padrão (`evals/real/error_analysis.yaml`) lista casos de teste.
+`lca eval --split test` se recusa a rodar a menos que a configuração (hash), a árvore `src/` e a revisão do dataset batam com `evals/real/frozen.yaml`. Em `--mode replay`, a árvore `src/` não é conferida. O replay só lê as respostas gravadas, e uma mudança de código que altere o contexto falha com gravação ausente. Assim, a rodada publicada continua reproduzível pela CLI depois de mudanças no código. `lca report --split dev` precisa de `--error-analysis` apontando para um arquivo sem ids de teste ou para um caminho inexistente; o padrão (`evals/real/error_analysis.yaml`) lista casos de teste.
 
 ### Cota e retomada
 

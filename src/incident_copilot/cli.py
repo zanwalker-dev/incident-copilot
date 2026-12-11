@@ -304,7 +304,13 @@ def lca_eval_command(
     selected = _real_cases(split, pin, cache, root)
     if split == "test":
         try:
-            check_frozen(settings, [c.id for c in selected], frozen, pin_path=pin)
+            check_frozen(
+                settings,
+                [c.id for c in selected],
+                frozen,
+                pin_path=pin,
+                check_src=settings.llm.mode != "replay",
+            )
         except NotFrozenError as exc:
             typer.echo(f"error: rodada de teste recusada: {exc}", err=True)
             raise typer.Exit(2) from exc
