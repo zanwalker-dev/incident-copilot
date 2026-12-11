@@ -26,7 +26,7 @@ uv run incident-copilot --version
 uv run ruff check && uv run ruff format --check && uv run mypy && uv run pytest
 ```
 
-Os testes rodam sem rede (`--disable-socket`) e em modo `replay`.
+Os testes unitários rodam sem rede (`--disable-socket`) e nunca chamam um LLM. O CI baixa o dataset público de revisão fixa, com cache, antes dos testes.
 
 ## Uso
 

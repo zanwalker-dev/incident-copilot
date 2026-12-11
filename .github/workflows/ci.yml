@@ -9,6 +9,7 @@ permissions:
 
 env:
   INCIDENT_COPILOT_LLM_MODE: replay
+  INCIDENT_COPILOT_REQUIRE_LCA: "1"
 
 jobs:
   check:
@@ -20,4 +21,12 @@ jobs:
       - run: uv run ruff check
       - run: uv run ruff format --check
       - run: uv run mypy
+      - name: Define o diretório do cache do dataset
+        run: echo "INCIDENT_COPILOT_LCA_CACHE=$HOME/.cache/incident-copilot/lca" >> "$GITHUB_ENV"
+      - uses: actions/cache@v4
+        with:
+          path: ~/.cache/incident-copilot/lca
+          key: lca-ebf12da-0b690ed6
+      - name: Baixa o dataset de revisão fixa (único passo com rede além do uv sync)
+        run: uv run incident-copilot lca fetch
       - run: uv run pytest
