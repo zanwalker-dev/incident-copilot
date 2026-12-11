@@ -15,6 +15,8 @@ ANSI_PATTERN = re.compile(r"\x1b\[[0-9;]*[A-Za-z]")
 
 MAX_LINE_CHARS = 4_000
 LINE_KEEP_CHARS = 2_000
+LINE_WINDOW_EXTRA = 500
+_NO_SPACE_TRIM = 64
 
 
 @dataclass(frozen=True)
@@ -28,17 +30,48 @@ class AssembledLog:
     shortened_lines: int = 0
 
 
+def _mask(text: str) -> str:
+    return mask_personal(mask_secrets(text))
+
+
+def _drop_partial_word(text: str, *, at_end: bool) -> str:
+    """Remove a palavra parcial na borda do corte.
+
+    Sem nenhum espaço no trecho (linha sem palavras), remove só `_NO_SPACE_TRIM`
+    caracteres da borda, em vez de descartar tudo.
+    """
+    stripped = re.sub(r"\S+$" if at_end else r"^\S+", "", text)
+    if stripped.strip():
+        return stripped
+    return text[:-_NO_SPACE_TRIM] if at_end else text[_NO_SPACE_TRIM:]
+
+
+def _shorten_line(line: str) -> str:
+    """Encurta uma linha gigante mascarando antes de cortar.
+
+    Mascara uma janela maior que a parte mantida, corta o texto já mascarado e
+    descarta a palavra parcial na borda interna, para que nenhum pedaço de
+    segredo cortado ao meio escape da máscara. O N da marca é aproximado: conta
+    os caracteres originais não representados na saída.
+    """
+    window = LINE_KEEP_CHARS + LINE_WINDOW_EXTRA
+    head = _mask(line[:window])
+    if len(head) > LINE_KEEP_CHARS:
+        head = _drop_partial_word(head[:LINE_KEEP_CHARS], at_end=True)
+    tail = _mask(line[-window:])
+    if len(tail) > LINE_KEEP_CHARS:
+        tail = _drop_partial_word(tail[-LINE_KEEP_CHARS:], at_end=False)
+    removed = max(len(line) - len(head) - len(tail), 0)
+    return f"{head} [... {removed} caracteres omitidos na importação ...] {tail}"
+
+
 def _shorten_long_lines(text: str) -> tuple[str, int]:
-    """Encurta linhas gigantes antes da máscara (que é quadrática nelas)."""
+    """Encurta linhas gigantes antes da máscara geral (que é quadrática nelas)."""
     shortened = 0
     out: list[str] = []
     for line in text.split("\n"):
         if len(line) > MAX_LINE_CHARS:
-            removed = len(line) - 2 * LINE_KEEP_CHARS
-            line = (
-                f"{line[:LINE_KEEP_CHARS]} [... {removed} caracteres omitidos "
-                f"na importação ...] {line[-LINE_KEEP_CHARS:]}"
-            )
+            line = _shorten_line(line)
             shortened += 1
         out.append(line)
     return "\n".join(out), shortened
@@ -91,7 +124,7 @@ def assemble_log(row: LcaRow, *, cap_bytes: int = LOG_CAP_BYTES) -> AssembledLog
     text = "\n".join(parts)
     text = ANSI_PATTERN.sub("", text)
     text, shortened = _shorten_long_lines(text)
-    text = mask_personal(mask_secrets(text))
+    text = _mask(text)
 
     total = len(text.encode("utf-8"))
     if total <= cap_bytes:

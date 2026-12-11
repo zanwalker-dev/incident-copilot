@@ -105,3 +105,50 @@ def test_normal_lines_not_shortened() -> None:
     result = assemble_log(make_row([("Build", "a" * 3_000)]))
     assert result.shortened_lines == 0
     assert result.truncated is False
+
+
+_TOKEN = "ghp_" + "A1b2C3d4E5" * 3 + "Zq"
+_SECRETS = [
+    (_TOKEN, ["A1b2C3d4E5", "ghp_A1b2"]),
+    ("password=hunter2xyz", ["hunter2", "xyz"]),
+    ("alice.smith@example.com", ["alice", "smith", "example"]),
+]
+
+
+def _line_with(secret: str, start: int) -> str:
+    filler = "word " * 2_000
+    return filler[:start] + secret + " " + filler[: 8_000 - start - len(secret)]
+
+
+def test_secret_straddling_head_cut_is_masked() -> None:
+    for secret, fragments in _SECRETS:
+        for offset in (5, 12, len(secret) // 2):
+            line = _line_with(secret, 2_000 - offset)
+            text = assemble_log(make_row([("Build", line)])).text
+            for fragment in fragments:
+                assert fragment not in text, (secret, offset, fragment)
+
+
+def test_secret_straddling_tail_cut_is_masked() -> None:
+    for secret, fragments in _SECRETS:
+        for offset in (5, 12, len(secret) // 2):
+            body = "word " * 2_000
+            n = len(body)
+            # coloca o segredo para que o corte do fim caia dentro dele
+            line = (
+                body[: n - 2_000 - (len(secret) - offset)]
+                + secret
+                + " "
+                + body[: 2_000 - offset - 1]
+            )
+            text = assemble_log(make_row([("Build", line)])).text
+            for fragment in fragments:
+                assert fragment not in text, (secret, offset, fragment)
+
+
+def test_masking_is_idempotent_on_masked_text() -> None:
+    from incident_copilot.context.redact import mask_personal, mask_secrets
+
+    sample = "token " + _TOKEN + " mail alice.smith@example.com password=hunter2xyz"
+    once = mask_personal(mask_secrets(sample))
+    assert mask_personal(mask_secrets(once)) == once
