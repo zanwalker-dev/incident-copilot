@@ -1,3 +1,4 @@
+from incident_copilot.context.redact import mask_secrets
 from incident_copilot.lca.assemble import (
     LOG_CAP_BYTES,
     assemble_log,
@@ -69,15 +70,6 @@ def test_metadata_never_added() -> None:
         assert value not in text
 
 
-def test_single_huge_line_keeps_both_ends() -> None:
-    line = "INICIO" + "x" * 3_000_000 + "FIM"
-    result = assemble_log(make_row([("Build", line)]))
-    assert result.truncated is True
-    assert "INICIO" in result.text
-    assert "FIM" in result.text
-    assert len(result.text.encode()) <= LOG_CAP_BYTES + 200
-
-
 def test_huge_line_bytes_slice_when_cap_is_small() -> None:
     row = make_row([("Build", "ERROR\n" + "y" * 3_900 + "FIM")])
     result = assemble_log(row, cap_bytes=1_000)
@@ -93,62 +85,44 @@ def test_tail_nonempty_when_last_line_exceeds_tail_budget() -> None:
     assert result.text.endswith("FIM")
 
 
-def test_long_line_shortened_before_masking_and_fast() -> None:
-    result = assemble_log(make_row([("Build", "a" * 200_000)]))
-    assert result.shortened_lines == 1
-    assert result.truncated is True
-    assert "caracteres omitidos na importação" in result.text
-    assert len(result.text) < 5_000
+_TOKEN = "ghp_" + "A1b2C3d4E5" * 3 + "A1b2C3"
+_PASSWORD = "password=hunter2xyz"
+_EMAIL = "alice.smith@example.com"
 
 
-def test_normal_lines_not_shortened() -> None:
+def test_token_fixture_is_really_masked() -> None:
+    assert len(_TOKEN) == 40
+    assert _TOKEN not in mask_secrets(_TOKEN)
+    assert "A1b2C3d4E5" not in mask_secrets(_TOKEN)
+
+
+def test_long_line_omitted_whole_with_secrets_inside() -> None:
+    for position in (0, 1_990, 2_010, 3_990, 5_000):
+        line = "w " * 3_000
+        line = line[:position] + f" {_TOKEN} {_PASSWORD} {_EMAIL} " + line[position:]
+        row = make_row([("Build", f"antes ERRO\n{line}\ndepois {_EMAIL}")])
+        result = assemble_log(row)
+        for fragment in ("ghp_", "A1b2C3", "hunter2", "xyz", "alice", "smith", "example"):
+            assert fragment not in result.text, (position, fragment)
+        assert f"[linha de {len(line)} caracteres omitida na importação]" in result.text
+        assert "antes ERRO" in result.text
+        assert "depois [EMAIL]" in result.text
+        assert result.omitted_lines == 1
+        assert result.truncated is True
+
+
+def test_normal_line_kept() -> None:
     result = assemble_log(make_row([("Build", "a" * 3_000)]))
-    assert result.shortened_lines == 0
+    assert result.omitted_lines == 0
     assert result.truncated is False
+    assert "a" * 3_000 in result.text
 
 
-_TOKEN = "ghp_" + "A1b2C3d4E5" * 3 + "Zq"
-_SECRETS = [
-    (_TOKEN, ["A1b2C3d4E5", "ghp_A1b2"]),
-    ("password=hunter2xyz", ["hunter2", "xyz"]),
-    ("alice.smith@example.com", ["alice", "smith", "example"]),
-]
-
-
-def _line_with(secret: str, start: int) -> str:
-    filler = "word " * 2_000
-    return filler[:start] + secret + " " + filler[: 8_000 - start - len(secret)]
-
-
-def test_secret_straddling_head_cut_is_masked() -> None:
-    for secret, fragments in _SECRETS:
-        for offset in (5, 12, len(secret) // 2):
-            line = _line_with(secret, 2_000 - offset)
-            text = assemble_log(make_row([("Build", line)])).text
-            for fragment in fragments:
-                assert fragment not in text, (secret, offset, fragment)
-
-
-def test_secret_straddling_tail_cut_is_masked() -> None:
-    for secret, fragments in _SECRETS:
-        for offset in (5, 12, len(secret) // 2):
-            body = "word " * 2_000
-            n = len(body)
-            # coloca o segredo para que o corte do fim caia dentro dele
-            line = (
-                body[: n - 2_000 - (len(secret) - offset)]
-                + secret
-                + " "
-                + body[: 2_000 - offset - 1]
-            )
-            text = assemble_log(make_row([("Build", line)])).text
-            for fragment in fragments:
-                assert fragment not in text, (secret, offset, fragment)
-
-
-def test_masking_is_idempotent_on_masked_text() -> None:
-    from incident_copilot.context.redact import mask_personal, mask_secrets
-
-    sample = "token " + _TOKEN + " mail alice.smith@example.com password=hunter2xyz"
-    once = mask_personal(mask_secrets(sample))
-    assert mask_personal(mask_secrets(once)) == once
+def test_three_mb_single_line_becomes_marker() -> None:
+    line = "INICIO" + "x" * 3_000_000 + "FIM"
+    result = assemble_log(make_row([("Build", line)]))
+    assert result.text == (
+        f"Failed step: Build\n[linha de {len(line)} caracteres omitida na importação]"
+    )
+    assert result.truncated is True
+    assert result.omitted_bytes == 0
