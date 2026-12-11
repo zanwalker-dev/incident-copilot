@@ -120,9 +120,7 @@ def test_record_mode_without_key_exits_2(
     assert not isinstance(result.exception, ValueError)
 
 
-def test_collect_missing_program_exits_2(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
-) -> None:
+def test_collect_missing_program_exits_2(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     def boom(**_: object) -> Path:
         raise FileNotFoundError(2, "No such file", "gh")
 

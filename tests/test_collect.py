@@ -20,7 +20,11 @@ NOW = datetime(2026, 12, 10, 12, 0, tzinfo=UTC)
 class FakeRunner:
     def __init__(self, runs: list[dict[str, object]] | None = None, head_sha: str = BRANCH_SHA):
         self.calls: list[list[str]] = []
-        self.runs = [{"databaseId": 77, "conclusion": "failure", "headSha": head_sha}] if runs is None else runs
+        self.runs = (
+            [{"databaseId": 77, "conclusion": "failure", "headSha": head_sha}]
+            if runs is None
+            else runs
+        )
 
     def __call__(self, cmd: object) -> str:
         args = list(cmd)  # type: ignore[call-overload]
