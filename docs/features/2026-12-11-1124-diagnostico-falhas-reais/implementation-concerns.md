@@ -37,3 +37,23 @@ Registro de riscos, dúvidas e desvios. Cada item tem status `aberto`, `resolvid
 - **Divisão:** 20 casos em dev e 48 em teste. O único repositório com casos dos dois lados é o `encode/starlette`.
 - **Tabela:** `rotulos-revisao.md`.
 - **Status:** registrado
+
+### C04 — Fase dev: ponto de partida e iteração 1 (prompt v5)
+- **Tipo:** registro
+- **Ponto de partida (v4, 20 casos dev, só log):**
+  - arquivo no topo: 95% (19/20);
+  - linha próxima: 65% (13/20);
+  - categoria: 100% (19/19);
+  - evidência válida: 100%;
+  - saída inválida: 0%.
+  - Relatório: `reports/real/73afa92d46e1-…/`.
+  - A primeira rodada parou duas vezes por HTTP 429 do provedor e foi retomada.
+- **Erros de linha (só dev):**
+  - 4 dos 7 são casos em que a correção fica longe do ponto que o log aponta (lca-86, lca-98, lca-145, lca-143). Um ajuste de prompt não resolve isso sem olhar o caso.
+  - Em lca-22 o log mostra `arquivo:linha`, mas o modelo deixou a linha vazia. O prompt mandava tirar a linha só do marcador `L<n>` do diff, que não existe na condição só log.
+- **Mudança (v5):** o prompt passa a pedir a linha a partir de uma referência `arquivo:linha` no log ou do marcador do diff, e a deixar a linha vazia só quando nenhum dos dois mostrar uma. A mudança tem teste sintético próprio.
+- **Resultado (v5):** números idênticos ao v4 (95% / 65% / 100%). Em lca-22 o modelo continua sem linha.
+  - Relatório: `reports/real/cf4af49bedf1-…/`.
+- **Decisão:** encerrar a fase dev após 1 iteração. Pelo plano, ela para quando não há melhora clara. Os erros que restam são estruturais e ficam para a análise de erros.
+  - O v5 fica, porque corrige uma instrução errada para a condição só log e não piora o dev.
+- **Status:** registrado

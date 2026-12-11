@@ -1,0 +1,13 @@
+{
+  "model": "meta/muse-ember-1.1:free",
+  "request_key": "97b1928d15673ae949a6f32d01f17c84e91465852c0e59db88291b032885036f",
+  "response": {
+    "content": "{\"category\": \"test_assertion\", \"root_cause\": \"TestIOStreamCheckHostname.test_no_match expected a WARNING log matching '.*alert bad certificate' via ExpectLog, but no such log was emitted on Windows, causing ExpectLog.__exit__ to raise 'did not get expected log message'. With an empty diff, this suggests a platform/SSL alert logging difference or flaky test expectation rather than a change in the diff.\", \"suspected_files\": [{\"path\": \"tornado/test/iostream_test.py\", \"line_start\": 1200, \"line_end\": 1200}], \"evidence\": [{\"source\": \"log\", \"quote\": \"ERROR: test_no_match (tornado.test.iostream_test.TestIOStreamCheckHostname.test_no_match)\", \"line\": 20}, {\"source\": \"log\", \"quote\": \"with ExpectLog(gen_log, \\\".*alert bad certificate\\\", level=logging.WARNING):\", \"line\": 33}, {\"source\": \"log\", \"quote\": \"Exception: did not get expected log message\", \"line\": 36}, {\"source\": \"log\", \"quote\": \"FAILED (errors=1, skipped=105)\", \"line\": 41}], \"confidence\": 0.75, \"needs_human\": true}",
+    "from_recording": false,
+    "model": "meta/muse-ember-1.1:free",
+    "usage": {
+      "completion_tokens": 1641,
+      "prompt_tokens": 5005
+    }
+  }
+}

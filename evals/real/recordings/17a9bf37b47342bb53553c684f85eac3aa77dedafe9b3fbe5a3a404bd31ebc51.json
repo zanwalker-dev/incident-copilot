@@ -1,0 +1,13 @@
+{
+  "model": "meta/muse-ember-1.1:free",
+  "request_key": "17a9bf37b47342bb53553c684f85eac3aa77dedafe9b3fbe5a3a404bd31ebc51",
+  "response": {
+    "content": "{\"category\": \"lint\", \"root_cause\": \"Pylint reports unused variables 'out' and 'err' in Dhcpcd.dhcp_discovery at cloudinit/net/dhcp.py:575, and black would reformat tests/unittests/net/test_dhcp.py, causing both tox lint environments to fail.\", \"suspected_files\": [{\"path\": \"cloudinit/net/dhcp.py\", \"line_start\": 575, \"line_end\": 575}, {\"path\": \"tests/unittests/net/test_dhcp.py\", \"line_start\": null, \"line_end\": null}], \"evidence\": [{\"source\": \"log\", \"quote\": \"cloudinit/net/dhcp.py:575: [W0612(unused-variable), Dhcpcd.dhcp_discovery] Unused variable 'out'\", \"line\": 11}, {\"source\": \"log\", \"quote\": \"cloudinit/net/dhcp.py:575: [W0612(unused-variable), Dhcpcd.dhcp_discovery] Unused variable 'err'\", \"line\": 12}, {\"source\": \"log\", \"quote\": \"would reformat tests/unittests/net/test_dhcp.py\", \"line\": 36}], \"confidence\": 0.9, \"needs_human\": false}",
+    "from_recording": false,
+    "model": "meta/muse-ember-1.1:free",
+    "usage": {
+      "completion_tokens": 1198,
+      "prompt_tokens": 3590
+    }
+  }
+}

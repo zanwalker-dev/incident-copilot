@@ -1,0 +1,13 @@
+{
+  "model": "meta/muse-ember-1.1:free",
+  "request_key": "d9b241fe52d5f5525caa65f2cb193e0ccba17c8d2db3aa45537e1df2725787ba",
+  "response": {
+    "content": "{\"category\": \"test_assertion\", \"confidence\": 0.92, \"evidence\": [{\"line\": 36, \"quote\": \"AttributeError: 'has_calls' is not a valid assertion. Use a spec for the mock if 'has_calls' is meant to be an attribute.\", \"source\": \"log\"}, {\"line\": 21, \"quote\": \"self = <AsyncMock name='mock.put' id='139960759547520'>, name = 'has_calls'\", \"source\": \"log\"}, {\"line\": 132, \"quote\": \"FAILED tests/test_websockets.py::test_ws_frame_put_message_into_queue[0] - At...\", \"source\": \"log\"}], \"needs_human\": false, \"root_cause\": \"test_ws_frame_put_message_into_queue accesses the invalid mock assertion attribute 'has_calls' on the AsyncMock for chunks_queue.put (mock.put). Python 3.12 unittest.mock rejects 'has_calls' via its deny list, raising AttributeError instead of performing a valid assertion such as assert_awaited/assert_called.\", \"suspected_files\": [{\"line_end\": null, \"line_start\": null, \"path\": \"tests/test_websockets.py\"}]}",
+    "from_recording": false,
+    "model": "meta/muse-ember-1.1:free",
+    "usage": {
+      "completion_tokens": 1536,
+      "prompt_tokens": 7811
+    }
+  }
+}

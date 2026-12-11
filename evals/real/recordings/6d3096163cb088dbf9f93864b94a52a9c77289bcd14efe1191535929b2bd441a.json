@@ -1,0 +1,13 @@
+{
+  "model": "meta/muse-ember-1.1:free",
+  "request_key": "6d3096163cb088dbf9f93864b94a52a9c77289bcd14efe1191535929b2bd441a",
+  "response": {
+    "content": "{\"category\": \"test_assertion\", \"root_cause\": \"test_ws_frame_put_message_into_queue accesses 'has_calls' on the AsyncMock for chunks_queue.put (mock.put); 'has_calls' is not a valid Mock assertion (correct is assert_has_calls) and Python 3.12 unittest.mock raises AttributeError for deny-listed assertion-like attributes.\", \"suspected_files\": [{\"path\": \"tests/test_websockets.py\", \"line_start\": null, \"line_end\": null}], \"evidence\": [{\"source\": \"log\", \"quote\": \"AttributeError: 'has_calls' is not a valid assertion. Use a spec for the mock if 'has_calls' is meant to be an attribute.\", \"line\": 4}, {\"source\": \"log\", \"quote\": \"self = <AsyncMock name='mock.put' id='139960759547520'>, name = 'has_calls'\", \"line\": 21}, {\"source\": \"log\", \"quote\": \"FAILED tests/test_websockets.py::test_ws_frame_put_message_into_queue[0] - At...\", \"line\": 132}], \"confidence\": 0.85, \"needs_human\": false}",
+    "from_recording": false,
+    "model": "meta/muse-ember-1.1:free",
+    "usage": {
+      "completion_tokens": 2045,
+      "prompt_tokens": 8088
+    }
+  }
+}

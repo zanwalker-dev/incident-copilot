@@ -1,0 +1,13 @@
+{
+  "model": "meta/muse-ember-1.1:free",
+  "request_key": "34025415ba7886c30145ee87b6f06bec9d6c38fa260e2a15a2328495f90b2939",
+  "response": {
+    "content": "{\"category\": \"lint\", \"root_cause\": \"flake8 E501 failures: lines 749 and 756 in import_export/admin.py exceed the 88-character limit (96 and 98 characters).\", \"suspected_files\": [{\"path\": \"import_export/admin.py\", \"line_start\": 749, \"line_end\": 749}, {\"path\": \"import_export/admin.py\", \"line_start\": 756, \"line_end\": 756}], \"evidence\": [{\"source\": \"log\", \"quote\": \"flake8...................................................................Failed\", \"line\": 34}, {\"source\": \"log\", \"quote\": \"import_export/admin.py:749:89: E501 line too long (96 > 88 characters)\", \"line\": 38}, {\"source\": \"log\", \"quote\": \"import_export/admin.py:756:89: E501 line too long (98 > 88 characters)\", \"line\": 39}], \"confidence\": 0.98, \"needs_human\": false}",
+    "from_recording": false,
+    "model": "meta/muse-ember-1.1:free",
+    "usage": {
+      "completion_tokens": 642,
+      "prompt_tokens": 2071
+    }
+  }
+}

@@ -1,0 +1,1389 @@
+{
+  "config_hash": "73afa92d46e1",
+  "model": "meta/muse-ember-1.1:free",
+  "config": {
+    "model": "meta/muse-ember-1.1:free",
+    "prompt_version": "v4",
+    "temperature": 0.0,
+    "max_tokens": 4000,
+    "supports_json_schema": true,
+    "diagnosis": {
+      "max_calls_per_failure": 3,
+      "context_token_budget": 6000,
+      "min_quote_chars": 12,
+      "line_tolerance": 5,
+      "include_diff": false
+    },
+    "case_ids": [
+      "lca-126",
+      "lca-143",
+      "lca-145",
+      "lca-169",
+      "lca-22",
+      "lca-23",
+      "lca-24",
+      "lca-25",
+      "lca-26",
+      "lca-27",
+      "lca-29",
+      "lca-82",
+      "lca-83",
+      "lca-84",
+      "lca-85",
+      "lca-86",
+      "lca-87",
+      "lca-89",
+      "lca-96",
+      "lca-98"
+    ]
+  },
+  "started_at": "2026-12-11T17:32:17.730110Z",
+  "updated_at": "2026-12-11T17:34:58.930481Z",
+  "cases": {
+    "lca-126": {
+      "case_id": "lca-126",
+      "status": "done",
+      "result": {
+        "diagnosis": {
+          "category": "lint",
+          "root_cause": "Sphinx docs build with -W fails because the Document docstring in retriever.py contains an unmatched inline emphasis start-string, raising a SphinxWarning treated as an error.",
+          "suspected_files": [
+            {
+              "path": "packages/google-ai-generativelanguage/google/ai/generativelanguage_v1beta/types/retriever.py",
+              "line_start": null,
+              "line_end": null
+            }
+          ],
+          "evidence": [
+            {
+              "source": "log",
+              "quote": "docstring of google.ai.generativelanguage_v1beta.types.retriever.Document:6:Inline emphasis start-string without end-string.",
+              "line": 42
+            },
+            {
+              "source": "log",
+              "quote": "nox > Command sphinx-build -W -T -N -b html -d docs/_build/doctrees/ docs/ docs/_build/html/ failed with exit code 2",
+              "line": 46
+            }
+          ],
+          "confidence": 0.8,
+          "needs_human": false
+        },
+        "verified": true,
+        "status": "ok",
+        "reason": null,
+        "calls": 1,
+        "call_records": [
+          {
+            "model": "meta/muse-ember-1.1:free",
+            "status": "ok",
+            "prompt_tokens": 3327,
+            "completion_tokens": 1998,
+            "latency_ms": 11249.90441603586,
+            "error": null,
+            "at": "2026-12-11T17:32:29.004219Z"
+          }
+        ],
+        "context_tokens": 2139
+      },
+      "score": {
+        "case_id": "lca-126",
+        "status": "ok",
+        "category_ok": null,
+        "top_file_ok": true,
+        "any_file_ok": true,
+        "line_near": false,
+        "evidence_valid": true,
+        "calls": 1,
+        "prompt_tokens": 3327,
+        "completion_tokens": 1998,
+        "latency_ms": 11249.90441603586
+      },
+      "error": null
+    },
+    "lca-143": {
+      "case_id": "lca-143",
+      "status": "done",
+      "result": {
+        "diagnosis": {
+          "category": "test_assertion",
+          "root_cause": "Mounted routes and sub-applications consistently return 404 instead of matching, e.g. /users, /http/inner, /sub, /mount/home and /second_app, indicating Mount/Router path matching is broken; the provided diff is empty so the specific change cannot be pinpointed from the context.",
+          "suspected_files": [
+            {
+              "path": "starlette/routing.py",
+              "line_start": null,
+              "line_end": null
+            }
+          ],
+          "evidence": [
+            {
+              "source": "log",
+              "quote": "assert 404 == 200",
+              "line": 8
+            },
+            {
+              "source": "log",
+              "quote": "tests/test_applications.py:169: AssertionError",
+              "line": 11
+            },
+            {
+              "source": "log",
+              "quote": "app = Mount(\"/http\", app=inner_app)",
+              "line": 151
+            },
+            {
+              "source": "log",
+              "quote": "Failed: DID NOT RAISE <class 'Exception'>",
+              "line": 177
+            },
+            {
+              "source": "log",
+              "quote": "24 failed, 747 passed, 2 xfailed in 26.24s",
+              "line": 507
+            }
+          ],
+          "confidence": 0.5,
+          "needs_human": true
+        },
+        "verified": true,
+        "status": "ok",
+        "reason": null,
+        "calls": 1,
+        "call_records": [
+          {
+            "model": "meta/muse-ember-1.1:free",
+            "status": "ok",
+            "prompt_tokens": 7670,
+            "completion_tokens": 2808,
+            "latency_ms": 16542.802958982065,
+            "error": null,
+            "at": "2026-12-11T17:32:45.605689Z"
+          }
+        ],
+        "context_tokens": 5980
+      },
+      "score": {
+        "case_id": "lca-143",
+        "status": "ok",
+        "category_ok": true,
+        "top_file_ok": true,
+        "any_file_ok": true,
+        "line_near": false,
+        "evidence_valid": true,
+        "calls": 1,
+        "prompt_tokens": 7670,
+        "completion_tokens": 2808,
+        "latency_ms": 16542.802958982065
+      },
+      "error": null
+    },
+    "lca-145": {
+      "case_id": "lca-145",
+      "status": "done",
+      "result": {
+        "diagnosis": {
+          "category": "test_assertion",
+          "root_cause": "WebSocket handshake is rejected with 404 and the connection is closed without a valid HTTP response/status line, so the websockets client raises EOFError: line without CRLF / connection closed while reading HTTP status line and InvalidMessage: did not receive a valid HTTP response in test_server_reject_connection_with_missing_body and test_server_multiple_websocket_http_response_start_events. The diff is empty, so whether this is a server rejection-handling regression, changed test expectation, or dependency behavior needs human investigation.",
+          "suspected_files": [
+            {
+              "path": "uvicorn/protocols/websockets/websockets_impl.py",
+              "line_start": 317,
+              "line_end": 317
+            }
+          ],
+          "evidence": [
+            {
+              "source": "log",
+              "quote": "test_server_reject_connection_with_missing_body[websockets-h11]",
+              "line": 15
+            },
+            {
+              "source": "log",
+              "quote": "connection rejected (404 Not Found)",
+              "line": 5
+            },
+            {
+              "source": "log",
+              "quote": "EOFError: line without CRLF",
+              "line": 67
+            },
+            {
+              "source": "log",
+              "quote": "websockets.exceptions.InvalidMessage: did not receive a valid HTTP response",
+              "line": 145
+            },
+            {
+              "source": "log",
+              "quote": "6 failed, 559 passed in 66.08s (0:01:06)",
+              "line": 462
+            }
+          ],
+          "confidence": 0.45,
+          "needs_human": true
+        },
+        "verified": true,
+        "status": "ok",
+        "reason": null,
+        "calls": 1,
+        "call_records": [
+          {
+            "model": "meta/muse-ember-1.1:free",
+            "status": "ok",
+            "prompt_tokens": 7695,
+            "completion_tokens": 1635,
+            "latency_ms": 9845.744665944949,
+            "error": null,
+            "at": "2026-12-11T17:32:55.542427Z"
+          }
+        ],
+        "context_tokens": 5988
+      },
+      "score": {
+        "case_id": "lca-145",
+        "status": "ok",
+        "category_ok": true,
+        "top_file_ok": true,
+        "any_file_ok": true,
+        "line_near": false,
+        "evidence_valid": true,
+        "calls": 1,
+        "prompt_tokens": 7695,
+        "completion_tokens": 1635,
+        "latency_ms": 9845.744665944949
+      },
+      "error": null
+    },
+    "lca-169": {
+      "case_id": "lca-169",
+      "status": "done",
+      "result": {
+        "diagnosis": {
+          "category": "lint",
+          "root_cause": "Pylint lint check C0401 wrong-spelling-in-comment failed due to misspelling 'redunant' instead of 'redundant' in a comment at pylint/checkers/nested_min_max.py:70, causing the pre-commit pylint hook to fail.",
+          "suspected_files": [
+            {
+              "path": "pylint/checkers/nested_min_max.py",
+              "line_start": 70,
+              "line_end": 70
+            }
+          ],
+          "evidence": [
+            {
+              "source": "log",
+              "quote": "pylint/checkers/nested_min_max.py:70:0: C0401: Wrong spelling of a word 'redunant' in a comment:",
+              "line": 36
+            },
+            {
+              "source": "log",
+              "quote": "# Meaning, redunant call only if parent max call has more than 1 arg.",
+              "line": 37
+            },
+            {
+              "source": "log",
+              "quote": "Did you mean: ''redundant' or 'redundancy''? (wrong-spelling-in-comment)",
+              "line": 39
+            }
+          ],
+          "confidence": 0.98,
+          "needs_human": false
+        },
+        "verified": true,
+        "status": "ok",
+        "reason": null,
+        "calls": 1,
+        "call_records": [
+          {
+            "model": "meta/muse-ember-1.1:free",
+            "status": "ok",
+            "prompt_tokens": 1832,
+            "completion_tokens": 1319,
+            "latency_ms": 3488.2021250668913,
+            "error": null,
+            "at": "2026-12-11T17:32:59.066208Z"
+          }
+        ],
+        "context_tokens": 702
+      },
+      "score": {
+        "case_id": "lca-169",
+        "status": "ok",
+        "category_ok": true,
+        "top_file_ok": true,
+        "any_file_ok": true,
+        "line_near": true,
+        "evidence_valid": true,
+        "calls": 1,
+        "prompt_tokens": 1832,
+        "completion_tokens": 1319,
+        "latency_ms": 3488.2021250668913
+      },
+      "error": null
+    },
+    "lca-22": {
+      "case_id": "lca-22",
+      "status": "done",
+      "result": {
+        "diagnosis": {
+          "category": "test_assertion",
+          "root_cause": "test_ws_frame_put_message_into_queue accesses 'has_calls' on the AsyncMock for chunks_queue.put (mock.put); 'has_calls' is not a valid Mock assertion (correct is assert_has_calls) and Python 3.12 unittest.mock raises AttributeError for deny-listed assertion-like attributes.",
+          "suspected_files": [
+            {
+              "path": "tests/test_websockets.py",
+              "line_start": null,
+              "line_end": null
+            }
+          ],
+          "evidence": [
+            {
+              "source": "log",
+              "quote": "AttributeError: 'has_calls' is not a valid assertion. Use a spec for the mock if 'has_calls' is meant to be an attribute.",
+              "line": 4
+            },
+            {
+              "source": "log",
+              "quote": "self = <AsyncMock name='mock.put' id='139960759547520'>, name = 'has_calls'",
+              "line": 21
+            },
+            {
+              "source": "log",
+              "quote": "FAILED tests/test_websockets.py::test_ws_frame_put_message_into_queue[0] - At...",
+              "line": 132
+            }
+          ],
+          "confidence": 0.85,
+          "needs_human": false
+        },
+        "verified": true,
+        "status": "ok",
+        "reason": null,
+        "calls": 1,
+        "call_records": [
+          {
+            "model": "meta/muse-ember-1.1:free",
+            "status": "ok",
+            "prompt_tokens": 8088,
+            "completion_tokens": 2045,
+            "latency_ms": 10015.112458029762,
+            "error": null,
+            "at": "2026-12-11T17:33:09.178803Z"
+          }
+        ],
+        "context_tokens": 5990
+      },
+      "score": {
+        "case_id": "lca-22",
+        "status": "ok",
+        "category_ok": true,
+        "top_file_ok": true,
+        "any_file_ok": true,
+        "line_near": false,
+        "evidence_valid": true,
+        "calls": 1,
+        "prompt_tokens": 8088,
+        "completion_tokens": 2045,
+        "latency_ms": 10015.112458029762
+      },
+      "error": null
+    },
+    "lca-23": {
+      "case_id": "lca-23",
+      "status": "done",
+      "result": {
+        "diagnosis": {
+          "category": "test_assertion",
+          "root_cause": "TestIOStreamCheckHostname.test_no_match expected a WARNING log matching '.*alert bad certificate' via ExpectLog, but no such log was emitted on Windows, causing ExpectLog.__exit__ to raise 'did not get expected log message'. With an empty diff, this suggests a platform/SSL alert logging difference or flaky test expectation rather than a change in the diff.",
+          "suspected_files": [
+            {
+              "path": "tornado/test/iostream_test.py",
+              "line_start": 1200,
+              "line_end": 1200
+            }
+          ],
+          "evidence": [
+            {
+              "source": "log",
+              "quote": "ERROR: test_no_match (tornado.test.iostream_test.TestIOStreamCheckHostname.test_no_match)",
+              "line": 20
+            },
+            {
+              "source": "log",
+              "quote": "with ExpectLog(gen_log, \".*alert bad certificate\", level=logging.WARNING):",
+              "line": 33
+            },
+            {
+              "source": "log",
+              "quote": "Exception: did not get expected log message",
+              "line": 36
+            },
+            {
+              "source": "log",
+              "quote": "FAILED (errors=1, skipped=105)",
+              "line": 41
+            }
+          ],
+          "confidence": 0.75,
+          "needs_human": true
+        },
+        "verified": true,
+        "status": "ok",
+        "reason": null,
+        "calls": 1,
+        "call_records": [
+          {
+            "model": "meta/muse-ember-1.1:free",
+            "status": "ok",
+            "prompt_tokens": 5005,
+            "completion_tokens": 1641,
+            "latency_ms": 8134.090999956243,
+            "error": null,
+            "at": "2026-12-11T17:33:17.355609Z"
+          }
+        ],
+        "context_tokens": 2735
+      },
+      "score": {
+        "case_id": "lca-23",
+        "status": "ok",
+        "category_ok": true,
+        "top_file_ok": true,
+        "any_file_ok": true,
+        "line_near": true,
+        "evidence_valid": true,
+        "calls": 1,
+        "prompt_tokens": 5005,
+        "completion_tokens": 1641,
+        "latency_ms": 8134.090999956243
+      },
+      "error": null
+    },
+    "lca-24": {
+      "case_id": "lca-24",
+      "status": "done",
+      "result": {
+        "diagnosis": {
+          "category": "lint",
+          "root_cause": "Ruff F401: `typing.Optional` imported but unused in tests/unittests/sources/test_wsl.py at line 10, causing the ruff tox environment to fail.",
+          "suspected_files": [
+            {
+              "path": "tests/unittests/sources/test_wsl.py",
+              "line_start": 10,
+              "line_end": 10
+            }
+          ],
+          "evidence": [
+            {
+              "source": "log",
+              "quote": "tests/unittests/sources/test_wsl.py:10:20: F401 [*] `typing.Optional` imported but unused",
+              "line": 15
+            }
+          ],
+          "confidence": 0.98,
+          "needs_human": false
+        },
+        "verified": true,
+        "status": "ok",
+        "reason": null,
+        "calls": 1,
+        "call_records": [
+          {
+            "model": "meta/muse-ember-1.1:free",
+            "status": "ok",
+            "prompt_tokens": 1864,
+            "completion_tokens": 711,
+            "latency_ms": 3482.3323329910636,
+            "error": null,
+            "at": "2026-12-11T17:33:20.877925Z"
+          }
+        ],
+        "context_tokens": 454
+      },
+      "score": {
+        "case_id": "lca-24",
+        "status": "ok",
+        "category_ok": true,
+        "top_file_ok": true,
+        "any_file_ok": true,
+        "line_near": true,
+        "evidence_valid": true,
+        "calls": 1,
+        "prompt_tokens": 1864,
+        "completion_tokens": 711,
+        "latency_ms": 3482.3323329910636
+      },
+      "error": null
+    },
+    "lca-25": {
+      "case_id": "lca-25",
+      "status": "done",
+      "result": {
+        "diagnosis": {
+          "category": "lint",
+          "root_cause": "Pylint failed with E0213 (no-self-argument) and E1101 (no-member) in TestNetworkManagerActivatorBringUp.fake_isfile_no_nmconn in tests/unittests/test_net_activators.py at lines 329-330: the method is missing 'self' as its first argument, causing pylint to misinterpret its parameters.",
+          "suspected_files": [
+            {
+              "path": "tests/unittests/test_net_activators.py",
+              "line_start": 329,
+              "line_end": 330
+            }
+          ],
+          "evidence": [
+            {
+              "source": "log",
+              "quote": "tests/unittests/test_net_activators.py:329: [E0213(no-self-argument), TestNetworkManagerActivatorBringUp.fake_isfile_no_nmconn] Method should have \"self\" as first argument",
+              "line": 16
+            },
+            {
+              "source": "log",
+              "quote": "tests/unittests/test_net_activators.py:330: [E1101(no-member), TestNetworkManagerActivatorBringUp.fake_isfile_no_nmconn] Instance of 'TestNetworkManagerActivatorBringUp' has no 'endswith' member",
+              "line": 17
+            },
+            {
+              "source": "log",
+              "quote": "ERROR: InvocationError for command /home/runner/work/cloud-init/cloud-init/.tox/pylint/bin/python -m pylint cloudinit/ tests/ tools/ conftest.py setup.py (exited with code 2)",
+              "line": 22
+            }
+          ],
+          "confidence": 0.95,
+          "needs_human": false
+        },
+        "verified": true,
+        "status": "ok",
+        "reason": null,
+        "calls": 1,
+        "call_records": [
+          {
+            "model": "meta/muse-ember-1.1:free",
+            "status": "ok",
+            "prompt_tokens": 3037,
+            "completion_tokens": 1008,
+            "latency_ms": 4491.131374961697,
+            "error": null,
+            "at": "2026-12-11T17:33:25.419956Z"
+          }
+        ],
+        "context_tokens": 1102
+      },
+      "score": {
+        "case_id": "lca-25",
+        "status": "ok",
+        "category_ok": true,
+        "top_file_ok": true,
+        "any_file_ok": true,
+        "line_near": true,
+        "evidence_valid": true,
+        "calls": 1,
+        "prompt_tokens": 3037,
+        "completion_tokens": 1008,
+        "latency_ms": 4491.131374961697
+      },
+      "error": null
+    },
+    "lca-26": {
+      "case_id": "lca-26",
+      "status": "done",
+      "result": {
+        "diagnosis": {
+          "category": "lint",
+          "root_cause": "Pylint reports unused variables 'out' and 'err' in Dhcpcd.dhcp_discovery at cloudinit/net/dhcp.py:575, and black would reformat tests/unittests/net/test_dhcp.py, causing both tox lint environments to fail.",
+          "suspected_files": [
+            {
+              "path": "cloudinit/net/dhcp.py",
+              "line_start": 575,
+              "line_end": 575
+            },
+            {
+              "path": "tests/unittests/net/test_dhcp.py",
+              "line_start": null,
+              "line_end": null
+            }
+          ],
+          "evidence": [
+            {
+              "source": "log",
+              "quote": "cloudinit/net/dhcp.py:575: [W0612(unused-variable), Dhcpcd.dhcp_discovery] Unused variable 'out'",
+              "line": 11
+            },
+            {
+              "source": "log",
+              "quote": "cloudinit/net/dhcp.py:575: [W0612(unused-variable), Dhcpcd.dhcp_discovery] Unused variable 'err'",
+              "line": 12
+            },
+            {
+              "source": "log",
+              "quote": "would reformat tests/unittests/net/test_dhcp.py",
+              "line": 36
+            }
+          ],
+          "confidence": 0.9,
+          "needs_human": false
+        },
+        "verified": true,
+        "status": "ok",
+        "reason": null,
+        "calls": 1,
+        "call_records": [
+          {
+            "model": "meta/muse-ember-1.1:free",
+            "status": "ok",
+            "prompt_tokens": 3590,
+            "completion_tokens": 1198,
+            "latency_ms": 6426.865082932636,
+            "error": null,
+            "at": "2026-12-11T17:33:31.890556Z"
+          }
+        ],
+        "context_tokens": 1458
+      },
+      "score": {
+        "case_id": "lca-26",
+        "status": "ok",
+        "category_ok": true,
+        "top_file_ok": true,
+        "any_file_ok": true,
+        "line_near": true,
+        "evidence_valid": true,
+        "calls": 1,
+        "prompt_tokens": 3590,
+        "completion_tokens": 1198,
+        "latency_ms": 6426.865082932636
+      },
+      "error": null
+    },
+    "lca-27": {
+      "case_id": "lca-27",
+      "status": "done",
+      "result": {
+        "diagnosis": {
+          "category": "lint",
+          "root_cause": "Pylint W0235 useless-super-delegation in Dhcpcd.__init__ at cloudinit/net/dhcp.py:538 caused the pylint tox environment to fail.",
+          "suspected_files": [
+            {
+              "path": "cloudinit/net/dhcp.py",
+              "line_start": 538,
+              "line_end": 538
+            }
+          ],
+          "evidence": [
+            {
+              "source": "log",
+              "quote": "cloudinit/net/dhcp.py:538: [W0235(useless-super-delegation), Dhcpcd.__init__] Useless super delegation in method '__init__'",
+              "line": 16
+            },
+            {
+              "source": "log",
+              "quote": "ERROR: InvocationError for command /home/runner/work/cloud-init/cloud-init/.tox/pylint/bin/python -m pylint cloudinit/ tests/ tools/ conftest.py setup.py (exited with code 4)",
+              "line": 21
+            }
+          ],
+          "confidence": 0.98,
+          "needs_human": false
+        },
+        "verified": true,
+        "status": "ok",
+        "reason": null,
+        "calls": 1,
+        "call_records": [
+          {
+            "model": "meta/muse-ember-1.1:free",
+            "status": "ok",
+            "prompt_tokens": 2988,
+            "completion_tokens": 678,
+            "latency_ms": 4124.655749998055,
+            "error": null,
+            "at": "2026-12-11T17:33:51.774877Z"
+          }
+        ],
+        "context_tokens": 1045
+      },
+      "score": {
+        "case_id": "lca-27",
+        "status": "ok",
+        "category_ok": true,
+        "top_file_ok": true,
+        "any_file_ok": true,
+        "line_near": true,
+        "evidence_valid": true,
+        "calls": 1,
+        "prompt_tokens": 2988,
+        "completion_tokens": 678,
+        "latency_ms": 4124.655749998055
+      },
+      "error": null
+    },
+    "lca-29": {
+      "case_id": "lca-29",
+      "status": "done",
+      "result": {
+        "diagnosis": {
+          "category": "type_error",
+          "root_cause": "Lines 154 and 158 in cloudinit/distros/__init__.py use X | Y union syntax which requires Python 3.10, but mypy/pylint are configured for an earlier Python version. This causes mypy to report 'X | Y syntax for unions requires Python 3.10' and pylint to report unsupported-binary-operation for '|'. Replace with typing.Union or add future annotations / bump the configured Python version.",
+          "suspected_files": [
+            {
+              "path": "cloudinit/distros/__init__.py",
+              "line_start": 154,
+              "line_end": 158
+            }
+          ],
+          "evidence": [
+            {
+              "source": "log",
+              "quote": "cloudinit/distros/__init__.py:154: error: X | Y syntax for unions requires Python 3.10",
+              "line": 15
+            },
+            {
+              "source": "log",
+              "quote": "cloudinit/distros/__init__.py:158: error: X | Y syntax for unions requires Python 3.10",
+              "line": 16
+            },
+            {
+              "source": "log",
+              "quote": "cloudinit/distros/__init__.py:154: [E1131(unsupported-binary-operation), Distro] unsupported operand type(s) for |",
+              "line": 38
+            },
+            {
+              "source": "log",
+              "quote": "cloudinit/distros/__init__.py:158: [E1131(unsupported-binary-operation), Distro] unsupported operand type(s) for |",
+              "line": 39
+            }
+          ],
+          "confidence": 0.92,
+          "needs_human": false
+        },
+        "verified": true,
+        "status": "ok",
+        "reason": null,
+        "calls": 1,
+        "call_records": [
+          {
+            "model": "meta/muse-ember-1.1:free",
+            "status": "ok",
+            "prompt_tokens": 3895,
+            "completion_tokens": 1285,
+            "latency_ms": 6943.972458015196,
+            "error": null,
+            "at": "2026-12-11T17:33:58.747109Z"
+          }
+        ],
+        "context_tokens": 1646
+      },
+      "score": {
+        "case_id": "lca-29",
+        "status": "ok",
+        "category_ok": true,
+        "top_file_ok": true,
+        "any_file_ok": true,
+        "line_near": true,
+        "evidence_valid": true,
+        "calls": 1,
+        "prompt_tokens": 3895,
+        "completion_tokens": 1285,
+        "latency_ms": 6943.972458015196
+      },
+      "error": null
+    },
+    "lca-82": {
+      "case_id": "lca-82",
+      "status": "done",
+      "result": {
+        "diagnosis": {
+          "category": "lint",
+          "root_cause": "Black pre-commit hook reformatted tests/core/tests/test_admin_integration.py, splitting the assertNumQueries line, so pre-commit made changes and CI exited with code 1; the file needs to be committed in Black-formatted form.",
+          "suspected_files": [
+            {
+              "path": "tests/core/tests/test_admin_integration.py",
+              "line_start": 683,
+              "line_end": 685
+            }
+          ],
+          "evidence": [
+            {
+              "source": "log",
+              "quote": "- hook id: black",
+              "line": 12
+            },
+            {
+              "source": "log",
+              "quote": "reformatted tests/core/tests/test_admin_integration.py",
+              "line": 15
+            },
+            {
+              "source": "log",
+              "quote": "pre-commit hook(s) made changes.",
+              "line": 22
+            }
+          ],
+          "confidence": 0.97,
+          "needs_human": false
+        },
+        "verified": true,
+        "status": "ok",
+        "reason": null,
+        "calls": 1,
+        "call_records": [
+          {
+            "model": "meta/muse-ember-1.1:free",
+            "status": "ok",
+            "prompt_tokens": 1578,
+            "completion_tokens": 2146,
+            "latency_ms": 5985.517208930105,
+            "error": null,
+            "at": "2026-12-11T17:34:04.767492Z"
+          }
+        ],
+        "context_tokens": 600
+      },
+      "score": {
+        "case_id": "lca-82",
+        "status": "ok",
+        "category_ok": true,
+        "top_file_ok": true,
+        "any_file_ok": true,
+        "line_near": true,
+        "evidence_valid": true,
+        "calls": 1,
+        "prompt_tokens": 1578,
+        "completion_tokens": 2146,
+        "latency_ms": 5985.517208930105
+      },
+      "error": null
+    },
+    "lca-83": {
+      "case_id": "lca-83",
+      "status": "done",
+      "result": {
+        "diagnosis": {
+          "category": "lint",
+          "root_cause": "flake8 failed with F401 because 'copy.deepcopy' is imported but unused in test_resources.py line 4, causing pre-commit to exit with code 1.",
+          "suspected_files": [
+            {
+              "path": "tests/core/tests/test_resources/test_resources.py",
+              "line_start": 4,
+              "line_end": 4
+            }
+          ],
+          "evidence": [
+            {
+              "source": "log",
+              "quote": "tests/core/tests/test_resources/test_resources.py:4:1: F401 'copy.deepcopy' imported but unused",
+              "line": 39
+            }
+          ],
+          "confidence": 0.98,
+          "needs_human": false
+        },
+        "verified": true,
+        "status": "ok",
+        "reason": null,
+        "calls": 1,
+        "call_records": [
+          {
+            "model": "meta/muse-ember-1.1:free",
+            "status": "ok",
+            "prompt_tokens": 1716,
+            "completion_tokens": 760,
+            "latency_ms": 4401.557917008176,
+            "error": null,
+            "at": "2026-12-11T17:34:09.203015Z"
+          }
+        ],
+        "context_tokens": 575
+      },
+      "score": {
+        "case_id": "lca-83",
+        "status": "ok",
+        "category_ok": true,
+        "top_file_ok": true,
+        "any_file_ok": true,
+        "line_near": true,
+        "evidence_valid": true,
+        "calls": 1,
+        "prompt_tokens": 1716,
+        "completion_tokens": 760,
+        "latency_ms": 4401.557917008176
+      },
+      "error": null
+    },
+    "lca-84": {
+      "case_id": "lca-84",
+      "status": "done",
+      "result": {
+        "diagnosis": {
+          "category": "lint",
+          "root_cause": "flake8 lint failed with E501 line-too-long errors in import_export/admin.py at lines 749 and 756, exceeding the 88 character limit.",
+          "suspected_files": [
+            {
+              "path": "import_export/admin.py",
+              "line_start": 749,
+              "line_end": 749
+            },
+            {
+              "path": "import_export/admin.py",
+              "line_start": 756,
+              "line_end": 756
+            }
+          ],
+          "evidence": [
+            {
+              "source": "log",
+              "quote": "import_export/admin.py:749:89: E501 line too long (96 > 88 characters)",
+              "line": 38
+            },
+            {
+              "source": "log",
+              "quote": "import_export/admin.py:756:89: E501 line too long (98 > 88 characters)",
+              "line": 39
+            }
+          ],
+          "confidence": 0.98,
+          "needs_human": false
+        },
+        "verified": true,
+        "status": "ok",
+        "reason": null,
+        "calls": 1,
+        "call_records": [
+          {
+            "model": "meta/muse-ember-1.1:free",
+            "status": "ok",
+            "prompt_tokens": 1732,
+            "completion_tokens": 1009,
+            "latency_ms": 6725.8542500203475,
+            "error": null,
+            "at": "2026-12-11T17:34:15.964314Z"
+          }
+        ],
+        "context_tokens": 585
+      },
+      "score": {
+        "case_id": "lca-84",
+        "status": "ok",
+        "category_ok": true,
+        "top_file_ok": true,
+        "any_file_ok": true,
+        "line_near": true,
+        "evidence_valid": true,
+        "calls": 1,
+        "prompt_tokens": 1732,
+        "completion_tokens": 1009,
+        "latency_ms": 6725.8542500203475
+      },
+      "error": null
+    },
+    "lca-85": {
+      "case_id": "lca-85",
+      "status": "done",
+      "result": {
+        "diagnosis": {
+          "category": "lint",
+          "root_cause": "flake8 failed with E501 line too long at import_export/resources.py:1360 (101 > 88 characters)",
+          "suspected_files": [
+            {
+              "path": "import_export/resources.py",
+              "line_start": 1360,
+              "line_end": 1360
+            }
+          ],
+          "evidence": [
+            {
+              "source": "log",
+              "quote": "import_export/resources.py:1360:89: E501 line too long (101 > 88 characters)",
+              "line": 39
+            },
+            {
+              "source": "log",
+              "quote": "- hook id: flake8",
+              "line": 36
+            }
+          ],
+          "confidence": 0.98,
+          "needs_human": false
+        },
+        "verified": true,
+        "status": "ok",
+        "reason": null,
+        "calls": 1,
+        "call_records": [
+          {
+            "model": "meta/muse-ember-1.1:free",
+            "status": "ok",
+            "prompt_tokens": 2023,
+            "completion_tokens": 670,
+            "latency_ms": 4689.017875003628,
+            "error": null,
+            "at": "2026-12-11T17:34:20.694308Z"
+          }
+        ],
+        "context_tokens": 570
+      },
+      "score": {
+        "case_id": "lca-85",
+        "status": "ok",
+        "category_ok": true,
+        "top_file_ok": true,
+        "any_file_ok": true,
+        "line_near": true,
+        "evidence_valid": true,
+        "calls": 1,
+        "prompt_tokens": 2023,
+        "completion_tokens": 670,
+        "latency_ms": 4689.017875003628
+      },
+      "error": null
+    },
+    "lca-86": {
+      "case_id": "lca-86",
+      "status": "done",
+      "result": {
+        "diagnosis": {
+          "category": "lint",
+          "root_cause": "flake8 F401: 'copy.deepcopy' imported but unused in tests/core/tests/test_resources/test_resources.py at line 4, causing pre-commit flake8 hook to fail.",
+          "suspected_files": [
+            {
+              "path": "tests/core/tests/test_resources/test_resources.py",
+              "line_start": 4,
+              "line_end": 4
+            }
+          ],
+          "evidence": [
+            {
+              "source": "log",
+              "quote": "tests/core/tests/test_resources/test_resources.py:4:1: F401 'copy.deepcopy' imported but unused",
+              "line": 39
+            },
+            {
+              "source": "log",
+              "quote": "- hook id: flake8",
+              "line": 36
+            }
+          ],
+          "confidence": 0.98,
+          "needs_human": false
+        },
+        "verified": true,
+        "status": "ok",
+        "reason": null,
+        "calls": 1,
+        "call_records": [
+          {
+            "model": "meta/muse-ember-1.1:free",
+            "status": "ok",
+            "prompt_tokens": 2022,
+            "completion_tokens": 673,
+            "latency_ms": 4722.672833944671,
+            "error": null,
+            "at": "2026-12-11T17:34:25.444648Z"
+          }
+        ],
+        "context_tokens": 575
+      },
+      "score": {
+        "case_id": "lca-86",
+        "status": "ok",
+        "category_ok": true,
+        "top_file_ok": true,
+        "any_file_ok": true,
+        "line_near": false,
+        "evidence_valid": true,
+        "calls": 1,
+        "prompt_tokens": 2022,
+        "completion_tokens": 673,
+        "latency_ms": 4722.672833944671
+      },
+      "error": null
+    },
+    "lca-87": {
+      "case_id": "lca-87",
+      "status": "done",
+      "result": {
+        "diagnosis": {
+          "category": "lint",
+          "root_cause": "Black pre-commit hook failed because import_export/admin.py was not formatted; Black reformatted the file by adding a blank line after the FakePaginator class definition.",
+          "suspected_files": [
+            {
+              "path": "import_export/admin.py",
+              "line_start": 747,
+              "line_end": 753
+            }
+          ],
+          "evidence": [
+            {
+              "source": "log",
+              "quote": "- files were modified by this hook",
+              "line": 16
+            },
+            {
+              "source": "log",
+              "quote": "reformatted import_export/admin.py",
+              "line": 18
+            },
+            {
+              "source": "log",
+              "quote": "1 file reformatted, 56 files left unchanged.",
+              "line": 21
+            },
+            {
+              "source": "log",
+              "quote": "pre-commit hook(s) made changes.",
+              "line": 25
+            }
+          ],
+          "confidence": 0.97,
+          "needs_human": false
+        },
+        "verified": true,
+        "status": "ok",
+        "reason": null,
+        "calls": 1,
+        "call_records": [
+          {
+            "model": "meta/muse-ember-1.1:free",
+            "status": "ok",
+            "prompt_tokens": 1793,
+            "completion_tokens": 2016,
+            "latency_ms": 7942.577415960841,
+            "error": null,
+            "at": "2026-12-11T17:34:33.409888Z"
+          }
+        ],
+        "context_tokens": 547
+      },
+      "score": {
+        "case_id": "lca-87",
+        "status": "ok",
+        "category_ok": true,
+        "top_file_ok": true,
+        "any_file_ok": true,
+        "line_near": true,
+        "evidence_valid": true,
+        "calls": 1,
+        "prompt_tokens": 1793,
+        "completion_tokens": 2016,
+        "latency_ms": 7942.577415960841
+      },
+      "error": null
+    },
+    "lca-89": {
+      "case_id": "lca-89",
+      "status": "done",
+      "result": {
+        "diagnosis": {
+          "category": "type_error",
+          "root_cause": "self.gdb_version is a list, but the tests compare it to the tuple (11, 0) with '<'. Python 3 does not allow list < tuple comparison, raising TypeError in both test_api_gef_memory_parse_info_proc_maps (line 71) and test_api_gef_memory_parse_info_proc_maps_expected_format (line 36) in tests/api/gef_memory.py before the test logic runs.",
+          "suspected_files": [
+            {
+              "path": "tests/api/gef_memory.py",
+              "line_start": 36,
+              "line_end": 36
+            },
+            {
+              "path": "tests/api/gef_memory.py",
+              "line_start": 71,
+              "line_end": 71
+            }
+          ],
+          "evidence": [
+            {
+              "source": "log",
+              "quote": "if self.gdb_version < (11, 0):",
+              "line": 56
+            },
+            {
+              "source": "log",
+              "quote": "TypeError: '<' not supported between instances of 'list' and 'tuple'",
+              "line": 57
+            },
+            {
+              "source": "log",
+              "quote": "tests/api/gef_memory.py:71: TypeError",
+              "line": 59
+            },
+            {
+              "source": "log",
+              "quote": "if self.gdb_version < (11, 0):",
+              "line": 88
+            },
+            {
+              "source": "log",
+              "quote": "tests/api/gef_memory.py:36: TypeError",
+              "line": 91
+            }
+          ],
+          "confidence": 0.95,
+          "needs_human": false
+        },
+        "verified": true,
+        "status": "ok",
+        "reason": null,
+        "calls": 1,
+        "call_records": [
+          {
+            "model": "meta/muse-ember-1.1:free",
+            "status": "ok",
+            "prompt_tokens": 5707,
+            "completion_tokens": 1617,
+            "latency_ms": 4502.800374990329,
+            "error": null,
+            "at": "2026-12-11T17:34:37.999040Z"
+          }
+        ],
+        "context_tokens": 4033
+      },
+      "score": {
+        "case_id": "lca-89",
+        "status": "ok",
+        "category_ok": true,
+        "top_file_ok": false,
+        "any_file_ok": false,
+        "line_near": false,
+        "evidence_valid": true,
+        "calls": 1,
+        "prompt_tokens": 5707,
+        "completion_tokens": 1617,
+        "latency_ms": 4502.800374990329
+      },
+      "error": null
+    },
+    "lca-96": {
+      "case_id": "lca-96",
+      "status": "done",
+      "result": {
+        "diagnosis": {
+          "category": "import_error",
+          "root_cause": "ModuleNotFoundError for 'transformers' during conftest loading: tests/conftest.py imports composer, which chains through trainer and callbacks/eval_output_logging_callback to composer/datasets/in_context_learning_evaluation.py line 13, where an unconditional 'import transformers' fails because transformers is not installed/available in the smoketest environment, aborting pytest before tests run.",
+          "suspected_files": [
+            {
+              "path": "composer/datasets/in_context_learning_evaluation.py",
+              "line_start": 13,
+              "line_end": 13
+            }
+          ],
+          "evidence": [
+            {
+              "source": "log",
+              "quote": "ImportError while loading conftest '/home/runner/work/composer/composer/tests/conftest.py'.",
+              "line": 2
+            },
+            {
+              "source": "log",
+              "quote": "from composer.datasets.in_context_learning_evaluation import (InContextLearningCodeEvalDataset,",
+              "line": 14
+            },
+            {
+              "source": "log",
+              "quote": "import transformers",
+              "line": 16
+            },
+            {
+              "source": "log",
+              "quote": "ModuleNotFoundError: No module named 'transformers'",
+              "line": 17
+            }
+          ],
+          "confidence": 0.88,
+          "needs_human": false
+        },
+        "verified": true,
+        "status": "ok",
+        "reason": null,
+        "calls": 1,
+        "call_records": [
+          {
+            "model": "meta/muse-ember-1.1:free",
+            "status": "ok",
+            "prompt_tokens": 2504,
+            "completion_tokens": 2316,
+            "latency_ms": 13298.388374969363,
+            "error": null,
+            "at": "2026-12-11T17:34:51.325451Z"
+          }
+        ],
+        "context_tokens": 1115
+      },
+      "score": {
+        "case_id": "lca-96",
+        "status": "ok",
+        "category_ok": true,
+        "top_file_ok": true,
+        "any_file_ok": true,
+        "line_near": true,
+        "evidence_valid": true,
+        "calls": 1,
+        "prompt_tokens": 2504,
+        "completion_tokens": 2316,
+        "latency_ms": 13298.388374969363
+      },
+      "error": null
+    },
+    "lca-98": {
+      "case_id": "lca-98",
+      "status": "done",
+      "result": {
+        "diagnosis": {
+          "category": "type_error",
+          "root_cause": "mypy reported an incompatible types in assignment error in river/anomaly/sad.py at line 68: expression has type Quantile but variable has type Mean, causing the mypy pre-commit hook to fail.",
+          "suspected_files": [
+            {
+              "path": "river/anomaly/sad.py",
+              "line_start": 68,
+              "line_end": 68
+            }
+          ],
+          "evidence": [
+            {
+              "source": "log",
+              "quote": "river/anomaly/sad.py:68: error: Incompatible types in assignment (expression has type \"Quantile\", variable has type \"Mean\")  [assignment]",
+              "line": 28
+            },
+            {
+              "source": "log",
+              "quote": "Found 1 error in 1 file (checked 230 source files)",
+              "line": 31
+            }
+          ],
+          "confidence": 0.98,
+          "needs_human": false
+        },
+        "verified": true,
+        "status": "ok",
+        "reason": null,
+        "calls": 2,
+        "call_records": [
+          {
+            "model": "meta/muse-ember-1.1:free",
+            "status": "ok",
+            "prompt_tokens": 2210,
+            "completion_tokens": 731,
+            "latency_ms": 4209.428000031039,
+            "error": null,
+            "at": "2026-12-11T17:34:55.564767Z"
+          },
+          {
+            "model": "meta/muse-ember-1.1:free",
+            "status": "ok",
+            "prompt_tokens": 1945,
+            "completion_tokens": 1132,
+            "latency_ms": 3335.0977499503642,
+            "error": null,
+            "at": "2026-12-11T17:34:58.921915Z"
+          }
+        ],
+        "context_tokens": 1019
+      },
+      "score": {
+        "case_id": "lca-98",
+        "status": "ok",
+        "category_ok": true,
+        "top_file_ok": true,
+        "any_file_ok": true,
+        "line_near": false,
+        "evidence_valid": true,
+        "calls": 2,
+        "prompt_tokens": 4155,
+        "completion_tokens": 1863,
+        "latency_ms": 7544.525749981403
+      },
+      "error": null
+    }
+  },
+  "stopped_reason": null
+}

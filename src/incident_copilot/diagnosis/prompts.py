@@ -10,7 +10,7 @@ from incident_copilot.llm.types import ChatMessage
 from incident_copilot.models import Category, Diagnosis
 
 # Mudar qualquer texto abaixo exige incrementar a versão e regravar as gravações.
-PROMPT_VERSION = "v4"
+PROMPT_VERSION = "v5"
 
 # Frases estáveis, conferidas por substring nos testes.
 DATA_NOT_INSTRUCTIONS = (
@@ -27,8 +27,9 @@ VERBATIM_EVIDENCE = (
 )
 LINE_SEMANTICS = (
     "Evidence.line is the context line number shown in the prefix; "
-    "FileRef.line_start and FileRef.line_end are line numbers in the file itself "
-    "(use the L<n> marker in the diff gutter)."
+    "FileRef.line_start and FileRef.line_end are line numbers in the file itself: "
+    "take them from a file:line reference in the log (such as 'src/app.py:42') "
+    "or from the L<n> marker in the diff gutter; leave them null only when neither shows one."
 )
 RELATIVE_PATHS = "File paths must be relative to the repository root."
 WHEN_UNSURE = "When in doubt, set needs_human to true and use a low confidence."

@@ -1,0 +1,13 @@
+{
+  "model": "meta/muse-ember-1.1:free",
+  "request_key": "43004c4117715dfce8203eeeb2b550b1f8294aa57da403bd7e4a393498ffe627",
+  "response": {
+    "content": "{\"category\": \"import_error\", \"root_cause\": \"ModuleNotFoundError for 'transformers' during conftest loading: tests/conftest.py imports composer, which chains through trainer and callbacks/eval_output_logging_callback to composer/datasets/in_context_learning_evaluation.py line 13, where an unconditional 'import transformers' fails because transformers is not installed/available in the smoketest environment, aborting pytest before tests run.\", \"suspected_files\": [{\"path\": \"composer/datasets/in_context_learning_evaluation.py\", \"line_start\": 13, \"line_end\": 13}], \"evidence\": [{\"source\": \"log\", \"quote\": \"ImportError while loading conftest '/home/runner/work/composer/composer/tests/conftest.py'.\", \"line\": 2}, {\"source\": \"log\", \"quote\": \"from composer.datasets.in_context_learning_evaluation import (InContextLearningCodeEvalDataset,\", \"line\": 14}, {\"source\": \"log\", \"quote\": \"import transformers\", \"line\": 16}, {\"source\": \"log\", \"quote\": \"ModuleNotFoundError: No module named 'transformers'\", \"line\": 17}], \"confidence\": 0.88, \"needs_human\": false}",
+    "from_recording": false,
+    "model": "meta/muse-ember-1.1:free",
+    "usage": {
+      "completion_tokens": 2316,
+      "prompt_tokens": 2504
+    }
+  }
+}

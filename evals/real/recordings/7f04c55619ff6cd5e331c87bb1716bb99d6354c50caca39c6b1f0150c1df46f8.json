@@ -1,0 +1,13 @@
+{
+  "model": "meta/muse-ember-1.1:free",
+  "request_key": "7f04c55619ff6cd5e331c87bb1716bb99d6354c50caca39c6b1f0150c1df46f8",
+  "response": {
+    "content": "{\"category\": \"lint\", \"root_cause\": \"flake8 failed because line 1360 in import_export/resources.py exceeds the maximum line length (101 > 88 characters, E501).\", \"suspected_files\": [{\"path\": \"import_export/resources.py\", \"line_start\": 1360, \"line_end\": 1360}], \"evidence\": [{\"source\": \"log\", \"quote\": \"import_export/resources.py:1360:89: E501 line too long (101 > 88 characters)\", \"line\": 39}, {\"source\": \"log\", \"quote\": \"flake8...................................................................Failed\", \"line\": 35}], \"confidence\": 0.98, \"needs_human\": false}",
+    "from_recording": false,
+    "model": "meta/muse-ember-1.1:free",
+    "usage": {
+      "completion_tokens": 418,
+      "prompt_tokens": 2054
+    }
+  }
+}

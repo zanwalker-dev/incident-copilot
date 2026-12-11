@@ -1,0 +1,13 @@
+{
+  "model": "meta/muse-ember-1.1:free",
+  "request_key": "0a9d757d9b8b5fcf62c8355bf91405931000f6babf49a7dc677fd28c1941c327",
+  "response": {
+    "content": "{\"category\": \"lint\", \"root_cause\": \"Pylint failed with E0213 no-self-argument and E1101 no-member in TestNetworkManagerActivatorBringUp.fake_isfile_no_nmconn in tests/unittests/test_net_activators.py, causing the pylint tox environment to exit with code 2.\", \"suspected_files\": [{\"path\": \"tests/unittests/test_net_activators.py\", \"line_start\": 329, \"line_end\": 330}], \"evidence\": [{\"source\": \"log\", \"quote\": \"tests/unittests/test_net_activators.py:329: [E0213(no-self-argument), TestNetworkManagerActivatorBringUp.fake_isfile_no_nmconn] Method should have \\\"self\\\" as first argument\", \"line\": 16}, {\"source\": \"log\", \"quote\": \"tests/unittests/test_net_activators.py:330: [E1101(no-member), TestNetworkManagerActivatorBringUp.fake_isfile_no_nmconn] Instance of 'TestNetworkManagerActivatorBringUp' has no 'endswith' member\", \"line\": 17}, {\"source\": \"log\", \"quote\": \"ERROR: InvocationError for command /home/runner/work/cloud-init/cloud-init/.tox/pylint/bin/python -m pylint cloudinit/ tests/ tools/ conftest.py setup.py (exited with code 2)\", \"line\": 22}], \"confidence\": 0.98, \"needs_human\": false}",
+    "from_recording": false,
+    "model": "meta/muse-ember-1.1:free",
+    "usage": {
+      "completion_tokens": 802,
+      "prompt_tokens": 3068
+    }
+  }
+}

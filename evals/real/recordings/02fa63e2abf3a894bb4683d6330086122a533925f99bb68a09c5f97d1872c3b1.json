@@ -1,0 +1,13 @@
+{
+  "model": "meta/muse-ember-1.1:free",
+  "request_key": "02fa63e2abf3a894bb4683d6330086122a533925f99bb68a09c5f97d1872c3b1",
+  "response": {
+    "content": "",
+    "from_recording": false,
+    "model": "meta/muse-ember-1.1:free",
+    "usage": {
+      "completion_tokens": 4117,
+      "prompt_tokens": 7726
+    }
+  }
+}

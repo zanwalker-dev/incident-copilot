@@ -1,0 +1,13 @@
+{
+  "model": "meta/muse-ember-1.1:free",
+  "request_key": "8807c148e3e5d2c0a6e6b1604ef61f6fc61238ae2aee13eb0052dd18e20ad398",
+  "response": {
+    "content": "{\"category\": \"lint\", \"root_cause\": \"Black pre-commit hook failed because import_export/admin.py was not formatted; Black reformatted the file by adding a blank line after the FakePaginator class definition.\", \"suspected_files\": [{\"path\": \"import_export/admin.py\", \"line_start\": 747, \"line_end\": 753}], \"evidence\": [{\"source\": \"log\", \"quote\": \"- files were modified by this hook\", \"line\": 16}, {\"source\": \"log\", \"quote\": \"reformatted import_export/admin.py\", \"line\": 18}, {\"source\": \"log\", \"quote\": \"1 file reformatted, 56 files left unchanged.\", \"line\": 21}, {\"source\": \"log\", \"quote\": \"pre-commit hook(s) made changes.\", \"line\": 25}], \"confidence\": 0.97, \"needs_human\": false}",
+    "from_recording": false,
+    "model": "meta/muse-ember-1.1:free",
+    "usage": {
+      "completion_tokens": 2016,
+      "prompt_tokens": 1793
+    }
+  }
+}

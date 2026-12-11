@@ -1,0 +1,13 @@
+{
+  "model": "meta/muse-ember-1.1:free",
+  "request_key": "84b73426791790c0bb15e96744a5b2b4feac7c4a03cae058e132169c5c4bd50b",
+  "response": {
+    "content": "{\"category\": \"lint\", \"root_cause\": \"Pylint W0235 useless-super-delegation in Dhcpcd.__init__ at cloudinit/net/dhcp.py:538 caused the pylint tox environment to fail.\", \"suspected_files\": [{\"path\": \"cloudinit/net/dhcp.py\", \"line_start\": 538, \"line_end\": 538}], \"evidence\": [{\"source\": \"log\", \"quote\": \"cloudinit/net/dhcp.py:538: [W0235(useless-super-delegation), Dhcpcd.__init__] Useless super delegation in method '__init__'\", \"line\": 16}, {\"source\": \"log\", \"quote\": \"ERROR: InvocationError for command /home/runner/work/cloud-init/cloud-init/.tox/pylint/bin/python -m pylint cloudinit/ tests/ tools/ conftest.py setup.py (exited with code 4)\", \"line\": 21}], \"confidence\": 0.98, \"needs_human\": false}",
+    "from_recording": false,
+    "model": "meta/muse-ember-1.1:free",
+    "usage": {
+      "completion_tokens": 678,
+      "prompt_tokens": 2988
+    }
+  }
+}

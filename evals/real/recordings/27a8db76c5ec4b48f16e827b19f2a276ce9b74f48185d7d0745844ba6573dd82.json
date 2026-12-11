@@ -1,0 +1,13 @@
+{
+  "model": "meta/muse-ember-1.1:free",
+  "request_key": "27a8db76c5ec4b48f16e827b19f2a276ce9b74f48185d7d0745844ba6573dd82",
+  "response": {
+    "content": "{\"category\": \"lint\", \"confidence\": 0.97, \"evidence\": [{\"line\": 12, \"quote\": \"- hook id: black\", \"source\": \"log\"}, {\"line\": 15, \"quote\": \"reformatted tests/core/tests/test_admin_integration.py\", \"source\": \"log\"}, {\"line\": 22, \"quote\": \"pre-commit hook(s) made changes.\", \"source\": \"log\"}], \"needs_human\": false, \"root_cause\": \"Black pre-commit hook reformatted tests/core/tests/test_admin_integration.py, splitting the assertNumQueries line, so pre-commit made changes and CI exited with code 1; the file needs to be committed in Black-formatted form.\", \"suspected_files\": [{\"line_end\": 685, \"line_start\": 683, \"path\": \"tests/core/tests/test_admin_integration.py\"}]}",
+    "from_recording": false,
+    "model": "meta/muse-ember-1.1:free",
+    "usage": {
+      "completion_tokens": 2146,
+      "prompt_tokens": 1578
+    }
+  }
+}

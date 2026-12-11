@@ -1,0 +1,13 @@
+{
+  "model": "meta/muse-ember-1.1:free",
+  "request_key": "d4e5231fcc9f33ec7f5572addb66c5bfaa361df141b6862b0e1a2f09d3e20f83",
+  "response": {
+    "content": "{\"category\": \"lint\", \"root_cause\": \"flake8 failed with E501 line too long at import_export/resources.py:1360 (101 > 88 characters)\", \"suspected_files\": [{\"path\": \"import_export/resources.py\", \"line_start\": 1360, \"line_end\": 1360}], \"evidence\": [{\"source\": \"log\", \"quote\": \"import_export/resources.py:1360:89: E501 line too long (101 > 88 characters)\", \"line\": 39}, {\"source\": \"log\", \"quote\": \"- hook id: flake8\", \"line\": 36}], \"confidence\": 0.98, \"needs_human\": false}",
+    "from_recording": false,
+    "model": "meta/muse-ember-1.1:free",
+    "usage": {
+      "completion_tokens": 670,
+      "prompt_tokens": 2023
+    }
+  }
+}

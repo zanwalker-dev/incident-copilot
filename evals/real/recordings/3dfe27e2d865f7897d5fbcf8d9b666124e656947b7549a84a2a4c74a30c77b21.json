@@ -1,0 +1,13 @@
+{
+  "model": "meta/muse-ember-1.1:free",
+  "request_key": "3dfe27e2d865f7897d5fbcf8d9b666124e656947b7549a84a2a4c74a30c77b21",
+  "response": {
+    "content": "{\"category\": \"test_assertion\", \"root_cause\": \"Multiple routing tests return 404 instead of 200 for mounted/sub-routes and other routes such as /users, /partial, /http/inner and /mount/home, indicating a regression in Mount/Router route matching in the routing code. The diff is empty, so the specific changed file/line cannot be pinpointed from the provided context.\", \"suspected_files\": [{\"path\": \"starlette/routing.py\", \"line_start\": null, \"line_end\": null}, {\"path\": \"tests/test_routing.py\", \"line_start\": 188, \"line_end\": 188}, {\"path\": \"tests/test_applications.py\", \"line_start\": 169, \"line_end\": 169}], \"evidence\": [{\"source\": \"log\", \"quote\": \"assert 404 == 200\", \"line\": 8}, {\"source\": \"log\", \"quote\": \"tests/test_applications.py:169: AssertionError\", \"line\": 11}, {\"source\": \"log\", \"quote\": \"tests/test_routing.py:188: AssertionError\", \"line\": 41}, {\"source\": \"log\", \"quote\": \"Failed: DID NOT RAISE <class 'Exception'>\", \"line\": 177}], \"confidence\": 0.45, \"needs_human\": true}",
+    "from_recording": false,
+    "model": "meta/muse-ember-1.1:free",
+    "usage": {
+      "completion_tokens": 2155,
+      "prompt_tokens": 7701
+    }
+  }
+}

@@ -1,0 +1,13 @@
+{
+  "model": "meta/muse-ember-1.1:free",
+  "request_key": "0e2ef189a142b157265c9e0a6e7929e7ddef66e7a917adea436e825a2ff2aa4c",
+  "response": {
+    "content": "{\"category\": \"type_error\", \"root_cause\": \"Lines 154 and 158 in cloudinit/distros/__init__.py use X | Y union syntax which requires Python 3.10, but mypy/pylint are configured for an earlier Python version. This causes mypy to report 'X | Y syntax for unions requires Python 3.10' and pylint to report unsupported-binary-operation for '|'. Replace with typing.Union or add future annotations / bump the configured Python version.\", \"suspected_files\": [{\"path\": \"cloudinit/distros/__init__.py\", \"line_start\": 154, \"line_end\": 158}], \"evidence\": [{\"source\": \"log\", \"quote\": \"cloudinit/distros/__init__.py:154: error: X | Y syntax for unions requires Python 3.10\", \"line\": 15}, {\"source\": \"log\", \"quote\": \"cloudinit/distros/__init__.py:158: error: X | Y syntax for unions requires Python 3.10\", \"line\": 16}, {\"source\": \"log\", \"quote\": \"cloudinit/distros/__init__.py:154: [E1131(unsupported-binary-operation), Distro] unsupported operand type(s) for |\", \"line\": 38}, {\"source\": \"log\", \"quote\": \"cloudinit/distros/__init__.py:158: [E1131(unsupported-binary-operation), Distro] unsupported operand type(s) for |\", \"line\": 39}], \"confidence\": 0.92, \"needs_human\": false}",
+    "from_recording": false,
+    "model": "meta/muse-ember-1.1:free",
+    "usage": {
+      "completion_tokens": 1285,
+      "prompt_tokens": 3895
+    }
+  }
+}

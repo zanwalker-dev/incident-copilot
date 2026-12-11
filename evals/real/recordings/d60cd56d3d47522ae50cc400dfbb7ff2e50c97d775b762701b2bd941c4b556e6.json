@@ -1,0 +1,13 @@
+{
+  "model": "meta/muse-ember-1.1:free",
+  "request_key": "d60cd56d3d47522ae50cc400dfbb7ff2e50c97d775b762701b2bd941c4b556e6",
+  "response": {
+    "content": "{\"category\": \"test_assertion\", \"root_cause\": \"Mounted routes and sub-applications consistently return 404 instead of matching, e.g. /users, /http/inner, /sub, /mount/home and /second_app, indicating Mount/Router path matching is broken; the provided diff is empty so the specific change cannot be pinpointed from the context.\", \"suspected_files\": [{\"path\": \"starlette/routing.py\", \"line_start\": null, \"line_end\": null}], \"evidence\": [{\"source\": \"log\", \"quote\": \"assert 404 == 200\", \"line\": 8}, {\"source\": \"log\", \"quote\": \"tests/test_applications.py:169: AssertionError\", \"line\": 11}, {\"source\": \"log\", \"quote\": \"app = Mount(\\\"/http\\\", app=inner_app)\", \"line\": 151}, {\"source\": \"log\", \"quote\": \"Failed: DID NOT RAISE <class 'Exception'>\", \"line\": 177}, {\"source\": \"log\", \"quote\": \"24 failed, 747 passed, 2 xfailed in 26.24s\", \"line\": 507}], \"confidence\": 0.5, \"needs_human\": true}",
+    "from_recording": false,
+    "model": "meta/muse-ember-1.1:free",
+    "usage": {
+      "completion_tokens": 2808,
+      "prompt_tokens": 7670
+    }
+  }
+}

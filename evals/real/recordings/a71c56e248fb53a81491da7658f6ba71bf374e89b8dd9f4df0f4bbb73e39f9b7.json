@@ -1,0 +1,13 @@
+{
+  "model": "meta/muse-ember-1.1:free",
+  "request_key": "a71c56e248fb53a81491da7658f6ba71bf374e89b8dd9f4df0f4bbb73e39f9b7",
+  "response": {
+    "content": "{\"category\": \"type_error\", \"confidence\": 0.98, \"evidence\": [{\"line\": 28, \"quote\": \"river/anomaly/sad.py:68: error: Incompatible types in assignment (expression has type \\\"Quantile\\\", variable has type \\\"Mean\\\")  [assignment]\", \"source\": \"log\"}, {\"line\": 31, \"quote\": \"Found 1 error in 1 file (checked 230 source files)\", \"source\": \"log\"}], \"needs_human\": false, \"root_cause\": \"mypy reported an incompatible types in assignment error in river/anomaly/sad.py at line 68: expression has type Quantile but variable has type Mean, causing the mypy pre-commit hook to fail.\", \"suspected_files\": [{\"line_end\": 68, \"line_start\": 68, \"path\": \"river/anomaly/sad.py\"}]}",
+    "from_recording": false,
+    "model": "meta/muse-ember-1.1:free",
+    "usage": {
+      "completion_tokens": 1132,
+      "prompt_tokens": 1945
+    }
+  }
+}

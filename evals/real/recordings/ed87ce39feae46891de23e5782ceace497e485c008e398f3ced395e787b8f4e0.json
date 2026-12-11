@@ -1,0 +1,13 @@
+{
+  "model": "meta/muse-ember-1.1:free",
+  "request_key": "ed87ce39feae46891de23e5782ceace497e485c008e398f3ced395e787b8f4e0",
+  "response": {
+    "content": "{\"category\": \"type_error\", \"root_cause\": \"self.gdb_version is a list but tests compare it to the tuple (11, 0) with '<', which raises TypeError in Python 3 ('<' not supported between instances of 'list' and 'tuple') in test_api_gef_memory_parse_info_proc_maps and test_api_gef_memory_parse_info_proc_maps_expected_format.\", \"suspected_files\": [{\"path\": \"tests/api/gef_memory.py\", \"line_start\": 36, \"line_end\": 36}, {\"path\": \"tests/api/gef_memory.py\", \"line_start\": 71, \"line_end\": 71}], \"evidence\": [{\"source\": \"log\", \"quote\": \"if self.gdb_version < (11, 0):\", \"line\": 56}, {\"source\": \"log\", \"quote\": \"TypeError: '<' not supported between instances of 'list' and 'tuple'\", \"line\": 57}, {\"source\": \"log\", \"quote\": \"tests/api/gef_memory.py:71: TypeError\", \"line\": 59}, {\"source\": \"log\", \"quote\": \"tests/api/gef_memory.py:36: TypeError\", \"line\": 91}], \"confidence\": 0.98, \"needs_human\": false}",
+    "from_recording": false,
+    "model": "meta/muse-ember-1.1:free",
+    "usage": {
+      "completion_tokens": 1023,
+      "prompt_tokens": 6046
+    }
+  }
+}

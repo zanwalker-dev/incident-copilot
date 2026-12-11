@@ -1,0 +1,13 @@
+{
+  "model": "meta/muse-ember-1.1:free",
+  "request_key": "0cdb91d50e4c48bbfc0d653420d34404c6219a49c6d5ce3e84c28c8e61d635cc",
+  "response": {
+    "content": "{\"category\": \"lint\", \"confidence\": 0.98, \"evidence\": [{\"line\": 39, \"quote\": \"tests/core/tests/test_resources/test_resources.py:4:1: F401 'copy.deepcopy' imported but unused\", \"source\": \"log\"}, {\"line\": 36, \"quote\": \"- hook id: flake8\", \"source\": \"log\"}], \"needs_human\": false, \"root_cause\": \"flake8 lint failed due to unused import 'copy.deepcopy' (F401) at tests/core/tests/test_resources/test_resources.py:4\", \"suspected_files\": [{\"line_end\": 4, \"line_start\": 4, \"path\": \"tests/core/tests/test_resources/test_resources.py\"}]}",
+    "from_recording": false,
+    "model": "meta/muse-ember-1.1:free",
+    "usage": {
+      "completion_tokens": 1090,
+      "prompt_tokens": 1747
+    }
+  }
+}

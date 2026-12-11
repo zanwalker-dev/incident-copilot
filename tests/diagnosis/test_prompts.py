@@ -101,4 +101,10 @@ def test_prompt_v4_states_delimiters_and_multiline_quotes() -> None:
     system = build_messages(_CTX)[0].content
     assert "Only lines without a number prefix are delimiters" in system
     assert "may span consecutive lines" in system
-    assert prompts.PROMPT_VERSION == "v4"
+    assert prompts.PROMPT_VERSION == "v5"
+
+
+def test_prompt_v5_takes_file_lines_from_log_references() -> None:
+    system = build_messages(_CTX)[0].content
+    assert "file:line reference in the log" in system
+    assert "leave them null only when neither shows one" in system

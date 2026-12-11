@@ -1,0 +1,13 @@
+{
+  "model": "meta/muse-ember-1.1:free",
+  "request_key": "64e41d8d1083eaea1e50fbb3628869cc3c72f0a43569cac4a2fff07e7a300b43",
+  "response": {
+    "content": "{\"category\": \"test_assertion\", \"root_cause\": \"WebSocket tests using the websockets protocol fail because the server rejects the connection with 404 and closes it without sending a valid HTTP response, causing the legacy websockets client to raise EOFError/InvalidMessage while reading the HTTP status line instead of the expected rejection response handling.\", \"suspected_files\": [{\"path\": \"uvicorn/protocols/websockets/websockets_impl.py\", \"line_start\": 317, \"line_end\": 317}], \"evidence\": [{\"source\": \"log\", \"quote\": \"test_server_reject_connection_with_missing_body[websockets-h11]\", \"line\": 15}, {\"source\": \"log\", \"quote\": \"EOFError: line without CRLF\", \"line\": 67}, {\"source\": \"log\", \"quote\": \"websockets.exceptions.InvalidMessage: did not receive a valid HTTP response\", \"line\": 145}, {\"source\": \"log\", \"quote\": \"connection rejected (404 Not Found)\", \"line\": 5}, {\"source\": \"log\", \"quote\": \"6 failed, 559 passed in 66.08s (0:01:06)\", \"line\": 462}], \"confidence\": 0.65, \"needs_human\": true}",
+    "from_recording": false,
+    "model": "meta/muse-ember-1.1:free",
+    "usage": {
+      "completion_tokens": 1573,
+      "prompt_tokens": 7769
+    }
+  }
+}
