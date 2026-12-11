@@ -67,3 +67,41 @@ def test_metadata_never_added() -> None:
     text = assemble_log(row).text
     for value in ("zé-dev", row.commit_link, row.sha_fail, row.sha_success):
         assert value not in text
+
+
+def test_single_huge_line_keeps_both_ends() -> None:
+    line = "INICIO" + "x" * 3_000_000 + "FIM"
+    result = assemble_log(make_row([("Build", line)]))
+    assert result.truncated is True
+    assert "INICIO" in result.text
+    assert "FIM" in result.text
+    assert len(result.text.encode()) <= LOG_CAP_BYTES + 200
+
+
+def test_huge_line_bytes_slice_when_cap_is_small() -> None:
+    row = make_row([("Build", "ERROR\n" + "y" * 3_900 + "FIM")])
+    result = assemble_log(row, cap_bytes=1_000)
+    assert result.truncated is True
+    assert result.text.endswith("FIM")
+    assert "Failed step: Build" in result.text
+    assert len(result.text.encode()) <= 1_000 + 200
+
+
+def test_tail_nonempty_when_last_line_exceeds_tail_budget() -> None:
+    row = make_row([("Build", "ERROR\n" + "y" * 3_900 + "FIM")])
+    result = assemble_log(row, cap_bytes=400)
+    assert result.text.endswith("FIM")
+
+
+def test_long_line_shortened_before_masking_and_fast() -> None:
+    result = assemble_log(make_row([("Build", "a" * 200_000)]))
+    assert result.shortened_lines == 1
+    assert result.truncated is True
+    assert "caracteres omitidos na importação" in result.text
+    assert len(result.text) < 5_000
+
+
+def test_normal_lines_not_shortened() -> None:
+    result = assemble_log(make_row([("Build", "a" * 3_000)]))
+    assert result.shortened_lines == 0
+    assert result.truncated is False
