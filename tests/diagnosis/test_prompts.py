@@ -64,3 +64,10 @@ def test_repair_messages_append_bad_output_and_error() -> None:
     assert repaired[3].role == "user"
     assert "confidence: too big" in repaired[3].content
     assert len(previous) == 2
+
+
+def test_prompt_states_minimum_quote_length_and_sources() -> None:
+    system = _system()
+    assert "12" in system
+    assert "'log' or 'diff'" in system
+    assert prompts.PROMPT_VERSION == "v2"

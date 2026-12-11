@@ -5,6 +5,9 @@ import re
 from incident_copilot.context.build import Context
 from incident_copilot.models import Diagnosis
 
+# Mínimo de caracteres não-espaço de uma citação.
+MIN_EVIDENCE_CHARS = 12
+
 _NUMBERING = re.compile(r"^\d{4,}\| ?")
 _MARKERS = re.compile(r"\[truncated\]|\[REDACTED\]|\.\.\.")
 _GUTTER = re.compile(r"^(?:L\d+ |    )\|")
@@ -21,7 +24,7 @@ def normalize(text: str) -> str:
 
 
 def find_invalid_evidence(
-    diagnosis: Diagnosis, context: Context, *, min_chars: int = 12
+    diagnosis: Diagnosis, context: Context, *, min_chars: int = MIN_EVIDENCE_CHARS
 ) -> list[str]:
     """Devolve as citações (originais, na ordem) ausentes da seção indicada ou curtas demais."""
     sections = {
