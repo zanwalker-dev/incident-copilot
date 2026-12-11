@@ -1,0 +1,26 @@
+[llm]
+recordings_dir = "evals/real/recordings"
+store_request_body = false
+# Escolhido na A18 (C26). Apenas modelos ":free".
+model = "meta/muse-ember-1.1:free"
+fallback_models = []
+mode = "replay"
+# Modelos que raciocinam antes de responder precisam de folga (C26).
+max_tokens = 4000
+supports_json_schema = true
+
+[limits]
+requests_per_minute = 20
+# 1000 com créditos comprados na conta (C27); 50 sem créditos.
+requests_per_day = 1000
+
+[diagnosis]
+include_diff = false
+max_calls_per_failure = 3
+context_token_budget = 6000
+
+[eval]
+# Preços e modelo de referência servem apenas para estimar custo; nunca são chamados.
+reference_model = "anthropic/claude-sonnet-4.5"
+price_input_per_mtok = 3.0
+price_output_per_mtok = 15.0

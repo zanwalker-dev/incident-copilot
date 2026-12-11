@@ -5,7 +5,7 @@ import subprocess
 from collections.abc import Sequence
 from datetime import datetime
 from pathlib import Path
-from typing import Annotated
+from typing import Annotated, Literal
 
 import typer
 
@@ -13,10 +13,10 @@ from incident_copilot import __version__
 from incident_copilot.collect import collect_case, plant_secrets
 from incident_copilot.config import API_KEY_ENV_VAR, Mode, Settings, api_key, load_settings
 from incident_copilot.diagnosis.graph import diagnose
-from incident_copilot.evals.cases import load_case, load_cases
+from incident_copilot.evals.cases import FailureCase, load_case, load_cases
 from incident_copilot.evals.report import render_report, summarize
-from incident_copilot.evals.runner import run_dir, run_eval
-from incident_copilot.lca.cases import import_cases
+from incident_copilot.evals.runner import RunResults, run_dir, run_eval
+from incident_copilot.lca.cases import import_cases, load_real_cases
 from incident_copilot.lca.dataset import (
     DatasetIntegrityError,
     cache_path,
@@ -25,6 +25,8 @@ from incident_copilot.lca.dataset import (
     load_pin,
     load_rows,
 )
+from incident_copilot.lca.freeze import DEFAULT_FROZEN_PATH, NotFrozenError, check_frozen
+from incident_copilot.lca.report import render_real_report, summarize_real
 from incident_copilot.llm.client import OpenRouterClient, ReplayMiss
 from incident_copilot.llm.limits import RateLimiter
 from incident_copilot.llm.recordings import RecordingStore
@@ -258,3 +260,107 @@ def lca_import_command(
         raise typer.Exit(2)
     written = import_cases(load_rows(parquet), out, force=force)
     typer.echo(f"{len(written)} casos gravados em {out}")
+
+
+RealConfigOption = Annotated[Path, typer.Option("--config", help="Arquivo de configuração TOML.")]
+PinOption = Annotated[Path, typer.Option(help="Arquivo com a revisão fixada.")]
+CacheOption = Annotated[
+    Path | None,
+    typer.Option(help="Pasta de cache (padrão: INCIDENT_COPILOT_LCA_CACHE ou ~/.cache)."),
+]
+RealRootOption = Annotated[Path, typer.Option("--root", help="Pasta dos casos reais.")]
+RealReportsOption = Annotated[Path, typer.Option("--reports", help="Raiz dos relatórios reais.")]
+SplitOption = Annotated[str, typer.Option("--split", help="Divisão: dev ou test.")]
+
+
+def _real_cases(split: str, pin: Path, cache: Path | None, root: Path) -> list[FailureCase]:
+    if split not in ("dev", "test"):
+        typer.echo("error: --split deve ser dev ou test", err=True)
+        raise typer.Exit(2)
+    side: Literal["dev", "test"] = "dev" if split == "dev" else "test"
+    parquet = cache_path(load_pin(pin), cache or default_cache_root())
+    if not parquet.is_file():
+        typer.echo(f"dataset não encontrado em {parquet}; rode `lca fetch` primeiro", err=True)
+        raise typer.Exit(2)
+    if not (root / "split.yaml").is_file():
+        typer.echo(f"casos não importados em {root}; rode `lca import` primeiro", err=True)
+        raise typer.Exit(2)
+    return load_real_cases(parquet, root, split=side)
+
+
+@lca_app.command("eval")
+def lca_eval_command(
+    split: SplitOption,
+    mode: ModeOption = None,
+    pin: PinOption = Path("evals/real/dataset.yaml"),
+    cache: CacheOption = None,
+    root: RealRootOption = Path("evals/real"),
+    reports: RealReportsOption = Path("reports/real"),
+    frozen: Annotated[Path, typer.Option(help="Arquivo do congelamento.")] = DEFAULT_FROZEN_PATH,
+    config: RealConfigOption = Path("incident-copilot.real.toml"),
+) -> None:
+    """Roda a avaliação nas falhas reais; a divisão test exige configuração congelada."""
+    settings = _settings(config, mode)
+    selected = _real_cases(split, pin, cache, root)
+    if split == "test":
+        try:
+            check_frozen(settings, [c.id for c in selected], frozen)
+        except NotFrozenError as exc:
+            typer.echo(f"error: rodada de teste recusada: {exc}", err=True)
+            raise typer.Exit(2) from exc
+    try:
+        results = run_eval(
+            selected, settings=settings, llm=_backend(settings), reports_root=reports
+        )
+    except ReplayMiss as exc:
+        typer.echo(f"replay sem gravação: {exc}", err=True)
+        raise typer.Exit(1) from exc
+    directory = run_dir(reports, settings, [c.id for c in selected])
+    done = sum(1 for r in results.cases.values() if r.status == "done")
+    typer.echo(f"pasta: {directory}")
+    typer.echo(f"concluídos: {done}/{len(selected)}")
+    typer.echo(f"parada: {results.stopped_reason or 'nenhuma'}")
+
+
+@lca_app.command("report")
+def lca_report_command(
+    split: SplitOption,
+    baseline: Annotated[
+        list[str] | None,
+        typer.Option("--baseline", help="NOME=CAMINHO de um results.json de referência."),
+    ] = None,
+    error_analysis: Annotated[Path, typer.Option(help="YAML id -> motivo (opcional).")] = Path(
+        "evals/real/error_analysis.yaml"
+    ),
+    pin: PinOption = Path("evals/real/dataset.yaml"),
+    cache: CacheOption = None,
+    root: RealRootOption = Path("evals/real"),
+    reports: RealReportsOption = Path("reports/real"),
+    config: RealConfigOption = Path("incident-copilot.real.toml"),
+) -> None:
+    """Grava report.md na pasta da rodada, com intervalos de Wilson e fatias."""
+    settings = _settings(config, None)
+    selected = _real_cases(split, pin, cache, root)
+    baselines: dict[str, Path] = {}
+    for item in baseline or []:
+        name, sep, path = item.partition("=")
+        if not sep or not name or not path:
+            typer.echo(f"error: --baseline deve ser NOME=CAMINHO, recebido {item!r}", err=True)
+            raise typer.Exit(2)
+        baselines[name] = Path(path)
+    directory = run_dir(reports, settings, [c.id for c in selected])
+    results_path = directory / "results.json"
+    if not results_path.is_file():
+        typer.echo(f"sem resultados em {results_path}; rode `lca eval` primeiro", err=True)
+        raise typer.Exit(2)
+    results = RunResults.model_validate_json(results_path.read_text(encoding="utf-8"))
+    try:
+        summary = summarize_real(
+            results, selected, line_tolerance=settings.diagnosis.line_tolerance
+        )
+        text = render_real_report(summary, baselines=baselines, error_analysis=error_analysis)
+    except (OSError, ValueError) as exc:
+        typer.echo(f"error: {exc}", err=True)
+        raise typer.Exit(2) from exc
+    (directory / "report.md").write_text(text, encoding="utf-8")
+    typer.echo(f"relatório gravado em {directory / 'report.md'}")
