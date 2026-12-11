@@ -14,3 +14,11 @@
   phase: plan
   event: plano_criado
   summary: "plan.md com 19 tarefas: pré-requisitos M-1/M-2/M-3/M-7, dataset com cache, gabarito derivado, divisão dev/teste, relatório com Wilson e rodada única de teste"
+- at: "2026-12-11T11:42:37-03:00"
+  phase: plan
+  event: plano_aprovado
+  summary: "Plano aprovado pelo André; execução por subagentes"
+- at: "2026-12-11T11:42:37-03:00"
+  phase: implement
+  event: fase_iniciada
+  summary: "Início da implementação pela Task 1"

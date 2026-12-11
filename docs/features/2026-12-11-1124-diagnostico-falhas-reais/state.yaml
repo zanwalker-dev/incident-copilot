@@ -1,13 +1,15 @@
 feature: diagnostico-falhas-reais
 folder: docs/features/2026-12-11-1124-diagnostico-falhas-reais
-phase: plan
+phase: implement
 status: em_andamento
-updated_at: "2026-12-11T11:37:40-03:00"
+updated_at: "2026-12-11T11:42:37-03:00"
 branch: feature/diagnostico-falhas-reais
 artifacts:
   design.md: aprovado
-  plan.md: aguardando_aprovacao
+  plan.md: aprovado
   implementation-concerns.md: pendente
   review.md: pendente
   completion.md: pendente
-next_step: "André aprova o plano e escolhe o modo de execução"
+next_step: "Execução por subagentes, Task 1 em andamento"
+execution: subagent-driven
+current_task: 1
