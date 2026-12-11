@@ -45,9 +45,7 @@ _EMAIL = re.compile(r"[\w.+-]+@[\w-]+(?:\.[\w-]+)*\.[A-Za-z]{2,}")
 # "runner" é o usuário genérico do GitHub Actions e fica de fora.
 _UNIX_HOME = re.compile(r"(/(?:home|Users)/)(?!runner(?:/|\b))[^/\s]+")
 # Aceita \\, \\\\ (repr/JSON) e /, em qualquer caixa; preserva os separadores.
-_WIN_HOME = re.compile(
-    r"([A-Za-z]:(?:\\{1,2}|/)Users(?:\\{1,2}|/))[^\\/\s]+", re.IGNORECASE
-)
+_WIN_HOME = re.compile(r"([A-Za-z]:(?:\\{1,2}|/)Users(?:\\{1,2}|/))[^\\/\s]+", re.IGNORECASE)
 
 
 def mask_secrets(text: str) -> str:
