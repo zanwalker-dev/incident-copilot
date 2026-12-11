@@ -81,3 +81,15 @@ def test_quote_of_masked_secret_rejected() -> None:
 def test_normalize_strips_prefixes_and_collapses() -> None:
     assert normalize("0012| a   b\n0013| c") == "a b c"
     assert normalize("L41 |   x\n    |-  y") == "x - y"
+
+
+def test_marker_only_quotes_are_invalid() -> None:
+    ctx = build_context("[REDACTED] [REDACTED]\n... [truncated]\n", "", token_budget=2000)
+    for quote in ("[REDACTED] [REDACTED]", "... [truncated]"):
+        assert find_invalid_evidence(_diag(_log(quote)), ctx) == [quote]
+
+
+def test_quote_with_marker_inside_and_enough_text_is_valid() -> None:
+    line = "token=[REDACTED] failed for user alice"
+    ctx = build_context(line + "\n", "", token_budget=2000)
+    assert find_invalid_evidence(_diag(_log(line)), ctx) == []

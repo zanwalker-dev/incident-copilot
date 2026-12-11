@@ -6,6 +6,7 @@ from incident_copilot.context.build import Context
 from incident_copilot.models import Diagnosis
 
 _NUMBERING = re.compile(r"^\d{4,}\| ?")
+_MARKERS = re.compile(r"\[truncated\]|\[REDACTED\]|\.\.\.")
 _GUTTER = re.compile(r"^(?:L\d+ |    )\|")
 
 
@@ -30,7 +31,9 @@ def find_invalid_evidence(
     invalid: list[str] = []
     for item in diagnosis.evidence:
         needle = normalize(item.quote)
-        too_short = len(needle.replace(" ", "")) < min_chars
+        # Marcadores de truncamento e máscara não contam como conteúdo.
+        meaningful = _MARKERS.sub("", needle).replace(" ", "")
+        too_short = len(meaningful) < min_chars
         if too_short or needle not in sections[item.source]:
             invalid.append(item.quote)
     return invalid
