@@ -163,3 +163,25 @@ Itens marcados com dependem de resposta do André antes do plano.
   - `google/gemma-4-31b-it:free`: 262k de contexto, sem structured_outputs, usa a extração tolerante de JSON.
 - **Proposta:** a A18 escolhe entre esses três e fixa o vencedor.
 - **Status:** aberto
+
+### C26 — Seleção do modelo gratuito (A18)
+- **Tipo:** decisão
+- **Descrição:** a seleção rodou nos casos f001, f011 e f015 em 2026-12-11 e gastou 15 chamadas da cota do dia. Antes dela, dois problemas foram corrigidos:
+  - O provedor recusava o schema no modo strict, faltando `additionalProperties: false` e todas as propriedades em `required`. O prompt subiu para v3.
+  - Os erros HTTP passaram a guardar um trecho do corpo da resposta.
+
+  Também apareceu que os modelos candidatos raciocinam antes de responder. Com `max_tokens = 1500`, o f001 veio vazio nos dois primeiros candidatos, então o teto subiu para 4000.
+
+  | candidato | JSON válido de primeira | evidência verificada | categoria correta | arquivo principal | chamadas | tokens de saída | latência média |
+  | --- | --- | --- | --- | --- | --- | --- | --- |
+  | `meta/muse-ember-1.1:free` | 2/3 (f015 bateu o teto de 1500) | 3/3 | 3/3 | 3/3 | 4 | 1445 / 837 / 1500+1001 | ~5 s |
+  | `nvidia/nemotron-3.5-super-vl:free` | 3/3 | 3/3 | 3/3 | 3/3 | 3 | 2528 / 922 / 1168 | ~10 s |
+  | `google/gemma-4-31b-it:free` | sem resultado | — | — | — | 2 (ambas 429) | — | — |
+
+  Para o f001, a tabela conta a nova rodada com 4000 tokens. Na primeira rodada, com 1500, os dois candidatos falharam.
+
+  O gemma recebeu HTTP 429 do provedor gratuito duas vezes e não foi testado.
+- **Proposta:** `meta/muse-ember-1.1:free`, com `max_tokens = 4000` e `supports_json_schema = true`.
+  - Empata em acerto com o nemotron.
+  - Gasta cerca de metade dos tokens de saída e responde em metade do tempo, o que dá mais folga dentro do teto.
+- **Status:** aguardando aprovação do André
