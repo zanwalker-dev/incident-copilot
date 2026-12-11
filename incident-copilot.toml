@@ -1,8 +1,11 @@
 [llm]
-# Modelo provisório; será trocado na tarefa A18. Apenas modelos ":free".
-model = "meta-llama/llama-3.3-70b-instruct:free"
+# Escolhido na A18 (C26). Apenas modelos ":free".
+model = "meta/muse-ember-1.1:free"
 fallback_models = []
 mode = "replay"
+# Modelos que raciocinam antes de responder precisam de folga (C26).
+max_tokens = 4000
+supports_json_schema = true
 
 [limits]
 requests_per_minute = 20

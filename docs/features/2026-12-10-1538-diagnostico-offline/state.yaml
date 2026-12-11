@@ -5,11 +5,11 @@ status: em_andamento
 updated_at: "2026-12-10T18:03:53-03:00"
 branch: feature/diagnostico-offline
 execution: subagent-driven
-current_task: A18
+current_task: A19
 artifacts:
   design.md: aprovado
   plan.md: aprovado
   implementation-concerns.md: em_uso
   review.md: pendente
   completion.md: pendente
-next_step: "A18 aguarda OPENROUTER_API_KEY no ambiente para comparar 3 modelos gratuitos (até 27 chamadas)"
+next_step: "A19: gravar os 20 casos com meta/muse-ember-1.1:free (retomável, 2+ dias)"

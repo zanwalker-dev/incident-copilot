@@ -184,4 +184,4 @@ Itens marcados com dependem de resposta do André antes do plano.
 - **Proposta:** `meta/muse-ember-1.1:free`, com `max_tokens = 4000` e `supports_json_schema = true`.
   - Empata em acerto com o nemotron.
   - Gasta cerca de metade dos tokens de saída e responde em metade do tempo, o que dá mais folga dentro do teto.
-- **Status:** aguardando aprovação do André
+- **Status:** resolvido — André aprovou meta/muse-ember-1.1:free em 2026-12-11
