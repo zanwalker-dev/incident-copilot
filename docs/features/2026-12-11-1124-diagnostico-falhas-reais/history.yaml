@@ -6,3 +6,11 @@
   phase: design
   event: revisao_do_construtor
   summary: "Revisão do construtor sem dúvidas importantes; 5 decisões menores registradas na seção 9"
+- at: "2026-12-11T11:37:40-03:00"
+  phase: design
+  event: design_aprovado
+  summary: "Design aprovado pelo André"
+- at: "2026-12-11T11:37:40-03:00"
+  phase: plan
+  event: plano_criado
+  summary: "plan.md com 19 tarefas: pré-requisitos M-1/M-2/M-3/M-7, dataset com cache, gabarito derivado, divisão dev/teste, relatório com Wilson e rodada única de teste"
