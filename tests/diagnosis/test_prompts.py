@@ -1,3 +1,5 @@
+import json
+
 from incident_copilot.context.build import build_context
 from incident_copilot.diagnosis import prompts
 from incident_copilot.diagnosis.prompts import (
@@ -70,4 +72,27 @@ def test_prompt_states_minimum_quote_length_and_sources() -> None:
     system = _system()
     assert "12" in system
     assert "'log' or 'diff'" in system
-    assert prompts.PROMPT_VERSION == "v2"
+    assert prompts.PROMPT_VERSION == "v3"
+
+
+def _objects(node: object) -> list[dict[str, object]]:
+    found: list[dict[str, object]] = []
+    if isinstance(node, dict):
+        if node.get("type") == "object":
+            found.append(node)
+        for value in node.values():
+            found.extend(_objects(value))
+    elif isinstance(node, list):
+        for item in node:
+            found.extend(_objects(item))
+    return found
+
+
+def test_schema_is_strict_mode_compatible() -> None:
+    schema = diagnosis_json_schema()
+    objects = _objects(schema)
+    assert len(objects) == 3  # Diagnosis, FileRef, Evidence
+    for obj in objects:
+        assert obj["additionalProperties"] is False
+        assert sorted(obj["required"]) == sorted(obj["properties"])  # type: ignore[call-overload]
+    assert '"default"' not in json.dumps(schema)
