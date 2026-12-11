@@ -8,12 +8,12 @@ import pytest
 from incident_copilot.config import EvalSettings
 from incident_copilot.diagnosis.graph import DiagnosisResult, DiagnosisStatus
 from incident_copilot.diagnosis.prompts import PROMPT_VERSION
-from incident_copilot.evals.cases import FailureCase, load_case
+from incident_copilot.evals.cases import FailureCase, TruthFile, load_case
 from incident_copilot.evals.report import render_report, summarize
 from incident_copilot.evals.runner import CaseRecord, RunResults
 from incident_copilot.evals.scoring import CaseScore
 from incident_copilot.llm.types import CallRecord
-from incident_copilot.models import Category, Diagnosis, Evidence
+from incident_copilot.models import Category, Diagnosis, Evidence, FileRef
 
 DATA = Path(__file__).parents[1] / "data" / "failures" / "t001-sample"
 SETTINGS = EvalSettings(
@@ -61,12 +61,16 @@ def _score(
 
 
 def _result(
-    root_cause: str = "model cause", call_records: list[CallRecord] | None = None
+    root_cause: str = "model cause",
+    call_records: list[CallRecord] | None = None,
+    *,
+    category: Category = Category.TEST_ASSERTION,
+    files: list[str] | None = None,
 ) -> DiagnosisResult:
     diagnosis = Diagnosis(
-        category=Category.TEST_ASSERTION,
+        category=category,
         root_cause=root_cause,
-        suspected_files=[],
+        suspected_files=[FileRef(path=path) for path in files or []],
         evidence=[Evidence(source="log", quote="Failed: DID NOT RAISE", line=None)],
         confidence=0.5,
         needs_human=False,
@@ -82,6 +86,23 @@ def _result(
     )
 
 
+def _result_for(case: FailureCase, score: CaseScore) -> DiagnosisResult:
+    """Monta um resultado cuja pontuação recalculada reproduz as flags do `score` dado."""
+    category = case.truth.category
+    if not score.category_ok:
+        category = next(c for c in Category if c != category)
+    files = [case.truth.files[0].path] if score.top_file_ok else ["unrelated/other.py"]
+    record = CallRecord(
+        model="m:free",
+        status="ok",
+        prompt_tokens=score.prompt_tokens,
+        completion_tokens=score.completion_tokens,
+        latency_ms=score.latency_ms,
+        at=NOW,
+    )
+    return _result(category=category, files=files, call_records=[record])
+
+
 def _results(
     cases: list[FailureCase], scores: list[CaseScore | None], **extra: object
 ) -> RunResults:
@@ -91,7 +112,7 @@ def _results(
             records[case.id] = CaseRecord(case_id=case.id, status="error", error="boom")
         else:
             records[case.id] = CaseRecord(
-                case_id=case.id, status="done", result=_result(), score=score
+                case_id=case.id, status="done", result=_result_for(case, score), score=score
             )
     return RunResults(
         config_hash="abc123",
@@ -218,9 +239,9 @@ def _call(status: str, latency: float = 0.0) -> CallRecord:
 
 def _mixed(tmp_path: Path, statuses: list[str]) -> tuple[RunResults, list[FailureCase]]:
     cases = _cases(tmp_path, len(statuses))
-    results = _results(cases, [_score(c.id, latency=100.0 * (i + 1)) for i, c in enumerate(cases)])
-    for case, status in zip(cases, statuses, strict=True):
-        records = [_call(status, 0.0 if status == "replayed" else 100.0)]
+    results = _results(cases, [_score(c.id) for c in cases])
+    for i, (case, status) in enumerate(zip(cases, statuses, strict=True)):
+        records = [_call(status, 0.0 if status == "replayed" else 100.0 * (i + 1))]
         results.cases[case.id].result = _result(call_records=records)
     return results, cases
 
@@ -244,3 +265,22 @@ def test_latency_is_nd_when_nothing_measured(tmp_path: Path) -> None:
     text = render_report(results, cases, SETTINGS)
     assert "Latência medida em 0 de 2 casos" in text
     assert "Latência p50/p95: n/d" in text
+
+
+def test_report_rescores_with_current_truth(tmp_path: Path) -> None:
+    case = _cases(tmp_path, 1)[0]
+    file_a = case.truth.files[0].path
+    diagnosis = _result().diagnosis
+    assert diagnosis is not None
+    first = diagnosis.model_copy(update={"suspected_files": [FileRef(path="src/b.py")]})
+    result = _result().model_copy(update={"diagnosis": first})
+    stale = _score(case.id, top=False)
+    records = {case.id: CaseRecord(case_id=case.id, status="done", result=result, score=stale)}
+    results = _results([case], [stale]).model_copy(update={"cases": records})
+    assert file_a != "src/b.py"
+    assert summarize(results, [case], SETTINGS).top_file_acc == 0.0
+
+    new_truth = case.truth.model_copy(update={"files": [TruthFile(path="src/b.py", lines=(1, 2))]})
+    updated = replace(case, truth=new_truth)
+    assert summarize(results, [updated], SETTINGS).top_file_acc == 1.0
+    assert "| ✓ | ✓ |" in render_report(results, [updated], SETTINGS)

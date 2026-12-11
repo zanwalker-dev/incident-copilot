@@ -10,7 +10,7 @@ from incident_copilot.config import EvalSettings
 from incident_copilot.diagnosis.prompts import PROMPT_VERSION
 from incident_copilot.evals.cases import FailureCase
 from incident_copilot.evals.runner import CaseRecord, RunResults
-from incident_copilot.evals.scoring import CaseScore, latency_measured
+from incident_copilot.evals.scoring import CaseScore, latency_measured, score_case
 from incident_copilot.models import Category
 
 
@@ -33,11 +33,18 @@ class Summary(BaseModel):
     by_category: dict[Category, float]
 
 
-def _done_scores(results: RunResults, cases: Sequence[FailureCase]) -> dict[str, CaseScore]:
+def _done_scores(
+    results: RunResults, cases: Sequence[FailureCase], line_tolerance: int
+) -> dict[str, CaseScore]:
+    """Recalcula a pontuação com o gabarito atual; o score gravado só vale sem `result`."""
     scores: dict[str, CaseScore] = {}
     for case in cases:
         record = results.cases.get(case.id)
-        if record is not None and record.status == "done" and record.score is not None:
+        if record is None or record.status != "done":
+            continue
+        if record.result is not None:
+            scores[case.id] = score_case(case, record.result, line_tolerance=line_tolerance)
+        elif record.score is not None:
             scores[case.id] = record.score
     return scores
 
@@ -51,9 +58,14 @@ def _percentiles(values: list[float]) -> tuple[float | None, float | None]:
     return cuts[49], cuts[94]
 
 
-def summarize(results: RunResults, cases: Sequence[FailureCase], settings: EvalSettings) -> Summary:
+def summarize(
+    results: RunResults,
+    cases: Sequence[FailureCase],
+    settings: EvalSettings,
+    line_tolerance: int = 5,
+) -> Summary:
     """Agrega as pontuações; caso sem diagnóstico conta como erro nas taxas."""
-    scores = _done_scores(results, cases)
+    scores = _done_scores(results, cases, line_tolerance)
     total = len(cases)
     done = list(scores.values())
 
@@ -130,11 +142,10 @@ def _latency_summary(summary: Summary) -> str:
     return f"{summary.latency_p50_ms:.0f} ms / {summary.latency_p95_ms:.0f} ms"
 
 
-def _row(case: FailureCase, record: CaseRecord | None) -> str:
-    if record is None or record.score is None:
+def _row(case: FailureCase, record: CaseRecord | None, s: CaseScore | None) -> str:
+    if record is None or s is None:
         status = record.status if record is not None else "ausente"
         return f"| {_cell(case.id)} | {status} | - | - | - | - | - | - | - | - |"
-    s = record.score
     latency = f"{s.latency_ms:.0f}" if latency_measured(record.result) else "n/d (replay)"
     return (
         f"| {_cell(case.id)} | {s.status.value} | {_mark(s.category_ok)} | "
@@ -152,9 +163,15 @@ def _model_cause(record: CaseRecord | None) -> str:
     return record.result.diagnosis.root_cause
 
 
-def render_report(results: RunResults, cases: Sequence[FailureCase], settings: EvalSettings) -> str:
+def render_report(
+    results: RunResults,
+    cases: Sequence[FailureCase],
+    settings: EvalSettings,
+    line_tolerance: int = 5,
+) -> str:
     """Gera o `report.md`; a saída é determinística (sem horário atual)."""
-    summary = summarize(results, cases, settings)
+    summary = summarize(results, cases, settings, line_tolerance)
+    scores = _done_scores(results, cases, line_tolerance)
     prompt_version = results.config.get("prompt_version", PROMPT_VERSION)
     lines = [
         "# Relatório de avaliação",
@@ -190,7 +207,7 @@ def render_report(results: RunResults, cases: Sequence[FailureCase], settings: E
         "| evidência | chamadas | tokens ent/saí | latência ms |",
         "| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |",
     ]
-    lines += [_row(c, results.cases.get(c.id)) for c in cases]
+    lines += [_row(c, results.cases.get(c.id), scores.get(c.id)) for c in cases]
     lines += [
         "",
         "## Por categoria",
