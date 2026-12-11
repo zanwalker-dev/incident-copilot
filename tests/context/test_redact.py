@@ -4,7 +4,7 @@ from pathlib import Path
 
 import pytest
 
-from incident_copilot.context.redact import REDACTED, mask_secrets
+from incident_copilot.context.redact import REDACTED, mask_personal, mask_secrets
 
 GH = "gh" + "p_" + "a1" * 18
 GH_FAKE = "gh" + "p_" + "a1" * 16 + "FAKE"
@@ -66,3 +66,41 @@ def test_fixture_log_has_no_false_positives() -> None:
     log = Path(__file__).parents[1] / "data/failures/t001-sample/log.txt"
     for line in log.read_text(encoding="utf-8").splitlines():
         assert mask_secrets(line) == line
+
+
+@pytest.mark.parametrize(
+    ("raw", "leaked"),
+    [
+        ("Authorization: Basic dXNlcjpwYXNzd29yZA==", "dXNlcjpwYXNzd29yZA=="),
+        ("git clone https://ghtoken123abc@github.com/o/r.git", "ghtoken123abc"),
+        ("mysql --password hunter2 -u root", "hunter2"),
+        ("mysql --password=hunter2 -u root", "hunter2"),
+        ('password="a\\"bcd efg" next', "bcd efg"),
+        ("token='unterminated value here", "unterminated value here"),
+    ],
+)
+def test_m2_secrets_masked(raw: str, leaked: str) -> None:
+    out = mask_secrets(raw)
+    assert leaked not in out
+    assert mask_secrets(out) == out
+
+
+def test_m2_keeps_rest_of_line() -> None:
+    out = mask_secrets("step ok; Authorization: Basic dXNlcjpwYXNz; next=1")
+    assert out.startswith("step ok; Authorization: Basic [REDACTED]")
+    assert out.endswith("; next=1")
+
+
+@pytest.mark.parametrize(
+    ("raw", "expected"),
+    [
+        ("mail joao.silva+ci@example.com now", "mail [EMAIL] now"),
+        ("/home/alice/proj/x.py", "/home/[USER]/proj/x.py"),
+        ("/Users/bob/dev/x.py", "/Users/[USER]/dev/x.py"),
+        ("C:\\Users\\carol\\x.py", "C:\\Users\\[USER]\\x.py"),
+        ("/home/runner/work/r/r/src/a.py", "/home/runner/work/r/r/src/a.py"),
+    ],
+)
+def test_mask_personal(raw: str, expected: str) -> None:
+    assert mask_personal(raw) == expected
+    assert mask_personal(expected) == expected
