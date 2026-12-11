@@ -7,7 +7,7 @@ from typing import Any
 
 import httpx
 
-from incident_copilot.config import LLMSettings
+from incident_copilot.config import LLMSettings, _require_free
 from incident_copilot.llm.limits import RateLimiter
 from incident_copilot.llm.recordings import RecordingStore
 from incident_copilot.llm.types import (
@@ -115,6 +115,7 @@ class OpenRouterClient:
 
     def _call_http(self, request: ChatRequest, records: list[CallRecord]) -> ChatResponse | None:
         """Faz uma requisição; acrescenta o registro e devolve a resposta (None em erro)."""
+        _require_free(request.model)  # guarda final: nunca envia requisição a modelo pago
         self._limiter.acquire()
         start = self._clock()
         rate_limited = False

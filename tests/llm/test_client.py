@@ -250,3 +250,10 @@ def test_4xx_error_message_is_truncated(tmp_path: Path) -> None:
     client, _, _ = _make(tmp_path, lambda r: httpx.Response(400, text="x" * 5000))
     result = client.complete(_req(), allow_fallback=False, max_attempts=1)
     assert len(result.records[0].error or "") < 400
+
+
+@pytest.mark.parametrize("mode", ["record", "live"])
+def test_paid_model_is_refused_before_any_http(tmp_path: Path, mode: str) -> None:
+    client, _, _ = _make(tmp_path, _fail, mode=mode)
+    with pytest.raises(ValueError, match=":free"):
+        client.complete(_req(model="openai/gpt-4o"), allow_fallback=False, max_attempts=1)
