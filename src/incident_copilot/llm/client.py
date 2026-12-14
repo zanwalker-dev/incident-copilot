@@ -42,7 +42,7 @@ class OpenRouterClient:
     def __init__(
         self,
         settings: LLMSettings,
-        store: RecordingStore,
+        store: RecordingStore | None,
         limiter: RateLimiter,
         *,
         api_key: str | None,
@@ -51,6 +51,8 @@ class OpenRouterClient:
     ) -> None:
         if settings.mode != "replay" and not api_key:
             raise ValueError(f"OPENROUTER_API_KEY is required in {settings.mode} mode")
+        if store is None and settings.mode != "live":
+            raise ValueError(f"a recording store is required in {settings.mode} mode")
         self._settings = settings
         self._store = store
         self._limiter = limiter
@@ -72,7 +74,7 @@ class OpenRouterClient:
         for model in models:
             attempt = request.model_copy(update={"model": model})
             mode = self._settings.mode
-            if mode != "live":
+            if mode != "live" and self._store is not None:
                 recorded = self._store.get(attempt)
                 if recorded is not None:
                     records.append(self._replayed_record(model, recorded))
@@ -144,7 +146,7 @@ class OpenRouterClient:
         )
         if rate_limited:
             raise RemoteRateLimited(error)
-        if response is not None:
+        if response is not None and self._store is not None:
             self._store.put(request, response)
         return response
 

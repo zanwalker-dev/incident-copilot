@@ -275,3 +275,26 @@ def test_missing_provider_is_none(tmp_path: Path) -> None:
     client, _, _ = _make(tmp_path, _ok)
     result = client.complete(_req(), allow_fallback=False, max_attempts=1)
     assert result.response is not None and result.response.provider is None
+
+
+def test_live_client_without_store_records_nothing(tmp_path: Path) -> None:
+    out = tmp_path / "out"
+    out.mkdir()
+    limiter = RateLimiter(tmp_path / "state" / "limit.json", per_minute=20, per_day=50)
+    client = OpenRouterClient(
+        LLMSettings(model="a:free", mode="live"),
+        None,
+        limiter,
+        api_key="k",
+        transport=httpx.MockTransport(_ok),
+    )
+    result = client.complete(_req(), allow_fallback=False, max_attempts=1)
+    assert result.response is not None and result.response.content == "hello"
+    assert list(out.iterdir()) == []
+    assert limiter.used_today() == 1
+
+
+def test_store_none_rejected_outside_live(tmp_path: Path) -> None:
+    limiter = RateLimiter(tmp_path / "limit.json", per_minute=20, per_day=50)
+    with pytest.raises(ValueError):
+        OpenRouterClient(LLMSettings(model="a:free", mode="replay"), None, limiter, api_key=None)

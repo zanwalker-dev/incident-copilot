@@ -1,4 +1,5 @@
 import json
+import multiprocessing
 from datetime import UTC, datetime, timedelta, timezone
 from pathlib import Path
 
@@ -103,3 +104,30 @@ def test_naive_clock_is_rejected(tmp_path: Path) -> None:
     clock = FakeClock(datetime(2026, 12, 10, 12, 0))
     with pytest.raises(ValueError):
         make_limiter(tmp_path / "state.json", clock).acquire()
+
+
+def test_has_room(tmp_path: Path) -> None:
+    clock = FakeClock(datetime(2026, 12, 10, 12, 0, tzinfo=UTC))
+    limiter = make_limiter(tmp_path / "state.json", clock, per_minute=1000, per_day=5)
+    for _ in range(3):
+        limiter.acquire()
+    assert limiter.has_room(2) is True
+    assert limiter.has_room(3) is False
+
+
+def _acquire_many(path: str, times: int) -> None:
+    limiter = RateLimiter(Path(path), per_minute=10_000, per_day=1000)
+    for _ in range(times):
+        limiter.acquire()
+
+
+def test_acquire_is_atomic_across_processes(tmp_path: Path) -> None:
+    path = tmp_path / "limits.json"
+    ctx = multiprocessing.get_context("spawn")
+    procs = [ctx.Process(target=_acquire_many, args=(str(path), 10)) for _ in range(4)]
+    for proc in procs:
+        proc.start()
+    for proc in procs:
+        proc.join(timeout=30)
+        assert proc.exitcode == 0
+    assert RateLimiter(path, per_minute=10_000, per_day=1000).used_today() == 40

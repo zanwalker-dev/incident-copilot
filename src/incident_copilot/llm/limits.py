@@ -1,9 +1,11 @@
 """Limitador de requisições (por minuto e por dia) com estado persistido em JSON."""
 
+import fcntl
 import json
 import os
 import time
-from collections.abc import Callable
+from collections.abc import Callable, Iterator
+from contextlib import contextmanager
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
 
@@ -75,27 +77,46 @@ class RateLimiter:
         tmp.write_text(json.dumps(payload))
         os.replace(tmp, self._path)
 
+    @contextmanager
+    def _locked(self) -> Iterator[None]:
+        """Lock exclusivo entre processos, em arquivo ao lado do estado."""
+        lock_path = self._path.with_name(self._path.name + ".lock")
+        lock_path.parent.mkdir(parents=True, exist_ok=True)
+        with lock_path.open("a") as handle:
+            fcntl.flock(handle, fcntl.LOCK_EX)
+            try:
+                yield
+            finally:
+                fcntl.flock(handle, fcntl.LOCK_UN)
+
     def used_today(self) -> int:
         today = self._now().date().isoformat()
         return self._load(today)[0]
 
+    def has_room(self, n: int) -> bool:
+        """Diz se ainda cabem n requisições na cota diária."""
+        today = self._now().date().isoformat()
+        with self._locked():
+            return self._load(today)[0] + n <= self._per_day
+
     def acquire(self) -> None:
-        """Registra e persiste uma requisição; bloqueia se a janela do minuto estiver cheia."""
-        now = self._now()
-        today = now.date().isoformat()
-        count, recent = self._load(today)
-        if count >= self._per_day:
-            raise DailyLimitReached(f"daily limit of {self._per_day} requests reached")
+        """Registra e persiste uma requisição; bloqueia se a janela do minuto estiver cheia.
 
-        in_window = [s for s in recent if s > now - _WINDOW]
-        if len(in_window) >= self._per_minute:
-            # Espera o registro que libera uma vaga na janela.
-            blocking = sorted(in_window)[len(in_window) - self._per_minute]
-            self._sleep(max(0.0, (blocking + _WINDOW - now).total_seconds()))
-            now = self._now()
-            new_today = now.date().isoformat()
-            if new_today != today:  # virou o dia UTC durante a espera
-                today, count, recent = new_today, 0, []
-
-        recent = [s for s in [*recent, now] if s > now - _WINDOW]
-        self._save(today, count + 1, recent)
+        O ciclo ler, somar e gravar roda sob lock; a espera da janela fica fora dele.
+        """
+        while True:
+            with self._locked():
+                now = self._now()
+                today = now.date().isoformat()
+                count, recent = self._load(today)
+                if count >= self._per_day:
+                    raise DailyLimitReached(f"daily limit of {self._per_day} requests reached")
+                in_window = [s for s in recent if s > now - _WINDOW]
+                if len(in_window) < self._per_minute:
+                    recent = [s for s in [*recent, now] if s > now - _WINDOW]
+                    self._save(today, count + 1, recent)
+                    return
+                # Espera o registro que libera uma vaga na janela.
+                blocking = sorted(in_window)[len(in_window) - self._per_minute]
+                wait = max(0.0, (blocking + _WINDOW - now).total_seconds())
+            self._sleep(wait)
