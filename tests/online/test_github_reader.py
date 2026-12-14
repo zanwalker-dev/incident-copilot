@@ -1,11 +1,12 @@
 """Testes do GitHubReader com httpx.MockTransport (sem rede)."""
 
-from collections.abc import Callable
+from collections.abc import Callable, Iterator
 from datetime import UTC, datetime
 
 import httpx
 import pytest
 
+from incident_copilot.online import github
 from incident_copilot.online.github import CollectError, GitHubReader
 
 TOKEN = "ghs_supersecrettoken123"
@@ -193,10 +194,108 @@ def test_errors_never_contain_token() -> None:
         lambda r: r.tree_paths(REPO, "abc"),
         lambda r: r.failed_runs_since(REPO, datetime(2026, 1, 1, tzinfo=UTC)),
     ]
-    for handler in (boom, lambda r: httpx.Response(500), lambda r: httpx.Response(404)):
-        reader, _ = make_reader(handler)
-        for call in calls:
-            try:
+    handlers: list[Handler] = [boom, lambda r: httpx.Response(404), lambda r: httpx.Response(500)]
+    for handler in handlers:
+        for index, call in enumerate(calls):
+            if index == 3 and handler is handlers[2]:
+                continue  # diff com 5xx devolve None por contrato
+            reader, _ = make_reader(handler)
+            with pytest.raises(CollectError) as info:
                 call(reader)
-            except CollectError as error:
-                assert TOKEN not in str(error)
+            assert TOKEN not in str(info.value)
+
+
+def streaming(chunks: list[bytes], pulled: list[int]) -> Handler:
+    def generate() -> Iterator[bytes]:
+        for chunk in chunks:
+            pulled.append(len(chunk))
+            yield chunk
+
+    return lambda r: httpx.Response(200, content=generate())
+
+
+def test_commit_diff_stops_streaming_when_over_limit() -> None:
+    pulled: list[int] = []
+    reader, _ = make_reader(streaming([b"x" * 6] * 50, pulled))
+    assert reader.commit_diff(REPO, "abc", max_bytes=10) is None
+    assert len(pulled) <= 3
+
+
+def test_commit_diff_content_length_over_limit_is_none() -> None:
+    reader, _ = make_reader(
+        lambda r: httpx.Response(200, content=b"x" * 5, headers={"Content-Length": "999"})
+    )
+    assert reader.commit_diff(REPO, "abc", max_bytes=10) is None
+
+
+def test_commit_diff_timeout_while_streaming_is_none() -> None:
+    def handler(request: httpx.Request) -> httpx.Response:
+        def generate() -> Iterator[bytes]:
+            yield b"abc"
+            raise httpx.ReadTimeout("lento", request=request)
+
+        return httpx.Response(200, content=generate())
+
+    reader, _ = make_reader(handler)
+    assert reader.commit_diff(REPO, "abc", max_bytes=100) is None
+
+
+@pytest.mark.parametrize("status", [406, 422])
+def test_commit_diff_oversized_statuses_are_none(status: int) -> None:
+    reader, _ = make_reader(lambda r: httpx.Response(status))
+    assert reader.commit_diff(REPO, "abc", max_bytes=10) is None
+
+
+def test_job_log_over_cap_raises(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr(github, "MAX_JOB_LOG_BYTES", 10)
+    pulled: list[int] = []
+    stream = streaming([b"x" * 6] * 50, pulled)
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        if request.url.host == "api.github.com":
+            return httpx.Response(302, headers={"Location": "https://pipelines.example/log.txt"})
+        return stream(request)
+
+    reader, _ = make_reader(handler)
+    with pytest.raises(CollectError, match="grande demais"):
+        reader.job_log(REPO, 1)
+    assert len(pulled) <= 3
+
+
+def test_job_log_malformed_location_raises_collect_error() -> None:
+    reader, _ = make_reader(lambda r: httpx.Response(302, headers={"Location": "http://[bad"}))
+    with pytest.raises(CollectError):
+        reader.job_log(REPO, 1)
+
+
+def test_pagination_stops_at_page_cap() -> None:
+    def handler(request: httpx.Request) -> httpx.Response:
+        return httpx.Response(
+            200,
+            json={"jobs": []},
+            headers={"Link": '<https://api.github.com/loop?page=2>; rel="next"'},
+        )
+
+    reader, seen = make_reader(handler)
+    with pytest.raises(CollectError, match="limite"):
+        reader.failed_jobs(REPO, 7, 1)
+    assert len(seen) == 100
+
+
+def test_pagination_rejects_foreign_host() -> None:
+    reader, seen = make_reader(
+        lambda r: httpx.Response(
+            200, json={"jobs": []}, headers={"Link": '<https://evil.example/x>; rel="next"'}
+        )
+    )
+    with pytest.raises(CollectError, match="outro host"):
+        reader.failed_jobs(REPO, 7, 1)
+    assert len(seen) == 1
+
+
+def test_context_manager_closes_client() -> None:
+    reader, _ = make_reader(lambda r: httpx.Response(200, json=run_json()))
+    with reader as opened:
+        opened.attempt(REPO, 7, 1)
+    with pytest.raises(RuntimeError):
+        reader.attempt(REPO, 7, 1)

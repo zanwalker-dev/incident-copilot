@@ -10,6 +10,8 @@ from pydantic import BaseModel
 TIMEOUT_SECONDS = 30.0
 API_VERSION = "2022-11-28"
 PER_PAGE = 100
+MAX_PAGES = 100
+MAX_JOB_LOG_BYTES = 50_000_000
 
 logger = logging.getLogger(__name__)
 
@@ -41,6 +43,7 @@ class GitHubReader:
         base_url: str = "https://api.github.com",
     ) -> None:
         self._transport = transport
+        self._api_host = httpx.URL(base_url).host
         self._client = httpx.Client(
             transport=transport,
             base_url=base_url,
@@ -53,12 +56,55 @@ class GitHubReader:
             },
         )
 
+    def close(self) -> None:
+        self._client.close()
+
+    def __enter__(self) -> "GitHubReader":
+        return self
+
+    def __exit__(self, *exc_info: object) -> None:
+        self.close()
+
+    def _read_capped(
+        self,
+        client: httpx.Client,
+        url: str,
+        max_bytes: int,
+        headers: dict[str, str] | None = None,
+    ) -> tuple[int, bytes | None]:
+        """GET em streaming: devolve (status, corpo); corpo None se passar de max_bytes.
+
+        Em status diferente de 200 o corpo não é lido. Timeouts sobem como
+        httpx.TimeoutException para o chamador decidir.
+        """
+        try:
+            with client.stream("GET", url, headers=headers) as response:
+                if response.status_code != 200:
+                    return response.status_code, b""
+                declared = response.headers.get("content-length", "")
+                if declared.isdigit() and int(declared) > max_bytes:
+                    return 200, None
+                chunks: list[bytes] = []
+                total = 0
+                for chunk in response.iter_bytes():
+                    total += len(chunk)
+                    if total > max_bytes:
+                        return 200, None
+                    chunks.append(chunk)
+                return 200, b"".join(chunks)
+        except httpx.TimeoutException:
+            raise
+        except (httpx.HTTPError, httpx.InvalidURL) as error:
+            raise CollectError(
+                f"falha de rede ao chamar o GitHub ({type(error).__name__})"
+            ) from None
+
     def _send(self, client: httpx.Client, url: str, **kwargs: Any) -> httpx.Response:
         try:
             return client.get(url, **kwargs)
         except httpx.TimeoutException:
             raise
-        except httpx.HTTPError as error:
+        except (httpx.HTTPError, httpx.InvalidURL) as error:
             # Só o tipo do erro: a mensagem original poderia ecoar cabeçalhos.
             raise CollectError(
                 f"falha de rede ao chamar o GitHub ({type(error).__name__})"
@@ -80,7 +126,11 @@ class GitHubReader:
         items: list[dict[str, Any]] = []
         next_url: str | None = url
         next_params: dict[str, str] | None = {**params, "per_page": str(PER_PAGE)}
+        pages = 0
         while next_url is not None:
+            pages += 1
+            if pages > MAX_PAGES:
+                raise CollectError("paginação do GitHub passou do limite de páginas")
             try:
                 response = self._send(self._client, next_url, params=next_params)
             except httpx.TimeoutException:
@@ -95,6 +145,8 @@ class GitHubReader:
                 raise CollectError("resposta do GitHub em formato inesperado") from None
             link = response.links.get("next")
             next_url = link["url"] if link else None
+            if next_url is not None and httpx.URL(next_url).host != self._api_host:
+                raise CollectError("paginação do GitHub apontou para outro host")
             next_params = None  # a URL do Link já traz a query completa
         return items
 
@@ -142,30 +194,33 @@ class GitHubReader:
             transport=self._transport, follow_redirects=False, timeout=TIMEOUT_SECONDS
         ) as bare:
             try:
-                download = self._send(bare, location)
+                status, body = self._read_capped(bare, location, MAX_JOB_LOG_BYTES)
             except httpx.TimeoutException:
                 raise CollectError("tempo esgotado ao baixar o log do job") from None
-        if download.status_code != 200:
-            raise CollectError(f"download do log respondeu {download.status_code}")
-        return download.content.decode("utf-8", errors="replace")
+        if status != 200:
+            raise CollectError(f"download do log respondeu {status}")
+        if body is None:
+            raise CollectError("log do job grande demais")
+        return body.decode("utf-8", errors="replace")
 
     def commit_diff(self, repo: str, sha: str, *, max_bytes: int) -> str | None:
         try:
-            response = self._send(
+            status, body = self._read_capped(
                 self._client,
                 f"/repos/{repo}/commits/{sha}",
+                max_bytes,
                 headers={"Accept": "application/vnd.github.diff"},
             )
         except httpx.TimeoutException:
             return None
-        if response.status_code >= 500:
+        if status >= 500 or status in (406, 422):
+            # 406/422: o GitHub recusa diffs grandes demais; segue sem diff.
             return None
-        if response.status_code != 200:
-            raise CollectError(f"GitHub respondeu {response.status_code} ao pedir o diff")
-        content = response.content
-        if not content or len(content) > max_bytes:
+        if status != 200:
+            raise CollectError(f"GitHub respondeu {status} ao pedir o diff")
+        if not body:
             return None
-        return content.decode("utf-8", errors="replace")
+        return body.decode("utf-8", errors="replace")
 
     def tree_paths(self, repo: str, sha: str) -> frozenset[str]:
         data = self._get_json(f"/repos/{repo}/git/trees/{sha}", params={"recursive": "1"})
