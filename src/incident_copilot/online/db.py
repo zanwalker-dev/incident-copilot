@@ -7,6 +7,8 @@ from psycopg_pool import ConnectionPool
 
 MIGRATIONS_PACKAGE = "incident_copilot.online.migrations"
 
+MIGRATE_LOCK_KEY = 7_402_001  # chave arbitrária do lock consultivo das migrações
+
 _CREATE_VERSIONS_TABLE = """
 CREATE TABLE IF NOT EXISTS schema_migrations (
     version text PRIMARY KEY,
@@ -49,11 +51,20 @@ def pending_migrations(conn: psycopg.Connection) -> list[str]:
 
 
 def migrate(conn: psycopg.Connection) -> list[str]:
-    """Aplica as migrações pendentes, cada uma em sua transação; devolve as versões aplicadas."""
+    """Aplica as migrações pendentes, cada uma em sua transação; devolve as versões aplicadas.
+
+    Espera uma conexão em autocommit. Um lock consultivo de transação serializa
+    execuções concorrentes; a versão é conferida de novo depois de obtê-lo.
+    """
     available = _available()
     done: list[str] = []
     for version in pending_migrations(conn):
         with conn.transaction():
+            conn.execute("SELECT pg_advisory_xact_lock(%s)", (MIGRATE_LOCK_KEY,))
+            if conn.execute(
+                "SELECT 1 FROM schema_migrations WHERE version = %s", (version,)
+            ).fetchone():
+                continue
             conn.execute(available[version].encode())
             conn.execute("INSERT INTO schema_migrations (version) VALUES (%s)", (version,))
         done.append(version)

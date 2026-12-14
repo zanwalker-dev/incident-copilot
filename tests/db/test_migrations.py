@@ -1,4 +1,5 @@
 import socket
+from collections.abc import Callable
 from urllib.parse import urlparse
 
 import psycopg
@@ -27,7 +28,7 @@ def test_migrate_on_empty_schema_returns_versions(db_schema_conninfo: str) -> No
 
 
 @pytest.mark.filterwarnings("ignore:A test tried to use socket:UserWarning")
-def test_db_tests_cannot_reach_external_hosts(db_conn: psycopg.Connection) -> None:
+def test_python_sockets_cannot_reach_external_hosts(db_conn: psycopg.Connection) -> None:
     with pytest.raises((SocketBlockedError, SocketConnectBlockedError)):
         socket.create_connection(("1.1.1.1", 443), timeout=1)
 
@@ -51,3 +52,26 @@ def test_cli_db_migrate_does_not_echo_url(
 def test_pool_uses_test_schema(db_pool: ConnectionPool) -> None:
     with db_pool.connection() as conn:
         assert conn.execute("SELECT count(*) FROM jobs").fetchone() == (0,)
+
+
+@pytest.mark.parametrize(
+    "url",
+    [
+        "postgresql://u:p@localhost:5432/db",
+        "postgresql://u:p@127.0.0.1/db",
+        "postgresql://u:p@[::1]/db",
+        "postgresql:///db",
+        "postgresql://u:p@/db?host=/var/run/postgresql",
+    ],
+)
+def test_require_local_accepts_local_hosts(require_local: Callable[[str], None], url: str) -> None:
+    require_local(url)
+
+
+@pytest.mark.parametrize(
+    "url",
+    ["postgresql://u:p@db.example.com/db", "postgresql://u:p@10.0.0.5/db", "host=a.example.com"],
+)
+def test_require_local_rejects_remote_hosts(require_local: Callable[[str], None], url: str) -> None:
+    with pytest.raises(pytest.fail.Exception):
+        require_local(url)

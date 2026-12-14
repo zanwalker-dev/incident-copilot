@@ -2,36 +2,55 @@
 
 Usa só `allow_hosts` (sem `enable_socket`): o pytest-socket dá precedência ao
 `enable_socket` e ignoraria a restrição de hosts.
+
+Atenção: o libpq (psycopg) conecta em C e ignora o pytest-socket. A restrição a
+localhost para o banco é feita por `_require_local`, aplicada em `db_url`.
 """
 
 import os
 import uuid
-from collections.abc import Iterator
+from collections.abc import Callable, Iterator
+from pathlib import Path
 
 import psycopg
 import pytest
 from psycopg import sql
-from psycopg.conninfo import make_conninfo
+from psycopg.conninfo import conninfo_to_dict, make_conninfo
 from psycopg_pool import ConnectionPool
 
 from incident_copilot.online.db import make_pool, migrate
 
 REQUIRE_DB_ENV_VAR = "INCIDENT_COPILOT_REQUIRE_DB"
-_HERE = os.path.dirname(__file__)
+_HERE = Path(__file__).parent
+_LOCAL_HOSTS = {"", "localhost", "127.0.0.1", "::1"}
+
+
+def _require_local(url: str) -> None:
+    """Falha se o banco não for local (host local, vazio ou socket unix)."""
+    host = str(conninfo_to_dict(url).get("host") or "")
+    for part in host.split(","):
+        if part not in _LOCAL_HOSTS and not part.startswith("/"):
+            pytest.fail("DATABASE_URL dos testes de banco deve apontar para o host local")
 
 
 @pytest.hookimpl(tryfirst=True)
 def pytest_collection_modifyitems(items: list[pytest.Item]) -> None:
     for item in items:
-        if str(item.path).startswith(_HERE):
+        if Path(item.path).is_relative_to(_HERE):
             item.add_marker(pytest.mark.db)
             item.add_marker(pytest.mark.allow_hosts(["127.0.0.1", "::1"]))
+
+
+@pytest.fixture
+def require_local() -> Callable[[str], None]:
+    return _require_local
 
 
 @pytest.fixture
 def db_url() -> str:
     url = os.environ.get("DATABASE_URL")
     if url:
+        _require_local(url)
         return url
     message = "DATABASE_URL não definida"
     if os.environ.get(REQUIRE_DB_ENV_VAR) == "1":
