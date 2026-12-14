@@ -1,4 +1,5 @@
 .env
+.env.*
 .git
 .venv
 .incident-copilot

@@ -33,7 +33,7 @@ def test_compose_wiring() -> None:
         dep = services[name]["depends_on"]["migrate"]
         assert dep["condition"] == "service_completed_successfully"
     assert services["migrate"]["command"][-2:] == ["db", "migrate"]
-    assert "8000:8000" in " ".join(services["serve"]["ports"])
+    assert services["serve"]["ports"] == ["127.0.0.1:8000:8000"]
     assert "./.incident-copilot:/app/.incident-copilot" in services["worker"]["volumes"]
     assert _env_items(services["worker"])["INCIDENT_COPILOT_LLM_MODE"] == "live"
 
@@ -51,3 +51,14 @@ def test_compose_has_no_literal_secrets() -> None:
             assert service.get("env_file") in (None, ".env", [".env"])
     raw = (ROOT / "docker-compose.yml").read_text()
     assert not re.search(r"(?i)(token|secret|password)\s*[:=]\s*[^$\s\"'{?]", raw)
+
+
+def test_image_files_are_hardened() -> None:
+    ignored = (ROOT / ".dockerignore").read_text().splitlines()
+    for entry in (".env", ".env.*", "fixtures/recordings"):
+        assert entry in ignored
+    dockerfile = (ROOT / "Dockerfile").read_text()
+    user = re.search(r"^USER (\S+)$", dockerfile, re.MULTILINE)
+    assert user is not None
+    assert user.group(1) not in {"root", "0"}
+    assert "uv:latest" not in dockerfile

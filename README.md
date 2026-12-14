@@ -147,6 +147,8 @@ Em `incident-copilot.toml`:
 6. **Quebrar o sandbox.** Faça um push que falhe o CI do sandbox, por exemplo uma violação de lint.
 7. **Ver o resultado.** `docker compose run --rm serve diagnoses list` e `docker compose run --rm serve diagnoses show <id>`. Com `publish = "comment"`, o comentário aparece no commit.
 
+`POSTGRES_PASSWORD` deve ser seguro para URL (sem `@`, `/`, `:`, `?`, `#` ou `%`), porque entra na `DATABASE_URL`.
+
 O banco do compose serve para rodar a demonstração, não para os testes: os testes com o marcador `db` só aceitam Postgres em `localhost` (veja `tests/db/conftest.py`). O worker monta `./.incident-copilot` para dividir a cota diária com os evals; a pasta precisa ser gravável pelo uid 1000 do container.
 
 ### Tokens e proteções
