@@ -18,3 +18,11 @@
   phase: plan
   event: plano_criado
   summary: "plan.md com 14 tarefas: configuração, cota com trava, banco, fila, GitHub, coleta, registro, comentário, parada da permissão, publicação, worker, receptor, compose e demonstração"
+- at: "2026-12-14T11:11:42-03:00"
+  phase: plan
+  event: plano_aprovado
+  summary: "Plano aprovado com 2 acréscimos (testes do receptor na T12 e ponta a ponta no CI como T14; demonstração vira T15); execução por subagentes"
+- at: "2026-12-14T11:11:42-03:00"
+  phase: implement
+  event: fase_iniciada
+  summary: "Início da execução por subagentes, a partir da Task 1"

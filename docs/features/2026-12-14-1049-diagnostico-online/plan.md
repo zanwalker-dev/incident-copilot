@@ -676,6 +676,14 @@ def test_malformed_body_with_valid_signature_400_and_nothing_enqueued(): ...
 def test_ignored_events_204(): ...   # push; workflow_run requested; completed+success; repo fora da lista
 def test_failure_enqueues_once(): ... # 2x o mesmo payload -> 202 {"enqueued": true}, depois {"enqueued": false}; delivery_id gravado
 def test_webhook_endpoint_is_sync(): ... # inspect: o endpoint de /webhook não é coroutine function
+def test_signature_uses_constant_time_compare(monkeypatch): ...
+    # espiona incident_copilot.online.webhook.hmac.compare_digest: chamado 1x por requisição com assinatura;
+    # nenhuma comparação com == entre assinaturas (o teste falha se compare_digest não for chamado)
+def test_missing_signature_401_and_invalid_signature_401(): ...  # sem cabeçalho; "sha256=" + hex errado; formato sem "sha256="
+def test_repo_outside_allowlist_204_nothing_enqueued(): ...
+def test_receiver_does_nothing_but_enqueue(monkeypatch): ...
+    # monkeypatch httpx.Client.send e httpx.AsyncClient.send para levantar; diagnose em incident_copilot.diagnosis.graph
+    # substituído por função que levanta; POST de falha válida -> 202, fila com 1 job, nenhuma chamada externa
 def test_recover_enqueues_recent_failures_and_survives_errors(): ...
     # reader falso: 2 runs -> 2 jobs source "recovery"; reader que levanta CollectError -> 0, sem exceção
 ```
@@ -725,7 +733,48 @@ def test_compose_wiring(): ...
 - [ ] **Step 4: verificar.** O teste passa, e `docker compose config` valida sem erro.
 - [ ] **Step 5: commit.** `docs: docker-compose e passo a passo do diagnóstico online`
 
-### Task 14: [controlador] Demonstração real com o André — PARADA
+### Task 14: Ponta a ponta no CI (acréscimo do André)
+
+**Arquivos:**
+- Criar: `tests/db/test_online_flow.py` e `tests/data/recordings/online/<chave>.json`
+- Pode modificar: `tests/db/conftest.py`, para as fixtures
+
+**Fluxo testado:**
+1. Webhook assinado.
+2. `create_app` com `PostgresJobQueue`.
+3. Job no Postgres.
+4. `Worker.process_one` com:
+   - `GitHubReader` e `GitHubCommenter` em `MockTransport`, servindo o log e o diff do `f004-expired-coupon-accepted` e uma árvore com os caminhos do sandbox;
+   - `OpenRouterClient` em modo **replay** sobre `tests/data/recordings/online`;
+   - `diagnose()` real, com `include_diff=True`.
+5. Comentário capturado no POST simulado.
+
+O teste fica com o marcador `db` e roda no CI.
+
+- [ ] **Step 1 [controlador]: gravar a resposta.** A montagem online muda o contexto, então a chave da gravação é nova.
+  - O controlador roda uma vez o mesmo fluxo em modo `record`, com `store_request_body=false`, `recordings_dir=tests/data/recordings/online` e a chave do `.env` (`uv run --env-file .env ...`).
+  - São no máximo 3 chamadas gratuitas.
+  - A gravação só contém a resposta do modelo sobre o caso sintético do sandbox.
+- [ ] **Step 2: escrever o teste.**
+
+```python
+def test_signed_webhook_to_comment_end_to_end(db_pool): ...
+    # POST /webhook assinado (workflow_run completed/failure do sandbox) -> 202
+    # 1 job pending no Postgres; Worker.process_one() -> True
+    # diagnoses: 1 linha, condition "log_and_diff", calls >= 1, comment_id preenchido; job "done"
+    # 1 POST de comentário: contém marker(run, attempt), "Condição: log + diff";
+    #   não contém "IGNORE PREVIOUS INSTRUCTIONS", "maintenance mode", "category=config"
+    # segundo POST do mesmo webhook -> {"enqueued": false}; process_one() -> False; ainda 1 comentário
+def test_replay_miss_fails_job_without_network(db_pool): ...
+    # gravações vazias -> ReplayMiss tratado como falha de LLM: job volta a pending com last_error; nenhuma rede
+```
+
+- [ ] **Step 3: rodar com `-m db`, que deve passar.** Rodar também a suíte padrão.
+- [ ] **Step 4: commit.** `test: fluxo online de ponta a ponta com GitHub simulado e modelo em replay`
+
+### Task 15: [controlador] Demonstração real com o André — PARADA
+
+Valida só a configuração real: webhook, smee, tokens e permissões. O fluxo já está coberto pela T14.
 
 Sem subagente.
 

@@ -1,13 +1,15 @@
 feature: diagnostico-online
 folder: docs/features/2026-12-14-1049-diagnostico-online
-phase: plan
+phase: implement
 status: em_andamento
-updated_at: "2026-12-14T11:06:16-03:00"
+updated_at: "2026-12-14T11:11:42-03:00"
 branch: feature/diagnostico-online
 artifacts:
   design.md: aprovado
-  plan.md: em_andamento
-  implementation-concerns.md: pendente
+  plan.md: aprovado
+  implementation-concerns.md: em_andamento
   review.md: pendente
   completion.md: pendente
-next_step: "Revisão do plano e escolha do modo de execução pelo André"
+next_step: "Executar as 15 tarefas do plano"
+execution: subagent-driven
+current_task: task_1
