@@ -10,6 +10,7 @@ from typer.testing import CliRunner
 
 from incident_copilot import cli
 from incident_copilot.cli import app
+from incident_copilot.online import webhook
 from incident_copilot.online.settings import load_online_env
 
 runner = CliRunner()
@@ -98,3 +99,27 @@ def test_serve_never_reads_comment_token(
     monkeypatch.setattr(cli, "load_online_env", spy)
     assert invoke().exit_code == 0
     assert seen == [False]
+
+
+def test_serve_whitespace_secret_refused(
+    serve_env: dict[str, Any], monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setenv("GITHUB_WEBHOOK_SECRET", "  \t\n ")
+    result = invoke()
+    assert result.exit_code == 2
+    assert "GITHUB_WEBHOOK_SECRET" in result.output
+    assert serve_env["events"] == []
+
+
+def test_serve_strips_secret(serve_env: dict[str, Any], monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setenv("GITHUB_WEBHOOK_SECRET", "  segredo\n")
+    captured: dict[str, Any] = {}
+    real = webhook.create_app
+
+    def spy(**kwargs: Any) -> Any:
+        captured.update(kwargs)
+        return real(**kwargs)
+
+    monkeypatch.setattr("incident_copilot.cli.create_app", spy)
+    assert invoke().exit_code == 0
+    assert captured["secret"] == "segredo"

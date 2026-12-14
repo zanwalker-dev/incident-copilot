@@ -11,6 +11,7 @@ import httpx
 import pytest
 from fastapi.testclient import TestClient
 
+from incident_copilot.online import webhook
 from incident_copilot.online.github import CollectError, RunAttempt
 from incident_copilot.online.queue import InMemoryJobQueue
 from incident_copilot.online.settings import OnlineSettings, QueueSettings
@@ -232,3 +233,78 @@ def test_recover_enqueues_recent_failures_and_survives_errors() -> None:
     failing = FakeReader(error=True)
     assert recover(failing, queue, settings, now=NOW) == 0
     assert len(failing.since) == 2  # um erro não interrompe os demais repositórios
+
+
+def test_oversized_content_length_413_before_hmac(
+    env: Env, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(webhook, "MAX_WEBHOOK_BYTES", 100)
+    body = b"x" * 101
+    response = env.post(body)
+    assert response.status_code == 413
+    assert env.pending() == 0
+
+
+def test_oversized_stream_without_content_length_413(
+    env: Env, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(webhook, "MAX_WEBHOOK_BYTES", 100)
+
+    def chunks() -> Any:
+        yield b"x" * 60
+        yield b"x" * 60
+
+    headers = {"X-GitHub-Event": "workflow_run", "X-Hub-Signature-256": sign(b"x" * 120)}
+    # generator => Transfer-Encoding: chunked, sem Content-Length
+    response = env.client.post("/webhook", content=chunks(), headers=headers)
+    assert response.status_code == 413
+    assert env.pending() == 0
+
+
+def test_body_at_cap_is_accepted(env: Env, monkeypatch: pytest.MonkeyPatch) -> None:
+    body = json.dumps(payload()).encode()
+    monkeypatch.setattr(webhook, "MAX_WEBHOOK_BYTES", len(body))
+    assert env.post(body).status_code == 202
+
+
+def test_deeply_nested_json_400(env: Env) -> None:
+    assert env.post(b"[" * 100_000 + b"]" * 100_000).status_code == 400
+    assert env.post(b'{"a":' * 100_000 + b"1" + b"}" * 100_000).status_code == 400
+    assert env.pending() == 0
+
+
+@pytest.mark.parametrize(
+    ("field", "value"),
+    [
+        ("id", True),
+        ("id", "11"),
+        ("id", 10.0),
+        ("id", 0),
+        ("id", -5),
+        ("id", 2**63),
+        ("run_attempt", True),
+        ("run_attempt", 0),
+        ("run_attempt", 1.0),
+        ("head_sha", "../../x"),
+        ("head_sha", None),
+        ("head_sha", "A" * 40),
+        ("head_sha", "a" * 39),
+        ("head_sha", "a" * 40 + "\n"),
+    ],
+)
+def test_strict_run_fields_400(env: Env, field: str, value: Any) -> None:
+    data = payload()
+    data["workflow_run"][field] = value
+    assert env.post_json(data).status_code == 400
+    assert env.pending() == 0
+
+
+def test_recover_skips_invalid_runs_with_warning(caplog: pytest.LogCaptureFixture) -> None:
+    queue = InMemoryJobQueue(QueueSettings(), lambda: NOW)
+    bad = run(2).model_copy(update={"head_sha": "../x"})
+    bad_id = run(0)
+    reader = FakeReader([run(1), bad, bad_id])
+    with caplog.at_level("WARNING"):
+        assert recover(reader, queue, OnlineSettings(allowed_repos=[REPO]), now=NOW) == 1
+    assert "../x" not in caplog.text
+    assert any(r.levelname == "WARNING" for r in caplog.records)

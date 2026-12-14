@@ -10,8 +10,8 @@ import pytest
 from fastapi.testclient import TestClient
 from psycopg_pool import ConnectionPool
 from store_support import make_result
-from test_worker import REPO, SHA, github_handler, settings
 from typer.testing import CliRunner
+from worker_support import REPO, SHA, github_handler, settings
 
 from incident_copilot import cli
 from incident_copilot.diagnosis.graph import DiagnosisResult

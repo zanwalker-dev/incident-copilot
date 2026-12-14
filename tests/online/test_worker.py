@@ -13,9 +13,9 @@ import psycopg
 import pytest
 from store_support import make_result
 from typer.testing import CliRunner
+from worker_support import CONFIG, REPO, SHA, Handler, github_handler, settings
 
 from incident_copilot import cli
-from incident_copilot.config import Settings, load_settings
 from incident_copilot.diagnosis.graph import DiagnosisResult, DiagnosisStatus
 from incident_copilot.llm.client import RemoteRateLimited, ReplayMiss
 from incident_copilot.llm.limits import DailyLimitReached, RateLimiter
@@ -33,45 +33,7 @@ from incident_copilot.online.worker import (
     supervise,
 )
 
-REPO = "o/r"
-SHA = "abc123abc123abc123abc123abc123abc123abc1"
 START = datetime(2026, 1, 1, 12, 0, tzinfo=UTC)
-CONFIG = Path(__file__).resolve().parents[2] / "incident-copilot.toml"
-
-Handler = Callable[[httpx.Request], httpx.Response]
-
-
-def github_handler(*, conclusion: str = "failure", log_status: int = 302) -> Handler:
-    def handler(request: httpx.Request) -> httpx.Response:
-        path = request.url.path
-        if request.url.host == "logs.example":
-            return httpx.Response(200, content=b"E   assert 1 == 2\nfalhou")
-        if path == f"/repos/{REPO}/actions/runs/10/attempts/1":
-            return httpx.Response(
-                200,
-                json={
-                    "id": 10,
-                    "run_attempt": 1,
-                    "head_sha": SHA,
-                    "conclusion": conclusion,
-                    "created_at": "2026-01-01T11:00:00Z",
-                },
-            )
-        if path == f"/repos/{REPO}/actions/runs/10/attempts/1/jobs":
-            return httpx.Response(
-                200, json={"jobs": [{"id": 5, "name": "ci", "conclusion": "failure"}]}
-            )
-        if path == f"/repos/{REPO}/actions/jobs/5/logs":
-            if log_status == 302:
-                return httpx.Response(302, headers={"Location": "https://logs.example/l.txt"})
-            return httpx.Response(log_status)
-        if path == f"/repos/{REPO}/commits/{SHA}":
-            return httpx.Response(200, content=b"diff --git a/a.py b/a.py\n+x")
-        if path == f"/repos/{REPO}/git/trees/{SHA}":
-            return httpx.Response(200, json={"tree": [{"path": "a.py", "type": "blob"}]})
-        return httpx.Response(404)
-
-    return handler
 
 
 @dataclass
@@ -91,12 +53,6 @@ class CommitApi:
             return httpx.Response(500)
         self.posts.append(request.content.decode())
         return httpx.Response(201, json={"id": 99, "html_url": "https://github.com/o/r#c99"})
-
-
-def settings(publish: str = "off", **queue: object) -> Settings:
-    base = load_settings(CONFIG, env={})
-    online = base.online.model_copy(update={"publish": publish})
-    return base.model_copy(update={"online": online, "queue": base.queue.model_copy(update=queue)})
 
 
 DiagnoseFn = Callable[[str, str], DiagnosisResult]

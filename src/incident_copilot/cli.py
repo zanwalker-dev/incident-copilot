@@ -16,6 +16,7 @@ from zoneinfo import ZoneInfo
 
 import psycopg
 import typer
+from fastapi import FastAPI
 from psycopg_pool import ConnectionPool
 
 from incident_copilot import __version__
@@ -459,11 +460,11 @@ def _open_pool(database_url: str) -> ConnectionPool:
         raise _fail(f"falha ao conectar ao banco ({type(exc).__name__})", 1) from exc
 
 
-def _run_server(application: object, host: str, port: int) -> None:
+def _run_server(application: FastAPI, host: str, port: int) -> None:
     """Sobe o uvicorn (os testes trocam esta função)."""
     import uvicorn
 
-    uvicorn.run(application, host=host, port=port, log_level="info")  # type: ignore[arg-type]
+    uvicorn.run(application, host=host, port=port, log_level="info")
 
 
 @app.command("serve")
@@ -477,7 +478,8 @@ def serve_command(
     try:
         # Nunca lê o token de comentário: o receptor não escreve no GitHub.
         env = load_online_env(need_comment=False)
-        if not env.webhook_secret:
+        secret = (env.webhook_secret or "").strip()
+        if not secret:
             raise MissingEnv(WEBHOOK_SECRET_ENV_VAR)
         if env.read_token is None:
             raise MissingEnv(READ_TOKEN_ENV_VAR)
@@ -503,7 +505,7 @@ def serve_command(
         except psycopg.Error as exc:
             raise _fail(f"falha na recuperação ({type(exc).__name__})", 1) from exc
         typer.echo(f"recuperação: {created} job(s) criado(s)")
-        application = create_app(queue=queue, secret=env.webhook_secret, settings=settings.online)
+        application = create_app(queue=queue, secret=secret, settings=settings.online)
         _run_server(application, host, port)
     finally:
         pool.close()
