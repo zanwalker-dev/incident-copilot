@@ -68,11 +68,11 @@ A fila fica atrás do Protocol `JobQueue`, com implementação em Postgres e em 
 
 Casos que o design implica e que nenhum outro teste cobre. Cada um tem teste na tarefa dona do código.
 
-1. **Corpo malformado com assinatura válida:** JSON inválido ou sem `repository`/`workflow_run` responde 400, não enfileira e não gera 500 (T13).
-2. **Log de job indisponível:** um 404 ou 410 na URL de download, que expira em 1 min, ou um job sem log levantam `CollectError`. O worker faz `fail` com retry, sem derrubar o processo (T5 e T12).
+1. **Corpo malformado com assinatura válida:** JSON inválido ou sem `repository`/`workflow_run` responde 400, não enfileira e não gera 500 (T12).
+2. **Log de job indisponível:** um 404 ou 410 na URL de download, que expira em 1 min, ou um job sem log levantam `CollectError`. O worker faz `fail` com retry, sem derrubar o processo (T5 e T11).
 3. **Log com bytes que não são UTF-8:** é decodificado com `errors="replace"`, sem exceção (T5).
-4. **Caminho estranho vindo do modelo:** espaços, acentos, `#`, `?` ou `..` geram link com o caminho percent-encoded, ou nenhum link quando há `..`. Nunca geram URL quebrada nem para fora do repositório (T9).
-5. **Postgres fora do ar no `claim`:** o worker registra o erro, espera `poll_interval_seconds` com backoff até 60 s e tenta de novo, sem morrer (T12).
+4. **Caminho estranho vindo do modelo:** espaços, acentos, `#`, `?` ou `..` geram link com o caminho percent-encoded, ou nenhum link quando há `..`. Nunca geram URL quebrada nem para fora do repositório (T8).
+5. **Postgres fora do ar no `claim`:** o worker registra o erro, espera `poll_interval_seconds` com backoff até 60 s e tenta de novo, sem morrer (T11).
 
 ---
 
@@ -334,7 +334,7 @@ def test_errors_never_contain_token(): ...
 ```
 
 - [ ] **Step 2: rodar e ver falhar.**
-- [ ] **Step 3: implementar `github.py`** (só `GitHubReader` e `CollectError`; `GitHubCommenter` entra na T11).
+- [ ] **Step 3: implementar `github.py`** (só `GitHubReader` e `CollectError`; `GitHubCommenter` entra na T10).
 - [ ] **Step 4: rodar e ver passar.**
 - [ ] **Step 5: commit.** `feat: leitura de execuções, logs, diff e árvore pela API do GitHub`
 
@@ -352,9 +352,7 @@ def test_errors_never_contain_token(): ...
     - Cada parte passa por ANSI, linhas longas, máscara e o corte de cabeça e cauda da função atual, com teto `cap_bytes // len(parts)`.
     - As partes são unidas com `"\n"`.
     - O resultado é truncado se alguma parte foi, e `omitted_*` soma as partes.
-  - `assemble_log(row)` passa a ser `assemble_parts([(f"Failed step: {s.step_name}", s.log) for s in row.logs])`?
-
-    **Não.** Para manter a saída byte a byte, `assemble_log` continua montando um único texto com todos os passos e aplicando o teto uma vez. A lógica de "um texto → `AssembledLog`" é extraída para `_assemble_text(text, cap_bytes)`, que as duas funções usam. `assemble_parts` chama `_assemble_text` em cada parte, com o texto `f"{header}\n{body}"`.
+  - `assemble_log(row)` **não** passa a delegar para `assemble_parts`. Para manter a saída byte a byte, `assemble_log` continua montando um único texto com todos os passos e aplicando o teto uma vez. A lógica de "um texto → `AssembledLog`" é extraída para `_assemble_text(text, cap_bytes)`, que as duas funções usam. `assemble_parts` chama `_assemble_text` em cada parte, com o texto `f"{header}\n{body}"`.
   - `CollectedFailure(BaseModel)`: `attempt: RunAttempt`, `log: str`, `diff: str | None`, `condition: Literal["log_only","log_and_diff"]`, `log_truncated: bool` e `paths: frozenset[str]`.
   - `NotAFailure(Exception)`.
   - `collect_failure(reader: GitHubReader, repo: str, run_id: int, run_attempt: int, *, max_diff_bytes: int) -> CollectedFailure`:
