@@ -1,7 +1,9 @@
 from incident_copilot.context.redact import mask_secrets
 from incident_copilot.lca.assemble import (
     LOG_CAP_BYTES,
+    AssembledLog,
     assemble_log,
+    assemble_parts,
 )
 from incident_copilot.lca.dataset import LcaRow, LcaStep
 
@@ -155,3 +157,70 @@ def test_long_lines_and_cap_report_lines_and_bytes_separately() -> None:
     assert expected_pre_cap.endswith("\n" + tail_text)
     kept = len(head_text.encode()) + 1 + len(tail_text.encode()) + 1
     assert result.omitted_bytes == total - kept
+
+
+def test_assemble_log_output_unchanged() -> None:
+    # Saídas capturadas ANTES da refatoração para `_assemble_text`.
+    small = make_row([("Build", "ok \x1b[31mERR\x1b[0m a@b.com"), ("Test", "fim")])
+    assert assemble_log(small) == AssembledLog(
+        text="Failed step: Build\nok ERR [EMAIL]\nFailed step: Test\nfim",
+        truncated=False,
+        omitted_bytes=0,
+        omitted_lines=0,
+    )
+    long_line = make_row([("Build", "antes\n" + "z" * 4100 + "\ndepois")])
+    assert assemble_log(long_line) == AssembledLog(
+        text=(
+            "Failed step: Build\nantes\n[linha de 4100 caracteres omitida na importação]\ndepois"
+        ),
+        truncated=True,
+        omitted_bytes=0,
+        omitted_lines=1,
+    )
+    big = make_row(
+        [
+            ("Build", "\n".join(f"linha {i:03d} conteudo" for i in range(100))),
+            ("Test", "\n".join(f"teste {i:03d}" for i in range(50))),
+        ]
+    )
+    expected_lines = [
+        "Failed step: Build",
+        *(f"linha {i:03d} conteudo" for i in range(4)),
+        "[... 2041 bytes omitidos na importação ...]",
+        *(f"teste {i:03d}" for i in range(20, 50)),
+    ]
+    assert assemble_log(big, cap_bytes=400) == AssembledLog(
+        text="\n".join(expected_lines),
+        truncated=True,
+        omitted_bytes=2041,
+        omitted_lines=0,
+    )
+
+
+def test_assemble_parts_splits_cap_equally() -> None:
+    body_a = "\n".join(f"a{i:04d}" + "x" * 4 for i in range(100))
+    body_b = "\n".join(f"b{i:04d}" + "x" * 4 for i in range(100))
+    result = assemble_parts([("Failed job: a", body_a), ("Failed job: b", body_b)], cap_bytes=600)
+    assert result.truncated is True
+    assert "Failed job: a" in result.text
+    assert "Failed job: b" in result.text
+    assert result.omitted_bytes > 0
+    first, second = result.text.split("\nFailed job: b\n")
+    assert len(first.encode()) <= 300 + 60
+    assert len(second.encode()) <= 300 + 60
+    assert "a0000" in first
+    assert "b0099" in second
+
+
+def test_assemble_parts_small_parts_joined_untouched() -> None:
+    result = assemble_parts([("H1", "um"), ("H2", "dois")])
+    assert result == AssembledLog(text="H1\num\nH2\ndois", truncated=False, omitted_bytes=0)
+
+
+def test_assemble_parts_masks_secrets_per_part() -> None:
+    result = assemble_parts(
+        [("Failed job: a", "dono fulano@example.com"), ("Failed job: b", "\x1b[31mok\x1b[0m")]
+    )
+    assert "fulano@example.com" not in result.text
+    assert "[EMAIL]" in result.text
+    assert "\x1b" not in result.text

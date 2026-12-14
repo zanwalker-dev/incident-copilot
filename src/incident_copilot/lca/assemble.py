@@ -1,6 +1,7 @@
 """Montagem do log único de um caso real a partir dos passos que falharam."""
 
 import re
+from collections.abc import Sequence
 from dataclasses import dataclass
 
 from incident_copilot.context.redact import mask_personal, mask_secrets
@@ -87,7 +88,31 @@ def assemble_log(row: LcaRow, *, cap_bytes: int = LOG_CAP_BYTES) -> AssembledLog
     for step in row.logs:
         parts.append(f"Failed step: {step.step_name}")
         parts.append(step.log)
-    text = "\n".join(parts)
+    return _assemble_text("\n".join(parts), cap_bytes)
+
+
+def assemble_parts(
+    parts: Sequence[tuple[str, str]], *, cap_bytes: int = LOG_CAP_BYTES
+) -> AssembledLog:
+    """Monta o log de várias partes `(cabeçalho, texto)` dividindo o teto em partes iguais.
+
+    Cada parte passa pelo mesmo tratamento do caso real (ANSI, linhas longas, máscara e
+    corte de cabeça e cauda) com teto `cap_bytes // len(parts)`. A sobra de uma parte
+    pequena não é repassada às demais.
+    """
+    if not parts:
+        return AssembledLog(text="", truncated=False, omitted_bytes=0)
+    part_cap = cap_bytes // len(parts)
+    assembled = [_assemble_text(f"{header}\n{body}", part_cap) for header, body in parts]
+    return AssembledLog(
+        text="\n".join(item.text for item in assembled),
+        truncated=any(item.truncated for item in assembled),
+        omitted_bytes=sum(item.omitted_bytes for item in assembled),
+        omitted_lines=sum(item.omitted_lines for item in assembled),
+    )
+
+
+def _assemble_text(text: str, cap_bytes: int) -> AssembledLog:
     text = ANSI_PATTERN.sub("", text)
     text, omitted_lines = _omit_long_lines(text)
     text = mask_personal(mask_secrets(text))
