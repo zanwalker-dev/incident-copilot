@@ -18,7 +18,7 @@ from incident_copilot.config import Settings, load_settings
 from incident_copilot.diagnosis.graph import DiagnosisResult, DiagnosisStatus
 from incident_copilot.llm.client import RemoteRateLimited, ReplayMiss
 from incident_copilot.llm.limits import DailyLimitReached, RateLimiter
-from incident_copilot.online.github import GitHubCommenter, GitHubReader
+from incident_copilot.online.github import GitHubCommentWriter, GitHubReader
 from incident_copilot.online.queue import InMemoryJobQueue, Job, NewJob
 from incident_copilot.online.store import (
     DiagnosisRecord,
@@ -74,14 +74,14 @@ def github_handler(*, conclusion: str = "failure", log_status: int = 302) -> Han
 
 
 @dataclass
-class IssueApi:
-    """Issue 7 do sandbox: lista e cria comentários; `fail_next` falha o próximo POST."""
+class CommitApi:
+    """Comentários do commit: lista e cria; `fail_next` falha o próximo POST."""
 
     fail_next: int = 0
     posts: list[str] = field(default_factory=list)
 
     def __call__(self, request: httpx.Request) -> httpx.Response:
-        if request.url.path != f"/repos/{REPO}/issues/7/comments":
+        if request.url.path != f"/repos/{REPO}/commits/{SHA}/comments":
             return httpx.Response(404)
         if request.method == "GET":
             return httpx.Response(200, json=[])
@@ -89,16 +89,12 @@ class IssueApi:
             self.fail_next -= 1
             return httpx.Response(500)
         self.posts.append(request.content.decode())
-        return httpx.Response(
-            201, json={"id": 99, "html_url": "https://github.com/o/r/issues/7#c99"}
-        )
+        return httpx.Response(201, json={"id": 99, "html_url": "https://github.com/o/r#c99"})
 
 
 def settings(publish: str = "off", **queue: object) -> Settings:
     base = load_settings(CONFIG, env={})
-    online = base.online.model_copy(
-        update={"publish": publish, "issue_number": 7 if publish == "comment" else None}
-    )
+    online = base.online.model_copy(update={"publish": publish})
     return base.model_copy(update={"online": online, "queue": base.queue.model_copy(update=queue)})
 
 
@@ -106,6 +102,12 @@ DiagnoseFn = Callable[[str, str], DiagnosisResult]
 
 
 class Harness:
+    def _read(self, request: httpx.Request) -> httpx.Response:
+        """Leitura: comentários do commit vêm da API falsa; o resto, do handler do teste."""
+        if request.url.path.endswith("/comments"):
+            return self.commit_api(request)
+        return self._github(request)
+
     def __init__(
         self,
         tmp_path: Path,
@@ -120,7 +122,8 @@ class Harness:
         self.cfg = settings(publish)
         self.queue = InMemoryJobQueue(self.cfg.queue, lambda: self.now)
         self.repo = InMemoryDiagnosisRepo(self.queue)
-        self.issue = IssueApi()
+        self.commit_api = CommitApi()
+        self._github = handler or github_handler()
         self.sleeps: list[float] = []
         self.calls: list[tuple[str, str]] = []
 
@@ -128,18 +131,16 @@ class Harness:
             self.calls.append((log, diff))
             return diagnose_fn(log, diff)
 
-        commenter = (
-            GitHubCommenter("ghs_c", transport=httpx.MockTransport(self.issue))
+        writer = (
+            GitHubCommentWriter("ghs_c", transport=httpx.MockTransport(self.commit_api))
             if publish == "comment"
             else None
         )
         self.worker = Worker(
             queue=self.queue,
             repo_store=self.repo,
-            reader=GitHubReader(
-                "ghs_r", transport=httpx.MockTransport(handler or github_handler())
-            ),
-            commenter=commenter,
+            reader=GitHubReader("ghs_r", transport=httpx.MockTransport(self._read)),
+            writer=writer,
             diagnose_fn=counting,
             limiter=RateLimiter(
                 tmp_path / "limits.json",
@@ -192,7 +193,7 @@ def test_happy_path_saves_and_acks_without_publishing(tmp_path: Path) -> None:
     assert record.condition == "log_and_diff"
     assert h.calls[0][1] == "diff --git a/a.py b/a.py\n+x"
     assert "Failed job: ci" in h.calls[0][0]
-    assert h.issue.posts == []
+    assert h.commit_api.posts == []
     assert h.worker.process_one() is False  # posse esquecida e fila vazia
 
 
@@ -300,24 +301,24 @@ def test_publishes_comment_then_acks(tmp_path: Path) -> None:
     h = Harness(tmp_path, ok, publish="comment")
     assert h.worker.process_one() is True
     assert h.job().status == "done"
-    assert len(h.issue.posts) == 1
+    assert len(h.commit_api.posts) == 1
     record = h.repo.for_job(1)
     assert record is not None and record.comment_id == 99
 
 
 def test_retry_after_publish_error_does_not_call_llm_again(tmp_path: Path) -> None:
     h = Harness(tmp_path, ok, publish="comment")
-    h.issue.fail_next = 1
+    h.commit_api.fail_next = 1
     assert h.worker.process_one() is True
     job = h.job()
     assert job.status == "pending"
     assert job.last_error is not None and job.last_error.startswith("CollectError:")
-    assert h.issue.posts == []
+    assert h.commit_api.posts == []
     h.advance(60)
     assert h.worker.process_one() is True
     assert h.job().status == "done"
     assert len(h.calls) == 1
-    assert len(h.issue.posts) == 1
+    assert len(h.commit_api.posts) == 1
     record = h.repo.for_job(1)
     assert record is not None and record.comment_id == 99
 
@@ -328,7 +329,7 @@ def test_invalid_output_is_final_and_not_published(tmp_path: Path) -> None:
     assert h.job().status == "done"
     record = h.repo.for_job(1)
     assert record is not None and record.status == "invalid_output"
-    assert h.issue.posts == []
+    assert h.commit_api.posts == []
 
 
 def test_lost_ownership_on_save_leaves_job_to_new_owner(tmp_path: Path) -> None:
@@ -372,7 +373,7 @@ def test_duplicate_diagnosis_resumes_to_publish_once_then_acks(tmp_path: Path) -
     h.repo.save = racing_save  # type: ignore[method-assign]
     assert h.worker.process_one() is True
     assert h.job().status == "done"
-    assert len(h.issue.posts) == 1
+    assert len(h.commit_api.posts) == 1
     record = h.repo.for_job(1)
     assert record is not None and record.comment_id == 99
     assert len(h.calls) == 1
@@ -501,15 +502,15 @@ def test_next_utc_midnight() -> None:
     assert next_utc_midnight(bahia) == datetime(2027, 1, 1, tzinfo=UTC)
 
 
-def test_worker_requires_commenter_to_publish(tmp_path: Path) -> None:
+def test_worker_requires_writer_to_publish(tmp_path: Path) -> None:
     cfg = settings("comment")
     queue = InMemoryJobQueue(cfg.queue, lambda: START)
-    with pytest.raises(ValueError, match="commenter"):
+    with pytest.raises(ValueError, match="writer"):
         Worker(
             queue=queue,
             repo_store=InMemoryDiagnosisRepo(queue),
             reader=GitHubReader("t", transport=httpx.MockTransport(github_handler())),
-            commenter=None,
+            writer=None,
             diagnose_fn=ok,
             limiter=RateLimiter(tmp_path / "l.json", per_minute=1, per_day=1),
             settings=cfg,
@@ -534,7 +535,7 @@ def live_env(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> Path:
     }.items():
         monkeypatch.setenv(name, value)
     text = CONFIG.read_text(encoding="utf-8")
-    text = text.replace('publish = "off"', 'publish = "comment"\nissue_number = 7')
+    text = text.replace('publish = "off"', 'publish = "comment"')
     config = tmp_path / "incident-copilot.toml"
     config.write_text(text, encoding="utf-8")
     return config
@@ -547,30 +548,9 @@ def test_cli_worker_requires_live_mode(monkeypatch: pytest.MonkeyPatch) -> None:
     assert "live" in result.output
 
 
-def test_cli_worker_exits_2_when_issue_is_closed(
-    monkeypatch: pytest.MonkeyPatch, live_env: Path
-) -> None:
-    def closed_issue(request: httpx.Request) -> httpx.Response:
-        return httpx.Response(200, json={"number": 7, "state": "closed"})
-
-    monkeypatch.setattr(
-        cli,
-        "_commenter",
-        lambda token: GitHubCommenter(token, transport=httpx.MockTransport(closed_issue)),
-    )
-    monkeypatch.setattr(cli, "make_pool", lambda url: pytest.fail("não deve abrir o banco"))
-    result = CliRunner().invoke(cli.app, ["worker", "--config", str(live_env)])
-    assert result.exit_code == 2
-    assert "error: issue 7 está fechada" in result.output
-    assert COMMENT_TOKEN not in result.output
-
-
 def test_cli_worker_refuses_pending_migrations(
     monkeypatch: pytest.MonkeyPatch, live_env: Path
 ) -> None:
-    def open_issue(request: httpx.Request) -> httpx.Response:
-        return httpx.Response(200, json={"number": 7, "state": "open"})
-
     class FakePool:
         closed = False
 
@@ -582,11 +562,6 @@ def test_cli_worker_refuses_pending_migrations(
             self.closed = True
 
     pool = FakePool()
-    monkeypatch.setattr(
-        cli,
-        "_commenter",
-        lambda token: GitHubCommenter(token, transport=httpx.MockTransport(open_issue)),
-    )
     monkeypatch.setattr(cli, "make_pool", lambda url: pool)
     monkeypatch.setattr(cli, "pending_migrations", lambda conn: ["0002_diagnoses"])
     result = CliRunner().invoke(cli.app, ["worker", "--config", str(live_env)])
@@ -608,21 +583,9 @@ class _OpenPool:
         self.closed = True
 
 
-def _open_issue_commenter(monkeypatch: pytest.MonkeyPatch) -> None:
-    def open_issue(request: httpx.Request) -> httpx.Response:
-        return httpx.Response(200, json={"number": 7, "state": "open"})
-
-    monkeypatch.setattr(
-        cli,
-        "_commenter",
-        lambda token: GitHubCommenter(token, transport=httpx.MockTransport(open_issue)),
-    )
-
-
 def test_cli_worker_db_error_on_migration_check_exits_1(
     monkeypatch: pytest.MonkeyPatch, live_env: Path
 ) -> None:
-    _open_issue_commenter(monkeypatch)
     pool = _OpenPool()
     monkeypatch.setattr(cli, "make_pool", lambda url: pool)
 
@@ -642,7 +605,6 @@ def test_cli_worker_exits_1_when_worker_dies(
 ) -> None:
     import signal
 
-    _open_issue_commenter(monkeypatch)
     pool = _OpenPool()
     monkeypatch.setattr(cli, "make_pool", lambda url: pool)
     monkeypatch.setattr(cli, "pending_migrations", lambda conn: [])

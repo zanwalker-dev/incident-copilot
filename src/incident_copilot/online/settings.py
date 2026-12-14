@@ -8,7 +8,7 @@ from collections.abc import Mapping
 from dataclasses import dataclass
 from typing import Literal
 
-from pydantic import BaseModel, ConfigDict, model_validator
+from pydantic import BaseModel, ConfigDict
 
 DATABASE_URL_ENV_VAR = "DATABASE_URL"
 WEBHOOK_SECRET_ENV_VAR = "GITHUB_WEBHOOK_SECRET"
@@ -23,14 +23,6 @@ class OnlineSettings(BaseModel):
     recovery_window_hours: int = 48
     publish: Literal["off", "comment"] = "off"
     max_diff_bytes: int = 1_000_000
-    # Issue fixa e aberta do sandbox que recebe os comentários de diagnóstico.
-    issue_number: int | None = None
-
-    @model_validator(mode="after")
-    def _issue_required_to_publish(self) -> "OnlineSettings":
-        if self.publish == "comment" and self.issue_number is None:
-            raise ValueError("issue_number é obrigatório quando publish = 'comment'")
-        return self
 
 
 class QueueSettings(BaseModel):

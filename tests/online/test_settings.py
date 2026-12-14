@@ -43,7 +43,7 @@ def test_config_hash_unchanged_by_online_sections() -> None:
     before = config_hash(s, ["f001"])
     changed = s.model_copy(
         update={
-            "online": OnlineSettings(allowed_repos=["a/b"], publish="comment", issue_number=7),
+            "online": OnlineSettings(allowed_repos=["a/b"], publish="comment"),
             "queue": QueueSettings(lease_seconds=1, max_attempts=9),
         }
     )
@@ -73,9 +73,9 @@ def test_missing_database_url_raises() -> None:
         load_online_env({"DATABASE_URL": ""}, need_comment=False)
 
 
-def test_publish_requires_issue_number() -> None:
+def test_settings_have_no_issue_number() -> None:
+    assert "issue_number" not in OnlineSettings.model_fields
+    ok = OnlineSettings.model_validate({"publish": "comment"})
+    assert ok.publish == "comment"
     with pytest.raises(ValidationError):
-        OnlineSettings.model_validate({"publish": "comment"})
-    ok = OnlineSettings.model_validate({"publish": "comment", "issue_number": 7})
-    assert ok.issue_number == 7
-    assert OnlineSettings().issue_number is None
+        OnlineSettings.model_validate({"publish": "comment", "issue_number": 7})

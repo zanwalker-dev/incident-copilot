@@ -2,7 +2,7 @@
 
 Pega jobs da fila, coleta log e diff no GitHub, diagnostica dentro da cota diária
 compartilhada, salva o resultado e, com `publish = "comment"`, publica um único
-comentário na issue fixa. Cada passo é idempotente: um retry não repete trabalho salvo.
+comentário no commit. Cada passo é idempotente: um retry não repete trabalho salvo.
 """
 
 import logging
@@ -20,7 +20,7 @@ from incident_copilot.llm.client import RemoteRateLimited
 from incident_copilot.llm.limits import DailyLimitReached, RateLimiter
 from incident_copilot.llm.types import CallRecord
 from incident_copilot.online.collect import CollectedFailure, NotAFailure, collect_failure
-from incident_copilot.online.github import CollectError, GitHubCommenter, GitHubReader
+from incident_copilot.online.github import CollectError, GitHubCommentWriter, GitHubReader
 from incident_copilot.online.publish import publish_once
 from incident_copilot.online.queue import Job, JobQueue
 from incident_copilot.online.store import (
@@ -80,7 +80,7 @@ class Worker:
         queue: JobQueue,
         repo_store: DiagnosisRepo,
         reader: GitHubReader,
-        commenter: GitHubCommenter | None,
+        writer: GitHubCommentWriter | None,
         diagnose_fn: DiagnoseFn,
         limiter: RateLimiter,
         settings: Settings,
@@ -89,12 +89,12 @@ class Worker:
         sleep: Callable[[float], object] = time.sleep,
     ) -> None:
         self._publishing = settings.online.publish == "comment"
-        if self._publishing and (commenter is None or settings.online.issue_number is None):
-            raise ValueError("publish = 'comment' exige commenter e issue_number")
+        if self._publishing and writer is None:
+            raise ValueError("publish = 'comment' exige writer")
         self._queue = queue
         self._repo_store = repo_store
         self._reader = reader
-        self._commenter = commenter
+        self._writer = writer
         self._diagnose_fn = diagnose_fn
         self._limiter = limiter
         self._settings = settings
@@ -250,14 +250,14 @@ class Worker:
         self._publish(job, record, paths)
 
     def _publish(self, job: Job, record: DiagnosisRecord, paths: frozenset[str]) -> None:
-        assert self._commenter is not None and self._settings.online.issue_number is not None
+        assert self._writer is not None
         try:
             outcome = publish_once(
                 record,
                 paths=paths,
-                commenter=self._commenter,
+                reader=self._reader,
+                writer=self._writer,
                 repo_store=self._repo_store,
-                issue_number=self._settings.online.issue_number,
             )
         except (CollectError, ValueError) as exc:
             # ValueError: o comentário recusou repo ou SHA fora do formato esperado.

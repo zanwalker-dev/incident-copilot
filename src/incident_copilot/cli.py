@@ -48,10 +48,8 @@ from incident_copilot.llm.limits import RateLimiter
 from incident_copilot.llm.recordings import RecordingStore
 from incident_copilot.online.db import make_pool, migrate, pending_migrations
 from incident_copilot.online.github import (
-    CollectError,
-    GitHubCommenter,
+    GitHubCommentWriter,
     GitHubReader,
-    IssueNotUsable,
 )
 from incident_copilot.online.queue import PostgresJobQueue
 from incident_copilot.online.settings import READ_TOKEN_ENV_VAR, MissingEnv, load_online_env
@@ -443,9 +441,9 @@ def _fail(message: str, code: int) -> typer.Exit:
     return typer.Exit(code)
 
 
-def _commenter(token: str) -> GitHubCommenter:
-    """Cliente de comentários na issue fixa (os testes trocam esta fábrica)."""
-    return GitHubCommenter(token)
+def _writer(token: str) -> GitHubCommentWriter:
+    """Cliente de escrita restrito a comentários em commit (os testes trocam esta fábrica)."""
+    return GitHubCommentWriter(token)
 
 
 def _open_pool(database_url: str) -> ConnectionPool:
@@ -453,19 +451,6 @@ def _open_pool(database_url: str) -> ConnectionPool:
         return make_pool(database_url)
     except psycopg.Error as exc:
         raise _fail(f"falha ao conectar ao banco ({type(exc).__name__})", 1) from exc
-
-
-def _check_issues(commenter: GitHubCommenter, settings: Settings) -> None:
-    """Confere que a issue de publicação existe, está aberta e não é PR, em cada repositório."""
-    issue_number = settings.online.issue_number
-    assert issue_number is not None  # validado em OnlineSettings com publish = "comment"
-    for repo in settings.online.allowed_repos:
-        try:
-            commenter.check_issue(repo, issue_number)
-        except IssueNotUsable as exc:
-            raise _fail(str(exc), 2) from exc
-        except CollectError as exc:
-            raise _fail(f"não foi possível conferir a issue {issue_number}: {exc}", 1) from exc
 
 
 @app.command("worker")
@@ -484,14 +469,12 @@ def worker_command(config: ConfigOption = Path("incident-copilot.toml")) -> None
             raise MissingEnv(READ_TOKEN_ENV_VAR)
     except MissingEnv as exc:
         raise _fail(str(exc), 2) from exc
-    commenter = _commenter(env.comment_token) if publishing and env.comment_token else None
+    writer = _writer(env.comment_token) if publishing and env.comment_token else None
     try:
-        if commenter is not None:
-            _check_issues(commenter, settings)
         pool = _open_pool(env.database_url)
     except BaseException:
-        if commenter is not None:
-            commenter.close()
+        if writer is not None:
+            writer.close()
         raise
     reader: GitHubReader | None = None
     previous = {sig: signal.getsignal(sig) for sig in (signal.SIGTERM, signal.SIGINT)}
@@ -523,7 +506,7 @@ def worker_command(config: ConfigOption = Path("incident-copilot.toml")) -> None
             queue=PostgresJobQueue(pool, settings.queue),
             repo_store=PostgresDiagnosisRepo(pool),
             reader=reader,
-            commenter=commenter,
+            writer=writer,
             diagnose_fn=diagnose_fn,
             limiter=limiter,
             settings=settings,
@@ -544,8 +527,8 @@ def worker_command(config: ConfigOption = Path("incident-copilot.toml")) -> None
                 signal.signal(sig, previous_handler)
         if reader is not None:
             reader.close()
-        if commenter is not None:
-            commenter.close()
+        if writer is not None:
+            writer.close()
         pool.close()
 
 

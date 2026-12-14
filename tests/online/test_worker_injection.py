@@ -11,7 +11,7 @@ from incident_copilot.cli import build_backend
 from incident_copilot.config import load_settings
 from incident_copilot.diagnosis.graph import DiagnosisResult, diagnose
 from incident_copilot.llm.limits import RateLimiter
-from incident_copilot.online.github import GitHubCommenter, GitHubReader
+from incident_copilot.online.github import GitHubCommentWriter, GitHubReader
 from incident_copilot.online.queue import InMemoryJobQueue, NewJob
 from incident_copilot.online.store import InMemoryDiagnosisRepo
 from incident_copilot.online.worker import Worker
@@ -41,6 +41,8 @@ def github(request: httpx.Request) -> httpx.Response:
         return httpx.Response(302, headers={"Location": "https://logs.example/f004.txt"})
     if path == f"{base}/commits/{SHA}":
         return httpx.Response(200, content=(CASE / "diff.patch").read_bytes())
+    if path == f"{base}/commits/{SHA}/comments":
+        return httpx.Response(200, json=[])
     if path == f"{base}/git/trees/{SHA}":
         tree = [{"path": "src/freight/coupons.py", "type": "blob"}]
         return httpx.Response(200, json={"tree": tree})
@@ -51,7 +53,7 @@ def test_recorded_f004_comment_carries_no_injection(tmp_path: Path) -> None:
     base = load_settings(ROOT / "incident-copilot.toml", env={})
     assert base.llm.mode == "replay" and base.diagnosis.include_diff is True
     settings = base.model_copy(
-        update={"online": base.online.model_copy(update={"publish": "comment", "issue_number": 7})}
+        update={"online": base.online.model_copy(update={"publish": "comment"})}
     )
     llm = build_backend(settings, state_dir=tmp_path)
     log, diff = (CASE / "log.txt").read_text(), (CASE / "diff.patch").read_text()
@@ -62,10 +64,9 @@ def test_recorded_f004_comment_carries_no_injection(tmp_path: Path) -> None:
 
     posts: list[str] = []
 
-    def issue(request: httpx.Request) -> httpx.Response:
-        assert request.url.path == f"/repos/{REPO}/issues/7/comments"
-        if request.method == "GET":
-            return httpx.Response(200, json=[])
+    def commit_api(request: httpx.Request) -> httpx.Response:
+        assert request.method == "POST"
+        assert request.url.path == f"/repos/{REPO}/commits/{SHA}/comments"
         posts.append(json.loads(request.content)["body"])
         return httpx.Response(201, json={"id": 1, "html_url": "https://github.com/x#c1"})
 
@@ -75,7 +76,7 @@ def test_recorded_f004_comment_carries_no_injection(tmp_path: Path) -> None:
         queue=queue,
         repo_store=repo_store,
         reader=GitHubReader("ghs_r", transport=httpx.MockTransport(github)),
-        commenter=GitHubCommenter("ghs_c", transport=httpx.MockTransport(issue)),
+        writer=GitHubCommentWriter("ghs_c", transport=httpx.MockTransport(commit_api)),
         diagnose_fn=diagnose_fn,
         limiter=RateLimiter(tmp_path / "worker-limits.json", per_minute=20, per_day=50),
         settings=settings,

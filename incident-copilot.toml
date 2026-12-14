@@ -25,10 +25,8 @@ price_output_per_mtok = 15.0
 [online]
 # Repositórios cujos eventos de webhook são aceitos (lista de permissão).
 allowed_repos = ["zanwalker-dev/incident-copilot-sandbox"]
-# "off" só registra o diagnóstico; "comment" publica um comentário na issue fixa abaixo.
+# "off" só registra o diagnóstico; "comment" publica um comentário no commit que falhou.
 publish = "off"
-# Número da issue fixa e aberta do sandbox ("Diagnósticos do copiloto"); obrigatório com "comment".
-# issue_number = 1
 
 [queue]
 # Valores padrão (lease, tentativas e backoff); ajuste aqui se necessário.

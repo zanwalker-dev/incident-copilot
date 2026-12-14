@@ -1,6 +1,7 @@
-"""Leitura somente leitura da API REST do GitHub (design, seção 5.4)."""
+"""Clientes da API REST do GitHub: leitura e escrita restrita (design, seções 5 e 12)."""
 
 import logging
+import re
 from datetime import UTC, datetime
 from typing import Any, Self
 
@@ -34,8 +35,19 @@ class FailedJob(BaseModel):
     name: str
 
 
-class IssueNotUsable(Exception):
-    """A issue de publicação não existe, está fechada ou é um pull request."""
+class ForbiddenRequest(Exception):
+    """O cliente de escrita recusou uma requisição fora da lista de permissão."""
+
+
+def _headers(token: str) -> dict[str, str]:
+    return {
+        "Authorization": f"Bearer {token}",
+        "Accept": "application/vnd.github+json",
+        "X-GitHub-Api-Version": API_VERSION,
+    }
+
+
+COMMIT_COMMENTS_PATH = re.compile(r"/repos/[\w.-]+/[\w.-]+/commits/[0-9a-f]{40}/comments")
 
 
 class _GitHubClient:
@@ -55,11 +67,7 @@ class _GitHubClient:
             base_url=base_url,
             follow_redirects=False,
             timeout=TIMEOUT_SECONDS,
-            headers={
-                "Authorization": f"Bearer {token}",
-                "Accept": "application/vnd.github+json",
-                "X-GitHub-Api-Version": API_VERSION,
-            },
+            headers=_headers(token),
         )
 
     def close(self) -> None:
@@ -249,45 +257,67 @@ class GitHubReader(_GitHubClient):
         )
         return [self._run_attempt(repo, run) for run in runs]
 
-
-class GitHubCommenter(_GitHubClient):
-    """Publica comentários na issue fixa; o token só tem Issues: write."""
-
-    def check_issue(self, repo: str, number: int) -> None:
+    def list_commit_comments(self, repo: str, sha: str) -> list[tuple[int, str, str]]:
+        """Comentários do commit como (id, html_url, body); body nulo vira texto vazio."""
+        comments = self._paginate(f"/repos/{repo}/commits/{sha}/comments", None, {})
         try:
-            response = self._send(self._client, f"/repos/{repo}/issues/{number}")
-        except httpx.TimeoutException:
-            raise CollectError("tempo esgotado ao chamar o GitHub") from None
-        if response.status_code == 404:
-            raise IssueNotUsable(f"issue {number} não existe")
-        if response.status_code != 200:
-            raise CollectError(f"GitHub respondeu {response.status_code} em {response.url.path}")
-        try:
-            data = response.json()
-            state, is_pr = data["state"], "pull_request" in data
-        except (ValueError, KeyError, TypeError):
-            raise CollectError("resposta do GitHub em formato inesperado") from None
-        if state != "open":
-            raise IssueNotUsable(f"issue {number} está fechada")
-        if is_pr:
-            raise IssueNotUsable(f"issue {number} é um pull request")
-
-    def find_marker(self, repo: str, number: int, marker_line: str) -> tuple[int, str] | None:
-        """Primeiro comentário cuja última linha é exatamente o marcador (sem substring)."""
-        comments = self._paginate(f"/repos/{repo}/issues/{number}/comments", None, {})
-        try:
-            for comment in comments:
-                lines = comment["body"].rstrip().splitlines()
-                if lines and lines[-1] == marker_line:
-                    return int(comment["id"]), str(comment["html_url"])
-        except (KeyError, TypeError, AttributeError, ValueError):
+            return [(int(c["id"]), str(c["html_url"]), c["body"] or "") for c in comments]
+        except (KeyError, TypeError, ValueError):
             raise CollectError("comentário do GitHub em formato inesperado") from None
-        return None
 
-    def create_comment(self, repo: str, number: int, body: str) -> tuple[int, str]:
+
+class GitHubCommentWriter:
+    """Único cliente com token de escrita: só envia POST de comentário em commit.
+
+    A lista de permissão roda num hook de requisição do próprio httpx.Client, antes do
+    transporte; qualquer outro uso do cliente (hoje ou no futuro) também é barrado.
+    """
+
+    def __init__(
+        self,
+        token: str,
+        *,
+        transport: httpx.BaseTransport | None = None,
+        base_url: str = "https://api.github.com",
+    ) -> None:
+        api = httpx.URL(base_url)
+        self._api_scheme, self._api_host = api.scheme, api.host
+        self._client = httpx.Client(
+            transport=transport,
+            base_url=base_url,
+            follow_redirects=False,
+            timeout=TIMEOUT_SECONDS,
+            headers=_headers(token),
+            event_hooks={"request": [self._enforce_allowlist]},
+        )
+
+    def _enforce_allowlist(self, request: httpx.Request) -> None:
+        url = request.url
+        if (
+            request.method != "POST"
+            or url.scheme != self._api_scheme
+            or url.host != self._api_host
+            or url.query
+            or COMMIT_COMMENTS_PATH.fullmatch(url.path) is None
+        ):
+            raise ForbiddenRequest(f"requisição fora da lista de permissão: {request.method}")
+
+    def close(self) -> None:
+        self._client.close()
+
+    def __enter__(self) -> Self:
+        return self
+
+    def __exit__(self, *exc_info: object) -> None:
+        self.close()
+
+    def create_commit_comment(self, repo: str, sha: str, body: str) -> tuple[int, str]:
+        if "." in repo.split("/") or ".." in repo.split("/"):
+            # O httpx normaliza "a/../b" antes do hook; recusa aqui para não mudar de repositório.
+            raise ForbiddenRequest("repositório com segmento relativo")
         try:
             response = self._client.post(
-                f"/repos/{repo}/issues/{number}/comments", json={"body": body}
+                f"/repos/{repo}/commits/{sha}/comments", json={"body": body}
             )
         except httpx.TimeoutException:
             raise CollectError("tempo esgotado ao chamar o GitHub") from None
