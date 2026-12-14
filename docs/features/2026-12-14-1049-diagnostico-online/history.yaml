@@ -14,3 +14,7 @@
   phase: plan
   event: fase_iniciada
   summary: "Início da escrita do plano de implementação"
+- at: "2026-12-14T11:06:16-03:00"
+  phase: plan
+  event: plano_criado
+  summary: "plan.md com 14 tarefas: configuração, cota com trava, banco, fila, GitHub, coleta, registro, comentário, parada da permissão, publicação, worker, receptor, compose e demonstração"

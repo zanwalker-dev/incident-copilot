@@ -2,7 +2,7 @@ feature: diagnostico-online
 folder: docs/features/2026-12-14-1049-diagnostico-online
 phase: plan
 status: em_andamento
-updated_at: "2026-12-14T11:02:13-03:00"
+updated_at: "2026-12-14T11:06:16-03:00"
 branch: feature/diagnostico-online
 artifacts:
   design.md: aprovado
@@ -10,4 +10,4 @@ artifacts:
   implementation-concerns.md: pendente
   review.md: pendente
   completion.md: pendente
-next_step: "Escrever plan.md e submeter ao André"
+next_step: "Revisão do plano e escolha do modo de execução pelo André"
