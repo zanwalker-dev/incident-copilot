@@ -6,6 +6,7 @@ from contextlib import contextmanager
 from dataclasses import dataclass, field
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
+from typing import Any
 
 import httpx
 import psycopg
@@ -18,7 +19,7 @@ from incident_copilot.config import Settings, load_settings
 from incident_copilot.diagnosis.graph import DiagnosisResult, DiagnosisStatus
 from incident_copilot.llm.client import RemoteRateLimited, ReplayMiss
 from incident_copilot.llm.limits import DailyLimitReached, RateLimiter
-from incident_copilot.online.github import GitHubCommentWriter, GitHubReader
+from incident_copilot.online.github import ForbiddenRequest, GitHubCommentWriter, GitHubReader
 from incident_copilot.online.queue import InMemoryJobQueue, Job, NewJob
 from incident_copilot.online.store import (
     DiagnosisRecord,
@@ -304,6 +305,45 @@ def test_publishes_comment_then_acks(tmp_path: Path) -> None:
     assert len(h.commit_api.posts) == 1
     record = h.repo.for_job(1)
     assert record is not None and record.comment_id == 99
+
+
+def test_forbidden_request_fails_job_without_catch_all(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    h = Harness(tmp_path, ok, publish="comment")
+
+    def refuse(*args: object, **kwargs: object) -> tuple[int, str]:
+        raise ForbiddenRequest("requisição fora da lista de permissão: POST")
+
+    monkeypatch.setattr(GitHubCommentWriter, "create_commit_comment", refuse)
+    assert h.worker.process_one() is True
+    job = h.job()
+    assert job.status == "pending"
+    assert job.last_error == "ForbiddenRequest: requisição fora da lista de permissão: POST"
+    assert h.commit_api.posts == []
+    assert len(h.calls) == 1
+
+
+def test_uppercase_head_sha_fails_publication_and_sends_nothing(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    from incident_copilot.online import worker as worker_module
+    from incident_copilot.online.publish import publish_once
+
+    h = Harness(tmp_path, ok, publish="comment")
+    real = publish_once
+
+    def upper(record: DiagnosisRecord, **kwargs: Any) -> object:
+        return real(record.model_copy(update={"head_sha": SHA.upper()}), **kwargs)
+
+    monkeypatch.setattr(worker_module, "publish_once", upper)
+    monkeypatch.setattr(GitHubReader, "list_commit_comments", lambda self, repo, sha: [])
+    assert h.worker.process_one() is True
+    job = h.job()
+    assert job.status == "pending"
+    assert job.last_error is not None and job.last_error.startswith("ValueError")
+    assert h.commit_api.posts == []
+    assert len(h.calls) == 1
 
 
 def test_retry_after_publish_error_does_not_call_llm_again(tmp_path: Path) -> None:

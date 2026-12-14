@@ -40,7 +40,7 @@ def test_writer_refuses_any_other_request() -> None:
         raise AssertionError("o transporte nunca deve ser chamado")
 
     writer, seen = make_writer(handler)
-    client = writer._client
+    client = writer._GitHubCommentWriter__client  # type: ignore[attr-defined]
     path = f"/repos/o/r/commits/{SHA}/comments"
     forbidden = [
         ("GET", path),
@@ -51,13 +51,28 @@ def test_writer_refuses_any_other_request() -> None:
         ("POST", f"https://evil.example{path}"),
         ("POST", f"http://api.github.com{path}"),
         ("POST", f"{path}/extra"),
+        ("POST", f"https://api.github.com:8443{path}"),
+        ("POST", f"/repos/o/%2e%2e/commits/{SHA}/comments"),
+        ("POST", f"/repos/%6F/r/commits/{SHA}/comments"),
+        ("POST", f"/repos/%C3%B3/r/commits/{SHA}/comments"),
+        ("POST", f"/repos/o%2Fr/x/commits/{SHA}/comments"),
+        ("POST", f"/repos/o/r/commits/{SHA.upper()}/comments"),
+        ("POST", f"{path}?a=1"),
     ]
     for method, url in forbidden:
         with pytest.raises(ForbiddenRequest):
             client.request(method, url, json={"body": "x"})
+    with pytest.raises(ForbiddenRequest):
+        client.send(client.build_request("GET", path))
+    with pytest.raises(ForbiddenRequest):
+        client.send(client.build_request("PUT", "/repos/o/r/contents/x"))
+    with pytest.raises(ForbiddenRequest), client.stream("GET", path):
+        pass
     assert seen == []
     with pytest.raises(ForbiddenRequest):
         writer.create_commit_comment("o/r", "abc123", "x")
+    with pytest.raises(ForbiddenRequest):
+        writer.create_commit_comment("o/%2e%2e", SHA, "x")
     with pytest.raises(ForbiddenRequest):
         writer.create_commit_comment("o/r/../x", SHA, "x")
     assert seen == []
@@ -87,4 +102,11 @@ def test_writer_does_not_follow_redirects() -> None:
     writer, seen = make_writer(lambda r: httpx.Response(301, headers={"Location": "https://x/y"}))
     with pytest.raises(CollectError, match="301"):
         writer.create_commit_comment("o/r", SHA, "x")
+    assert len(seen) == 1
+
+
+def test_writer_accepts_explicit_default_port() -> None:
+    writer, seen = make_writer(lambda r: httpx.Response(201, json={"id": 1, "html_url": "u"}))
+    client = writer._GitHubCommentWriter__client  # type: ignore[attr-defined]
+    client.post(f"https://api.github.com:443/repos/o/r/commits/{SHA}/comments", json={})
     assert len(seen) == 1

@@ -20,7 +20,12 @@ from incident_copilot.llm.client import RemoteRateLimited
 from incident_copilot.llm.limits import DailyLimitReached, RateLimiter
 from incident_copilot.llm.types import CallRecord
 from incident_copilot.online.collect import CollectedFailure, NotAFailure, collect_failure
-from incident_copilot.online.github import CollectError, GitHubCommentWriter, GitHubReader
+from incident_copilot.online.github import (
+    CollectError,
+    ForbiddenRequest,
+    GitHubCommentWriter,
+    GitHubReader,
+)
 from incident_copilot.online.publish import publish_once
 from incident_copilot.online.queue import Job, JobQueue
 from incident_copilot.online.store import (
@@ -259,7 +264,7 @@ class Worker:
                 writer=self._writer,
                 repo_store=self._repo_store,
             )
-        except (CollectError, ValueError) as exc:
+        except (CollectError, ForbiddenRequest, ValueError) as exc:
             # ValueError: o comentário recusou repo ou SHA fora do formato esperado.
             self._queue.fail(job.id, _describe(exc))
             return

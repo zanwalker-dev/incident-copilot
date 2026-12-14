@@ -39,6 +39,10 @@ class ForbiddenRequest(Exception):
     """O cliente de escrita recusou uma requisição fora da lista de permissão."""
 
 
+def _effective_port(url: httpx.URL) -> int | None:
+    return url.port or {"https": 443, "http": 80}.get(url.scheme)
+
+
 def _headers(token: str) -> dict[str, str]:
     return {
         "Authorization": f"Bearer {token}",
@@ -47,7 +51,9 @@ def _headers(token: str) -> dict[str, str]:
     }
 
 
-COMMIT_COMMENTS_PATH = re.compile(r"/repos/[\w.-]+/[\w.-]+/commits/[0-9a-f]{40}/comments")
+COMMIT_COMMENTS_PATH = re.compile(
+    r"/repos/[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+/commits/[0-9a-f]{40}/comments", re.ASCII
+)
 
 
 class _GitHubClient:
@@ -282,7 +288,8 @@ class GitHubCommentWriter:
     ) -> None:
         api = httpx.URL(base_url)
         self._api_scheme, self._api_host = api.scheme, api.host
-        self._client = httpx.Client(
+        self._api_port = _effective_port(api)
+        self.__client = httpx.Client(
             transport=transport,
             base_url=base_url,
             follow_redirects=False,
@@ -293,17 +300,24 @@ class GitHubCommentWriter:
 
     def _enforce_allowlist(self, request: httpx.Request) -> None:
         url = request.url
+        try:
+            raw_path = url.raw_path.decode("ascii")
+        except UnicodeDecodeError:
+            raw_path = ""
         if (
             request.method != "POST"
             or url.scheme != self._api_scheme
             or url.host != self._api_host
+            or _effective_port(url) != self._api_port
             or url.query
-            or COMMIT_COMMENTS_PATH.fullmatch(url.path) is None
+            or "%" in raw_path
+            or any(segment in {".", ".."} for segment in raw_path.split("/"))
+            or COMMIT_COMMENTS_PATH.fullmatch(raw_path) is None
         ):
             raise ForbiddenRequest(f"requisição fora da lista de permissão: {request.method}")
 
     def close(self) -> None:
-        self._client.close()
+        self.__client.close()
 
     def __enter__(self) -> Self:
         return self
@@ -312,11 +326,11 @@ class GitHubCommentWriter:
         self.close()
 
     def create_commit_comment(self, repo: str, sha: str, body: str) -> tuple[int, str]:
-        if "." in repo.split("/") or ".." in repo.split("/"):
+        if any(segment in {".", ".."} for segment in repo.split("/")):
             # O httpx normaliza "a/../b" antes do hook; recusa aqui para não mudar de repositório.
             raise ForbiddenRequest("repositório com segmento relativo")
         try:
-            response = self._client.post(
+            response = self.__client.post(
                 f"/repos/{repo}/commits/{sha}/comments", json={"body": body}
             )
         except httpx.TimeoutException:

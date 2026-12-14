@@ -79,3 +79,9 @@ def test_settings_have_no_issue_number() -> None:
     assert ok.publish == "comment"
     with pytest.raises(ValidationError):
         OnlineSettings.model_validate({"publish": "comment", "issue_number": 7})
+
+
+def test_comment_token_not_read_without_need_comment() -> None:
+    env = {"DATABASE_URL": "postgresql://x", "GITHUB_COMMENT_TOKEN": "ghs_secret"}
+    assert load_online_env(env, need_comment=False).comment_token is None
+    assert load_online_env(env, need_comment=True).comment_token == "ghs_secret"

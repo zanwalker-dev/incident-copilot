@@ -59,9 +59,12 @@ def load_online_env(env: Mapping[str, str] | None = None, *, need_comment: bool)
     database_url = environ.get(DATABASE_URL_ENV_VAR)
     if not database_url:
         raise MissingEnv(DATABASE_URL_ENV_VAR)
-    comment_token = environ.get(COMMENT_TOKEN_ENV_VAR) or None
-    if need_comment and comment_token is None:
-        raise MissingEnv(COMMENT_TOKEN_ENV_VAR)
+    # O token de escrita só é lido quando a publicação está ligada.
+    comment_token = None
+    if need_comment:
+        comment_token = environ.get(COMMENT_TOKEN_ENV_VAR) or None
+        if comment_token is None:
+            raise MissingEnv(COMMENT_TOKEN_ENV_VAR)
     return OnlineEnv(
         database_url=database_url,
         webhook_secret=environ.get(WEBHOOK_SECRET_ENV_VAR) or None,

@@ -111,6 +111,7 @@ def test_publish_posts_with_write_token_only() -> None:
 
     reader, writer, seen = make_clients(handler)
     publish(record(), reader, writer, FakeRepo())
+    assert [r.method for r in seen] == ["GET", "POST"]
     for request in seen:
         expected = WRITE_TOKEN if request.method == "POST" else READ_TOKEN
         assert request.headers["authorization"] == f"Bearer {expected}"

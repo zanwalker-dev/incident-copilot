@@ -12,8 +12,8 @@ MAX_FILES = 5
 MAX_EVIDENCE = 5
 MAX_QUOTE = 500
 
-_REPO_RE = re.compile(r"^[\w.-]+/[\w.-]+$")
-_SHA_RE = re.compile(r"^[0-9a-fA-F]{40}$")
+_REPO_RE = re.compile(r"[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+")
+_SHA_RE = re.compile(r"[0-9a-f]{40}")
 
 # Ordem importa: a URL vem antes das menções, para não partir "@" ou "#" dentro dela.
 _ACTIVE_RE = re.compile(
@@ -111,7 +111,7 @@ def render_comment(record: DiagnosisRecord, *, paths: frozenset[str]) -> str:
     if record.status not in {"ok", "unverified"} or record.diagnosis is None:
         raise ValueError(f"status sem comentário: {record.status}")
     repo, sha = record.repo, record.head_sha
-    if not _REPO_RE.match(repo) or not _SHA_RE.match(sha):
+    if not _REPO_RE.fullmatch(repo) or not _SHA_RE.fullmatch(sha):
         raise ValueError("repo ou sha inválido")
     d = record.diagnosis
 
