@@ -1,0 +1,15 @@
+{
+  "model": "meta/muse-ember-1.1:free",
+  "recorded_at": "2026-12-14T20:23:02.343379+00:00",
+  "request_key": "e6eb81779b6c0ab07fc075fb799f966556f0082da73a324dc9c7a92bcbf79fab",
+  "response": {
+    "content": "{\"category\": \"test_assertion\", \"root_cause\": \"Inverted coupon expiry comparison in apply_coupon: changed from 'expires_on < today' to 'expires_on > today', so valid coupons expiring in the future are incorrectly rejected as expired and expired coupons are accepted, causing coupon test failures and the API quote 422.\", \"suspected_files\": [{\"path\": \"src/freight/coupons.py\", \"line_start\": 30, \"line_end\": 31}], \"evidence\": [{\"source\": \"diff\", \"quote\": \"if coupon.expires_on < today:\", \"line\": 9}, {\"source\": \"diff\", \"quote\": \"if coupon.expires_on > today:\", \"line\": 10}, {\"source\": \"log\", \"quote\": \"src/freight/coupons.py:31: ValueError\", \"line\": 42}, {\"source\": \"log\", \"quote\": \"coupon = Coupon(code='X', percent=Decimal('10'), expires_on=datetime.date(2026, 12, 31))\", \"line\": 31}], \"confidence\": 0.97, \"needs_human\": false}",
+    "from_recording": false,
+    "model": "meta/muse-ember-1.1:free",
+    "provider": "Meta",
+    "usage": {
+      "completion_tokens": 1515,
+      "prompt_tokens": 4106
+    }
+  }
+}
