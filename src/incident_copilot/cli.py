@@ -9,7 +9,7 @@ import subprocess
 import threading
 from collections.abc import Iterator, Sequence
 from contextlib import contextmanager
-from datetime import datetime
+from datetime import UTC, datetime
 from pathlib import Path
 from typing import Annotated, Literal
 from zoneinfo import ZoneInfo
@@ -52,8 +52,14 @@ from incident_copilot.online.github import (
     GitHubReader,
 )
 from incident_copilot.online.queue import PostgresJobQueue
-from incident_copilot.online.settings import READ_TOKEN_ENV_VAR, MissingEnv, load_online_env
+from incident_copilot.online.settings import (
+    READ_TOKEN_ENV_VAR,
+    WEBHOOK_SECRET_ENV_VAR,
+    MissingEnv,
+    load_online_env,
+)
 from incident_copilot.online.store import DiagnosisRecord, DiagnosisRepo, PostgresDiagnosisRepo
+from incident_copilot.online.webhook import create_app, recover
 from incident_copilot.online.worker import Worker, make_signal_handler, supervise
 
 app = typer.Typer(help="Copiloto que diagnostica falhas de CI com modelos gratuitos.")
@@ -451,6 +457,56 @@ def _open_pool(database_url: str) -> ConnectionPool:
         return make_pool(database_url)
     except psycopg.Error as exc:
         raise _fail(f"falha ao conectar ao banco ({type(exc).__name__})", 1) from exc
+
+
+def _run_server(application: object, host: str, port: int) -> None:
+    """Sobe o uvicorn (os testes trocam esta função)."""
+    import uvicorn
+
+    uvicorn.run(application, host=host, port=port, log_level="info")  # type: ignore[arg-type]
+
+
+@app.command("serve")
+def serve_command(
+    config: ConfigOption = Path("incident-copilot.toml"),
+    host: Annotated[str, typer.Option(help="Endereço de escuta.")] = "127.0.0.1",
+    port: Annotated[int, typer.Option(min=1, max=65535, help="Porta de escuta.")] = 8000,
+) -> None:
+    """Sobe o receptor do webhook, após recuperar as falhas perdidas (só enfileira)."""
+    settings = _settings(config, None)
+    try:
+        # Nunca lê o token de comentário: o receptor não escreve no GitHub.
+        env = load_online_env(need_comment=False)
+        if not env.webhook_secret:
+            raise MissingEnv(WEBHOOK_SECRET_ENV_VAR)
+        if env.read_token is None:
+            raise MissingEnv(READ_TOKEN_ENV_VAR)
+    except MissingEnv as exc:
+        raise _fail(str(exc), 2) from exc
+    pool = _open_pool(env.database_url)
+    try:
+        try:
+            with pool.connection() as conn:
+                pending = pending_migrations(conn)
+        except psycopg.Error as exc:
+            raise _fail(f"falha ao consultar as migrações ({type(exc).__name__})", 1) from exc
+        if pending:
+            raise _fail(
+                f"migrações pendentes ({', '.join(pending)}); rode incident-copilot db migrate",
+                2,
+            )
+        logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
+        queue = PostgresJobQueue(pool, settings.queue)
+        try:
+            with GitHubReader(env.read_token) as reader:
+                created = recover(reader, queue, settings.online, now=datetime.now(UTC))
+        except psycopg.Error as exc:
+            raise _fail(f"falha na recuperação ({type(exc).__name__})", 1) from exc
+        typer.echo(f"recuperação: {created} job(s) criado(s)")
+        application = create_app(queue=queue, secret=env.webhook_secret, settings=settings.online)
+        _run_server(application, host, port)
+    finally:
+        pool.close()
 
 
 @app.command("worker")
