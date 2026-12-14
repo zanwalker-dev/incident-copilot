@@ -25,6 +25,7 @@ class ContractQueue(Protocol):
     def ack(self, job_id: int) -> None: ...
     def fail(self, job_id: int, error: str) -> None: ...
     def release(self, job_id: int, available_at: datetime) -> None: ...
+    def forget(self, job_id: int) -> None: ...
     def get(self, job_id: int) -> Job | None: ...
     def now(self) -> datetime: ...
     def sibling(self) -> "ContractQueue": ...
@@ -218,6 +219,16 @@ def contract_unclaimed_job_ignores_ack(q: ContractQueue, advance: Advance) -> No
     assert stored is not None and stored.status == "running"
 
 
+def contract_forget_drops_ownership(q: ContractQueue, advance: Advance) -> None:
+    q.enqueue(new_job())
+    job = _claim(q)
+    q.forget(job.id)
+    q.ack(job.id)  # sem posse: não faz nada
+    stored = q.get(job.id)
+    assert stored is not None and stored.status == "running"
+    q.forget(999)  # id desconhecido não falha
+
+
 CONTRACTS: list[tuple[Callable[[ContractQueue, Advance], None], QueueSettings]] = [
     (contract_enqueue_is_idempotent, QueueSettings()),
     (contract_claim_marks_running_and_counts, QueueSettings()),
@@ -234,4 +245,5 @@ CONTRACTS: list[tuple[Callable[[ContractQueue, Advance], None], QueueSettings]] 
     (contract_double_release_decrements_once, QueueSettings()),
     (contract_unknown_job_id_is_noop, QueueSettings()),
     (contract_unclaimed_job_ignores_ack, QueueSettings()),
+    (contract_forget_drops_ownership, QueueSettings()),
 ]

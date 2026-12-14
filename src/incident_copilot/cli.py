@@ -6,6 +6,7 @@ from collections.abc import Sequence
 from datetime import datetime
 from pathlib import Path
 from typing import Annotated, Literal
+from zoneinfo import ZoneInfo
 
 import psycopg
 import typer
@@ -31,8 +32,9 @@ from incident_copilot.lca.report import render_real_report, summarize_real
 from incident_copilot.llm.client import OpenRouterClient, ReplayMiss
 from incident_copilot.llm.limits import RateLimiter
 from incident_copilot.llm.recordings import RecordingStore
-from incident_copilot.online.db import migrate
+from incident_copilot.online.db import make_pool, migrate
 from incident_copilot.online.settings import MissingEnv, load_online_env
+from incident_copilot.online.store import DiagnosisRecord, DiagnosisRepo, PostgresDiagnosisRepo
 
 app = typer.Typer(help="Copiloto que diagnostica falhas de CI com modelos gratuitos.")
 
@@ -41,6 +43,9 @@ app.add_typer(lca_app, name="lca")
 
 db_app = typer.Typer(help="Banco de dados do modo online.")
 app.add_typer(db_app, name="db")
+
+diagnoses_app = typer.Typer(help="Diagnósticos registrados pelo modo online.")
+app.add_typer(diagnoses_app, name="diagnoses")
 
 ConfigOption = Annotated[Path, typer.Option("--config", help="Arquivo de configuração TOML.")]
 ModeOption = Annotated[
@@ -409,3 +414,99 @@ def db_migrate_command() -> None:
         return
     for version in applied:
         typer.echo(f"aplicada: {version}")
+
+
+BAHIA = ZoneInfo("America/Bahia")
+CONDITION_LABELS = {"log_only": "só log", "log_and_diff": "log + diff"}
+
+
+def _diagnosis_repo() -> DiagnosisRepo:
+    """Repositório de diagnósticos no banco de DATABASE_URL (os testes trocam esta fábrica)."""
+    try:
+        database_url = load_online_env(need_comment=False).database_url
+    except MissingEnv as exc:
+        typer.echo(f"error: {exc}", err=True)
+        raise typer.Exit(2) from exc
+    try:
+        return PostgresDiagnosisRepo(make_pool(database_url))
+    except psycopg.Error as exc:
+        typer.echo(f"error: falha ao conectar ao banco ({type(exc).__name__})", err=True)
+        raise typer.Exit(1) from exc
+
+
+def _when(value: datetime | None) -> str:
+    return value.astimezone(BAHIA).strftime("%Y-%m-%d %H:%M") if value else "-"
+
+
+def _percent(record: DiagnosisRecord) -> str:
+    return f"{record.diagnosis.confidence:.0%}" if record.diagnosis else "-"
+
+
+@diagnoses_app.command("list")
+def diagnoses_list_command(
+    limit: Annotated[int, typer.Option(min=1, help="Quantidade máxima de linhas.")] = 20,
+) -> None:
+    """Lista os diagnósticos mais recentes."""
+    repo = _diagnosis_repo()
+    header = ("id", "data (Bahia)", "repo", "run/tentativa", "condição", "categoria", "conf.",
+              "status", "publicado")  # fmt: skip
+    rows = [
+        (
+            str(r.id),
+            _when(r.created_at),
+            r.repo,
+            f"{r.run_id}/{r.run_attempt}",
+            CONDITION_LABELS[r.condition],
+            r.diagnosis.category.value if r.diagnosis else "-",
+            _percent(r),
+            r.status,
+            "sim" if r.published_at else "não",
+        )
+        for r in repo.list(limit)
+    ]
+    widths = [max(len(row[i]) for row in [header, *rows]) for i in range(len(header))]
+    for row in [header, *rows]:
+        typer.echo("  ".join(cell.ljust(width) for cell, width in zip(row, widths, strict=True)))
+
+
+@diagnoses_app.command("show")
+def diagnoses_show_command(diagnosis_id: Annotated[int, typer.Argument(help="Id.")]) -> None:
+    """Mostra um diagnóstico completo."""
+    record = _diagnosis_repo().get(diagnosis_id)
+    if record is None:
+        typer.echo(f"error: diagnóstico {diagnosis_id} não encontrado", err=True)
+        raise typer.Exit(1)
+    out = typer.echo
+    out(f"id: {record.id}")
+    out(f"criado em: {_when(record.created_at)} (America/Bahia)")
+    out(f"repo: {record.repo}")
+    out(f"execução: {record.run_id} tentativa {record.run_attempt} (commit {record.head_sha})")
+    out(f"condição: {CONDITION_LABELS[record.condition]}")
+    out(f"status: {record.status} (verificado: {'sim' if record.verified else 'não'})")
+    out(f"modelo: {record.model} (prompt {record.prompt_version})")
+    if record.reason:
+        out(f"motivo: {record.reason}")
+    if record.diagnosis:
+        d = record.diagnosis
+        out(f"categoria: {d.category.value}")
+        out(f"confiança: {d.confidence:.0%}")
+        out(f"precisa de humano: {'sim' if d.needs_human else 'não'}")
+        out(f"causa raiz: {d.root_cause}")
+        for f in d.suspected_files:
+            lines = f":{f.line_start}" if f.line_start is not None else ""
+            lines += f"-{f.line_end}" if f.line_end is not None else ""
+            out(f"arquivo suspeito: {f.path}{lines}")
+        for e in d.evidence:
+            at = f" (linha {e.line})" if e.line is not None else ""
+            out(f"evidência [{e.source}]{at}: {e.quote}")
+    out(f"chamadas: {record.calls}")
+    for c in record.call_records:
+        out(f"  - {c.model} {c.status} {c.prompt_tokens or 0}/{c.completion_tokens or 0} tokens")
+    out(f"tokens de contexto: {record.context_tokens}")
+    out(f"tokens de entrada: {record.input_tokens}")
+    out(f"tokens de saída: {record.output_tokens}")
+    out(f"tempo: {record.latency_ms} ms")
+    if record.comment_url:
+        out(f"comentário: {record.comment_url} (publicado em {_when(record.published_at)})")
+    else:
+        out("comentário: não publicado")

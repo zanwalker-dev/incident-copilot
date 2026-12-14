@@ -42,6 +42,7 @@ class JobQueue(Protocol):
     def ack(self, job_id: int) -> None: ...
     def fail(self, job_id: int, error: str) -> None: ...
     def release(self, job_id: int, available_at: datetime) -> None: ...
+    def forget(self, job_id: int) -> None: ...
 
 
 def backoff(attempts: int, schedule: Sequence[int]) -> timedelta:
@@ -146,6 +147,10 @@ class PostgresJobQueue:
             return
         with self._pool.connection() as conn:
             self._warn_if_stale(conn.execute(_ACK, (job_id, token)).rowcount, job_id, "ack")
+
+    def forget(self, job_id: int) -> None:
+        """Descarta a posse deste job nesta fila, sem tocar no banco."""
+        self._claimed.pop(job_id, None)
 
     def fail(self, job_id: int, error: str) -> None:
         token = self._take_token(job_id, "fail")
@@ -283,6 +288,10 @@ class InMemoryJobQueue:
             return
         record.job = record.job.model_copy(update={"status": "done"})
         record.lease_until = None
+
+    def forget(self, job_id: int) -> None:
+        """Descarta a posse deste job nesta fila, sem alterar o armazém."""
+        self._claimed.pop(job_id, None)
 
     def fail(self, job_id: int, error: str) -> None:
         record = self._owned(job_id, "fail")
