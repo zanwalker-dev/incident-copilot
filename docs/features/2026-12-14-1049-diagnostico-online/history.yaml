@@ -1,0 +1,8 @@
+- at: "2026-12-14T10:51:36-03:00"
+  phase: design
+  event: design_criado
+  summary: "Rascunho do design do fluxo online: receptor de webhook, fila no Postgres, worker, diagnoses list/show e comentário opcional no commit"
+- at: "2026-12-14T10:52:45-03:00"
+  phase: design
+  event: revisao_do_construtor
+  summary: "Revisão do construtor com 7 perguntas, todas resolvidas como decisões registradas na seção 9; nenhuma pendente para o André"
