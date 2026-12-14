@@ -21,3 +21,12 @@ context_token_budget = 6000
 reference_model = "anthropic/claude-sonnet-4.5"
 price_input_per_mtok = 3.0
 price_output_per_mtok = 15.0
+
+[online]
+# Repositórios cujos eventos de webhook são aceitos (lista de permissão).
+allowed_repos = ["zanwalker-dev/incident-copilot-sandbox"]
+# "off" só registra o diagnóstico; "comment" publica comentário no commit.
+publish = "off"
+
+[queue]
+# Valores padrão (lease, tentativas e backoff); ajuste aqui se necessário.

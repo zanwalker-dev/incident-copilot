@@ -11,6 +11,8 @@ from typing import Literal
 
 from pydantic import BaseModel, ConfigDict, field_validator
 
+from incident_copilot.online.settings import OnlineSettings, QueueSettings
+
 Mode = Literal["replay", "record", "live"]
 
 MODE_ENV_VAR = "INCIDENT_COPILOT_LLM_MODE"
@@ -86,6 +88,8 @@ class Settings(BaseModel):
     limits: LimitSettings
     diagnosis: DiagnosisSettings
     eval: EvalSettings
+    online: OnlineSettings = OnlineSettings()
+    queue: QueueSettings = QueueSettings()
 
 
 def load_settings(
