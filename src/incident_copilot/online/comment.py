@@ -13,7 +13,7 @@ MAX_EVIDENCE = 5
 MAX_QUOTE = 500
 
 _REPO_RE = re.compile(r"^[\w.-]+/[\w.-]+$")
-_SHA_RE = re.compile(r"^[0-9a-fA-F]+$")
+_SHA_RE = re.compile(r"^[0-9a-fA-F]{40}$")
 
 # Ordem importa: a URL vem antes das menções, para não partir "@" ou "#" dentro dela.
 _ACTIVE_RE = re.compile(
@@ -95,14 +95,19 @@ def _file_line(path: str, line: int | None, repo: str, sha: str, paths: frozense
 
 
 def _fence(quote_text: str) -> str:
-    # Dentro do bloco o HTML já é inerte; só desarma o que parece tag ou comentário (marcador).
-    body = re.sub(r"<(?=[A-Za-z!/?])", "&lt;", _truncate(_clean(quote_text), MAX_QUOTE))
+    # Dentro do bloco o texto fica literal (o GitHub não interpreta nem decodifica entidades).
+    body = _truncate(_clean(quote_text), MAX_QUOTE)
     longest = max((len(m) for m in re.findall(r"`+", body)), default=0)
     fence = "`" * max(3, longest + 1)
     return f"{fence}\n{body}\n{fence}"
 
 
 def render_comment(record: DiagnosisRecord, *, paths: frozenset[str]) -> str:
+    """Renderiza o comentário; só o marcador da última linha é válido.
+
+    Quem publica só reconhece o marcador quando ele é a última linha do corpo do
+    comentário; um marcador forjado dentro de um bloco de evidência não gera dedupe falso.
+    """
     if record.status not in {"ok", "unverified"} or record.diagnosis is None:
         raise ValueError(f"status sem comentário: {record.status}")
     repo, sha = record.repo, record.head_sha
