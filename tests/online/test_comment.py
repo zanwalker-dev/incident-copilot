@@ -282,14 +282,14 @@ def test_empty_path_and_dollar_and_lowercase_refs() -> None:
 
 
 def test_truncation_order_evidence_then_cause_marker_last() -> None:
-    ev = [Evidence(source="log", quote="y" * 500, line=i) for i in range(5)]
+    ev = [Evidence(source="log", quote=f"q{i}" + "y" * 498, line=i) for i in range(5)]
     # 1000 "&" viram "&amp;" (5000 caracteres), então estoura mesmo sem evidências
     files = [FileRef(path=f"{'p' * 600}{i}", line_start=1) for i in range(5)]
     record = make(root_cause="&" * 1000, evidence=ev, files=files)
     text = render(record)
     assert len(text) <= MAX_COMMENT
     assert "… (evidências omitidas por tamanho)" in text
-    assert text.count("y" * 500) < 5
+    assert "q4yy" not in text  # a última evidência sai primeiro
     assert "…" in text.split("Causa provável: ")[1].split("\n\n")[0]
     assert text.splitlines()[-1] == marker(123, 1)
     # evidências saem do fim: a primeira sobrevive quando só um pouco estoura
@@ -298,3 +298,19 @@ def test_truncation_order_evidence_then_cause_marker_last() -> None:
     assert len(t2) <= MAX_COMMENT
     assert "… (evidências omitidas por tamanho)" in t2
     assert "&amp;" * 600 in t2  # causa intacta; só evidências cortadas
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "_www.evil.com/x",
+        "a_www.evil.com",
+        "*www.evil.com",
+        "~www.evil.com",
+        "(www.evil.com)",
+        "WWW.evil.com",
+    ],
+)
+def test_www_autolink_variants_end_in_code(text: str) -> None:
+    out = render(make(root_cause=f"a {text} b"))
+    assert "www." not in outside_code(out).lower()

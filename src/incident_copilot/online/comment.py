@@ -17,7 +17,7 @@ _SHA_RE = re.compile(r"^[0-9a-fA-F]{40}$")
 
 # Ordem importa: a URL vem antes das menções, para não partir "@" ou "#" dentro dela.
 _ACTIVE_RE = re.compile(
-    r"(?i:(?:https?|ftp)://\S+|\bwww\.\S+)"
+    r"(?i:(?:https?|ftp)://\S+|www\.\S+)"
     r"|[\w.-]+/[\w.-]+#\d+"
     r"|@[\w-]+(?:/[\w.-]+)?"
     r"|#\d+"
