@@ -1,0 +1,157 @@
+"""Comentário de diagnóstico para o GitHub; toda saída do modelo é dado não confiável."""
+
+import re
+import unicodedata
+from urllib.parse import quote
+
+from incident_copilot.online.store import DiagnosisRecord
+
+MAX_ROOT_CAUSE = 1000
+MAX_COMMENT = 6000
+MAX_FILES = 5
+MAX_EVIDENCE = 5
+MAX_QUOTE = 500
+
+_REPO_RE = re.compile(r"^[\w.-]+/[\w.-]+$")
+_SHA_RE = re.compile(r"^[0-9a-fA-F]+$")
+
+# Ordem importa: a URL vem antes das menções, para não partir "@" ou "#" dentro dela.
+_ACTIVE_RE = re.compile(
+    r"https?://\S+"
+    r"|[\w.-]+/[\w.-]+#\d+"
+    r"|@[\w-]+(?:/[\w.-]+)?"
+    r"|#\d+"
+    r"|GH-\d+"
+)
+_MD_SPECIALS = set("\\`*_[]()#!|~")
+_HTML = {"&": "&amp;", "<": "&lt;", ">": "&gt;"}
+
+
+def marker(run_id: int, run_attempt: int) -> str:
+    return f"<!-- incident-copilot:run={run_id}:attempt={run_attempt} -->"
+
+
+def _clean(text: str) -> str:
+    """Remove controles e caracteres invisíveis (formato), exceto a quebra de linha."""
+    return "".join(
+        c for c in text if c == "\n" or unicodedata.category(c) not in {"Cc", "Cf", "Cs", "Co"}
+    )
+
+
+def _html(text: str) -> str:
+    return "".join(_HTML.get(c, c) for c in text)
+
+
+def _escape(text: str) -> str:
+    """Escapa HTML e Markdown de um trecho de texto comum."""
+    return "".join("\\" + c if c in _MD_SPECIALS else c for c in _html(text))
+
+
+def _code(text: str) -> str:
+    """Inline code: sem crases e sem quebra de linha; o conteúdo não recebe escape Markdown."""
+    flat = _html(_clean(text)).replace("`", "").replace("\n", " ").strip()
+    return f"`{flat}`" if flat else ""
+
+
+def _neutralize(text: str) -> str:
+    """Menções, referências e URLs viram inline code; o resto é escapado."""
+    text = _clean(text)
+    parts: list[str] = []
+    pos = 0
+    for m in _ACTIVE_RE.finditer(text):
+        parts.append(_escape(text[pos : m.start()]))
+        parts.append(_code(m.group(0)))
+        pos = m.end()
+    parts.append(_escape(text[pos:]))
+    return "".join(parts)
+
+
+def _truncate(text: str, limit: int) -> str:
+    return text if len(text) <= limit else text[:limit] + "…"
+
+
+def _normalize_path(path: str) -> str:
+    path = _clean(path).strip()
+    while path.startswith(("./", "/")):
+        path = path[2:] if path.startswith("./") else path[1:]
+    return path
+
+
+def _file_line(path: str, line: int | None, repo: str, sha: str, paths: frozenset[str]) -> str:
+    norm = _normalize_path(path)
+    linkable = norm in paths and ".." not in norm.split("/")
+    if linkable:
+        label = f"{norm}:{line}" if line is not None else norm
+        anchor = f"#L{line}" if line is not None else ""
+        url = f"https://github.com/{repo}/blob/{sha}/{quote(norm, safe='/')}{anchor}"
+        text = f"[{_escape(label)}]({url})"
+    else:
+        text = _code(norm)
+    if line is None:
+        text += " (linha não informada no log)"
+    elif not linkable:
+        text += f" (linha {line})"
+    return f"- {text}"
+
+
+def _fence(quote_text: str) -> str:
+    # Dentro do bloco o HTML já é inerte; só desarma o que parece tag ou comentário (marcador).
+    body = re.sub(r"<(?=[A-Za-z!/?])", "&lt;", _truncate(_clean(quote_text), MAX_QUOTE))
+    longest = max((len(m) for m in re.findall(r"`+", body)), default=0)
+    fence = "`" * max(3, longest + 1)
+    return f"{fence}\n{body}\n{fence}"
+
+
+def render_comment(record: DiagnosisRecord, *, paths: frozenset[str]) -> str:
+    if record.status not in {"ok", "unverified"} or record.diagnosis is None:
+        raise ValueError(f"status sem comentário: {record.status}")
+    repo, sha = record.repo, record.head_sha
+    if not _REPO_RE.match(repo) or not _SHA_RE.match(sha):
+        raise ValueError("repo ou sha inválido")
+    d = record.diagnosis
+
+    condition = "só log" if record.condition == "log_only" else "log + diff"
+    checked = "Evidências conferidas" if record.status == "ok" else "evidências não conferidas"
+    info = (
+        f"Categoria: {_code(str(d.category.value))} · Confiança: {round(d.confidence * 100)}% · "
+        f"Condição: {condition} · {checked}"
+    )
+    if d.needs_human:
+        info += " · Precisa de revisão humana"
+    files = [
+        _file_line(f.path, f.line_start, repo, sha, paths) for f in d.suspected_files[:MAX_FILES]
+    ]
+    evidence = [_fence(e.quote) for e in d.evidence[:MAX_EVIDENCE]]
+    footer = (
+        f"[Execução {record.run_id}](https://github.com/{repo}/actions/runs/{record.run_id})"
+        f" · modelo {_code(record.model)}"
+    )
+    tail = f"{footer}\n{marker(record.run_id, record.run_attempt)}"
+    raw_cause = _truncate(_clean(d.root_cause), MAX_ROOT_CAUSE)
+
+    def build(cause: str, n_files: int, n_evidence: int) -> str:
+        blocks = [
+            "**incident-copilot** · diagnóstico automático (não revisado por humanos)",
+            f"{info}\nCausa provável: {_neutralize(cause)}",
+        ]
+        if n_files:
+            blocks.append("Arquivos suspeitos:\n" + "\n".join(files[:n_files]))
+        if n_evidence:
+            blocks.append("Evidências:\n" + "\n".join(evidence[:n_evidence]))
+        blocks.append(tail)
+        return "\n\n".join(blocks)
+
+    n_ev, n_files, cause = len(evidence), len(files), raw_cause
+    text = build(cause, n_files, n_ev)
+    while len(text) > MAX_COMMENT and n_ev:
+        n_ev -= 1
+        text = build(cause, n_files, n_ev)
+    keep = len(raw_cause)
+    while len(text) > MAX_COMMENT and keep > 0:
+        keep = max(0, keep - max(1, (len(text) - MAX_COMMENT) // 6))
+        cause = raw_cause[:keep].rstrip() + "…"
+        text = build(cause, n_files, n_ev)
+    while len(text) > MAX_COMMENT and n_files:
+        n_files -= 1
+        text = build(cause, n_files, n_ev)
+    return text
