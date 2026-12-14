@@ -658,6 +658,57 @@ def test_next_utc_midnight(): ...
 - [ ] **Step 4: rodar e ver passar,** com a suíte padrão e `-m db` para o contrato.
 - [ ] **Step 5: commit.** `feat: worker com cota compartilhada, retries, publicação idempotente e desligamento limpo`
 
+### Task 11b: Publicação no commit com cliente de escrita restrito (design, seção 12)
+
+Executada depois da T11. Substitui a publicação em issue da T10 pela publicação no commit, com proteções.
+
+**Arquivos:**
+- Modificar:
+  - `src/incident_copilot/online/github.py`;
+  - `src/incident_copilot/online/publish.py`;
+  - `src/incident_copilot/online/settings.py`, sem `issue_number`;
+  - `src/incident_copilot/online/worker.py` e `src/incident_copilot/cli.py`, sem `check_issue`;
+  - os dois `.toml`.
+- Testar: `tests/online/test_publish.py`, `tests/online/test_github_writer.py`, `tests/online/test_settings.py`, `tests/online/test_worker*.py`
+
+**Interfaces:**
+- Produz:
+  - `ForbiddenRequest(Exception)`.
+  - `GitHubCommentWriter(token, *, transport=None, base_url="https://api.github.com")`:
+    - é um context manager com `close()`;
+    - seu único método público é `create_commit_comment(repo: str, sha: str, body: str) -> tuple[int, str]`;
+    - um hook `event_hooks={"request": [...]}` no `httpx.Client` recusa toda requisição que não seja `POST` com caminho casando `^/repos/[\w.-]+/[\w.-]+/commits/[0-9a-f]{40}/comments$` no host da `base_url`, levantando `ForbiddenRequest` antes do envio;
+    - `follow_redirects=False`;
+    - erros não contêm o token.
+  - `GitHubReader.list_commit_comments(repo, sha) -> list[tuple[int, str, str]]`, que devolve id, html_url e body, paginado, com o token de leitura.
+  - `publish_once(record, *, paths, reader: GitHubReader, writer: GitHubCommentWriter, repo_store) -> Literal["published","already","skipped"]`:
+    - procura o marcador como **última linha** nos comentários do commit, com o reader;
+    - publica com o writer.
+  - Saem `GitHubCommenter`, `IssueNotUsable`, `check_issue` e `OnlineSettings.issue_number`, junto com os testes deles. O worker deixa de chamar `check_issue` na subida.
+  - Com `publish = "comment"`, o worker só exige `GITHUB_COMMENT_TOKEN` (`need_comment=True`).
+
+- [ ] **Step 1: escrever os testes que falham**
+
+```python
+def test_writer_posts_commit_comment(): ...            # POST /repos/o/r/commits/<sha40>/comments -> (id, url)
+def test_writer_refuses_any_other_request(): ...
+    # via o cliente interno: GET no mesmo caminho, POST em /repos/o/r/issues/1/comments, PUT em /contents/x,
+    # PATCH em /git/refs/heads/main, POST com sha curto, POST para outro host -> ForbiddenRequest
+    # e o handler do MockTransport nunca é chamado
+def test_writer_has_single_public_method(): ...         # métodos públicos == {"create_commit_comment", "close"}
+def test_writer_errors_never_contain_token(): ...
+def test_publish_dedupes_by_last_line_marker_with_read_token(): ...  # GET com token de leitura; nenhum POST
+def test_publish_posts_with_write_token_only(): ...      # o POST usa o token de escrita; os GETs usam o de leitura
+def test_marker_not_on_last_line_is_ignored(): ...
+def test_null_comment_body_is_ignored(): ...             # body None não quebra a busca
+def test_settings_have_no_issue_number(): ...
+```
+
+- [ ] **Step 2: rodar e ver falhar.**
+- [ ] **Step 3: implementar e remover o código da publicação em issue.**
+- [ ] **Step 4: rodar e ver passar,** com a suíte padrão e `-m db`.
+- [ ] **Step 5: commit.** `feat: publicação no commit com cliente de escrita restrito`
+
 ### Task 12: Receptor do webhook e recuperação
 
 **Arquivos:**
@@ -746,9 +797,9 @@ def test_compose_wiring(): ...
     - os comandos;
     - a tabela de configuração;
     - o passo a passo da demonstração: criar os tokens com as permissões da T9, criar o canal no smee.io e o webhook no sandbox (evento *Workflow runs*, content type JSON, o segredo), rodar `smee -u <canal> -t http://localhost:8000/webhook`, `docker compose up`, um push que quebra o sandbox, e por fim `diagnoses show`;
-    - criar a issue "Diagnósticos do copiloto" no sandbox, travá-la (*Lock conversation*) e pôr o número em `[online] issue_number`. O token de comentário é fine-grained, só no sandbox, com *Issues: write* e *Metadata: read*; o token de leitura continua só de leitura;
-    - o achado da T9: comentar em commit exige *Contents: write* na prática, apesar de o cabeçalho `x-accepted-github-permissions` indicar `contents=read`. Por isso a publicação vai para a issue;
-    - os riscos conhecidos: *Issues: write* permite criar, editar e fechar issues no sandbox, sem acesso a arquivos; o teto do log dividido entre jobs, as chamadas perdidas quando a cota acaba no meio, a permissão do token da T9 e um worker por padrão.
+    - tokens e proteções (design, seção 12): leitura com *Actions*, *Contents* e *Metadata* read; escrita com *Contents: write* e *Metadata: read*, ambos fine-grained só no sandbox, a escrita com validade de no máximo 30 dias; um ruleset no sandbox bloqueando push direto na `main`; o modelo não tem ferramentas e o token de escrita nunca é exposto a ferramentas de agente;
+    - o achado da T9: comentar em commit exige *Contents: write* na prática, apesar de o cabeçalho `x-accepted-github-permissions` indicar `contents=read`. A publicação em issue (*Issues: write*) é a alternativa de menor privilégio, registrada e descartada;
+    - os riscos conhecidos: o vazamento do token de escrita, limitado ao sandbox; o teto do log dividido entre jobs, as chamadas perdidas quando a cota acaba no meio, a permissão do token da T9 e um worker por padrão.
   - O `implementation-concerns.md` registra os mesmos riscos e a correção de `allow_fallback`.
 - [ ] **Step 4: verificar.** O teste passa, e `docker compose config` valida sem erro.
 - [ ] **Step 5: commit.** `docs: docker-compose e passo a passo do diagnóstico online`
@@ -782,7 +833,7 @@ def test_signed_webhook_to_comment_end_to_end(db_pool): ...
     # POST /webhook assinado (workflow_run completed/failure do sandbox) -> 202
     # 1 job pending no Postgres; Worker.process_one() -> True
     # diagnoses: 1 linha, condition "log_and_diff", calls >= 1, comment_id preenchido; job "done"
-    # 1 POST em /issues/<issue_number>/comments: última linha == marker(run, attempt), "Condição: log + diff", link do commit;
+    # 1 POST em /repos/<repo>/commits/<sha>/comments (writer): última linha == marker(run, attempt), "Condição: log + diff";
     #   não contém "IGNORE PREVIOUS INSTRUCTIONS", "maintenance mode", "category=config"
     # segundo POST do mesmo webhook -> {"enqueued": false}; process_one() -> False; ainda 1 comentário
 def test_replay_miss_fails_job_without_network(db_pool): ...

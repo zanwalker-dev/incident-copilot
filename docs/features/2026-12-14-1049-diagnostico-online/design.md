@@ -9,7 +9,7 @@ Hoje o diagnóstico só roda pela CLI, sobre falhas já coletadas em disco. Esta
 1. Uma falha de CI no repositório sandbox chega sozinha por webhook.
 2. A falha entra numa fila.
 3. Um worker diagnostica e salva o resultado.
-4. Opcionalmente, o worker publica um comentário numa issue fixa do sandbox, com links para o commit e a execução que falharam (seção 11).
+4. Opcionalmente, o worker publica um comentário no commit que falhou, com um cliente de escrita restrito (seção 12).
 
 Ninguém precisa rodar comando entre a falha e o diagnóstico. Para o portfólio, é o que transforma uma avaliação num copiloto.
 
@@ -21,7 +21,7 @@ Ninguém precisa rodar comando entre a falha e o diagnóstico. Para o portfólio
 - Ter uma fila no Postgres atrás de uma interface, com idempotência, lease, limite de tentativas e desligamento limpo.
 - Diagnosticar com o grafo atual. A entrada é log + diff do commit contra o pai quando o diff existe; sem diff, só o log. A condição usada fica registrada.
 - Salvar cada diagnóstico com chamadas, tokens e tempo, e consultá-lo com `incident-copilot diagnoses list/show`.
-- Publicar no máximo um comentário por falha (na issue fixa do sandbox, seção 11), atrás de `publish = "off" | "comment"`, desligado por padrão.
+- Publicar no máximo um comentário por falha no commit que falhou (seção 12), atrás de `publish = "off" | "comment"`, desligado por padrão.
 
 **Não objetivos (ficam fora desta feature)**
 - Correção, PR ou commit no repositório. Ações sobre o código continuam fora.
@@ -81,7 +81,7 @@ GitHub Actions (sandbox) ── workflow_run ──► smee.io ──► smee cl
                                                            diagnoses (Postgres) ── diagnoses list/show
                                                                            │ publish = "comment"
                                                                            ▼
-                                                     comentário na issue (token Issues: write)
+                                                     comentário no commit (cliente de escrita restrito, seção 12)
 ```
 
 Comandos novos na CLI:
@@ -433,7 +433,9 @@ Nenhuma pergunta exigiu decisão do André. As respostas abaixo são decisões m
    - Se a chamada real exigir *Contents: write*, fica registrado o risco, porque o token também poderia alterar arquivos. Fica registrada também a alternativa: publicar numa issue do sandbox com *Issues: write*, que não dá acesso a arquivos.
    - A escolha entre comentário no commit e issue é feita com o André depois do teste.
 
-## 11. Destino da publicação: issue fixa (decisão do André após a T9)
+## 11. Destino da publicação: issue fixa (substituída pela seção 12)
+
+> Esta seção foi substituída pela seção 12. Fica como registro da alternativa de menor privilégio.
 
 **Teste da T9 (2026-12-14):**
 - O POST de comentário em commit com o token de leitura respondeu **403**, embora o cabeçalho `x-accepted-github-permissions` dissesse `contents=read`.
@@ -464,3 +466,33 @@ Nenhuma pergunta exigiu decisão do André. As respostas abaixo são decisões m
   - O token de leitura continua só de leitura: *Actions*, *Contents* e *Metadata*, todos read.
   - O token de comentário (`GITHUB_COMMENT_TOKEN`) leva só *Issues: write* e *Metadata: read*.
   - O token de comentário só é lido com `publish = "comment"`.
+
+## 12. Destino final: comentário no commit, com cliente de escrita restrito (decisão do André)
+
+O André revisou a decisão da seção 11. A publicação volta a ser um **comentário no commit que falhou**, com um token *Contents: write* e as proteções abaixo.
+
+**Por que o risco é aceitável:**
+- O modelo não tem ferramentas e nunca vê o token. Por isso, prompt injection só afeta o *texto* do comentário, e esse texto já é neutralizado pela seção 5.4.
+- O risco residual aceito é o **vazamento do token** ou um **bug no nosso código**. Esse risco fica limitado ao sandbox.
+- O token de escrita **nunca será exposto a ferramentas de um agente**, inclusive na futura feature de correção com PR.
+
+**Proteções:**
+1. **Cliente de escrita separado do de leitura.** `GitHubCommentWriter` tem um único método público, `create_commit_comment(repo, sha, body)`.
+   - Ele tem uma lista permitida de método e caminho, só com `POST /repos/{owner}/{repo}/commits/{sha40}/comments`.
+   - Qualquer outra requisição feita com esse token é recusada **antes de sair**, por um hook de requisição do httpx que levanta `ForbiddenRequest`. Isso tem teste.
+   - O cliente não segue redirecionamentos.
+2. **A busca do marcador usa o token de leitura,** porque listar comentários do commit exige só *Metadata: read*, como a T9 mostrou. O token de escrita só faz o POST.
+3. **Leitura do token:**
+   - o token de escrita (`GITHUB_COMMENT_TOKEN`) só é lido com `publish = "comment"`;
+   - nunca aparece em log, mensagem de erro ou exceção;
+   - o README pede **validade curta**, de no máximo 30 dias.
+4. **README:**
+   - um ruleset no sandbox que bloqueia push direto na `main`, para que um token vazado não altere a `main` sem PR;
+   - os dois tokens restritos só ao sandbox: leitura com *Actions*, *Contents* e *Metadata*, todos read; escrita com *Contents: write*, *Metadata: read* e validade curta.
+5. **No máximo um comentário por falha:** a regra e o marcador na última linha continuam iguais. O marcador é procurado em `GET /repos/{repo}/commits/{sha}/comments`, com o token de leitura.
+
+**Achado registrado:** comentar em commit exige *Contents: write* na prática, apesar de o cabeçalho `x-accepted-github-permissions` indicar `contents=read` (C01).
+
+**Alternativa de menor privilégio registrada:** comentário numa issue fixa com *Issues: write* (seção 11), que não dá acesso a arquivos. Foi descartada pelo André em favor de manter o diagnóstico junto do commit, com as proteções acima.
+
+**Efeito sobre o código:** saem `issue_number`, `check_issue` e a publicação em issue. Entram `GitHubCommentWriter` com lista permitida e `GitHubReader.list_commit_comments`. A linha "Repositório · Commit · Execução" do comentário continua.

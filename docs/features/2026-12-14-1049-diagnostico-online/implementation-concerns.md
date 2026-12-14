@@ -9,3 +9,4 @@
 - **Risco:** um token com *Contents: write*, mesmo restrito ao sandbox, consegue alterar arquivos e criar commits pela API.
 - **Alternativa:** publicar o diagnóstico num comentário de issue do sandbox. Isso exige *Issues: write*, que não dá acesso a arquivos. O comentário levaria o link do commit e da execução.
 - **Status:** decidido em 2026-12-14. A publicação vai para uma issue fixa do sandbox, com *Issues: write* (design, seção 11). O comentário no commit fica como alternativa descartada.
+- **Revisão (2026-12-14):** o André voltou ao comentário no commit, com *Contents: write* e proteções: cliente de escrita com lista permitida, token só com `publish=comment` e validade curta, e ruleset na `main` (design, seção 12). A publicação em issue fica registrada como alternativa de menor privilégio.
