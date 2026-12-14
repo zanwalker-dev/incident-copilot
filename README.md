@@ -89,6 +89,84 @@ Em `replay`, uma gravação ausente encerra com código 1.
 Regerar as gravações sintéticas dos testes (sem rede):
 `uv run python scripts/make_test_recordings.py`.
 
+## Diagnóstico online
+
+Diagnostica falhas de CI de um repositório sandbox assim que elas acontecem. Em cinco linhas:
+
+1. O GitHub Actions do sandbox envia o evento `workflow_run` para o smee.io, e o cliente do smee repassa para o `serve`.
+2. O `serve` confere a assinatura, filtra (só falhas de repositórios da lista permitida) e enfileira o job no Postgres. Na subida, ele também recupera as falhas perdidas nas últimas horas.
+3. O `worker` pega o job, coleta run, logs e diff pela API do GitHub e roda o mesmo grafo de diagnóstico do modo offline, em `live`.
+4. O diagnóstico fica na tabela `diagnoses` e é consultado pela CLI.
+5. Com `publish = "comment"`, o worker também publica um comentário no commit que falhou (no máximo um por falha).
+
+### Comandos
+
+```bash
+uv run incident-copilot db migrate              # aplica as migrações em DATABASE_URL
+uv run incident-copilot serve                   # receptor do webhook (--host, --port; padrão 127.0.0.1:8000)
+uv run incident-copilot worker                  # consome a fila; SIGTERM/SIGINT encerram limpo
+uv run incident-copilot diagnoses list          # diagnósticos mais recentes
+uv run incident-copilot diagnoses show <id>     # um diagnóstico completo
+```
+
+Variáveis de ambiente (em `.env`, que não é commitado):
+
+| variável | quem lê | observação |
+| --- | --- | --- |
+| `DATABASE_URL` | todos | no compose, é montada a partir de `POSTGRES_*` e aponta para o host `postgres` |
+| `GITHUB_READ_TOKEN` | `serve`, `worker` | token de leitura (veja "Tokens e proteções") |
+| `GITHUB_COMMENT_TOKEN` | `worker` | só é lido com `publish = "comment"` |
+| `GITHUB_WEBHOOK_SECRET` | `serve` | o mesmo segredo configurado no webhook |
+| `OPENROUTER_API_KEY` | `worker` | chave do OpenRouter (modelos `:free`) |
+| `POSTGRES_PASSWORD` | compose | obrigatório; `POSTGRES_USER` e `POSTGRES_DB` têm padrão `incident` |
+
+### Configuração
+
+Em `incident-copilot.toml`:
+
+| chave | padrão | efeito |
+| --- | --- | --- |
+| `[online] allowed_repos` | `[]` | repositórios (`dono/nome`) cujos eventos são aceitos; os demais são ignorados |
+| `[online] publish` | `"off"` | `"off"` só registra o diagnóstico; `"comment"` publica o comentário no commit |
+| `[online] recovery_window_hours` | `48` | janela, em horas, da recuperação de falhas perdidas na subida do `serve` |
+| `[online] max_diff_bytes` | `1000000` | teto de bytes do diff coletado |
+| `[queue] lease_seconds` | `600` | tempo que um job pode ficar com um worker antes de ser retomado |
+| `[queue] max_attempts` | `3` | tentativas antes de o job virar `dead` |
+| `[queue] backoff_seconds` | `[60, 300, 1500]` | espera entre tentativas |
+| `[queue] poll_interval_seconds` | `5` | espera do worker com a fila vazia |
+| `[queue] shutdown_grace_seconds` | `30` | prazo para terminar o job atual ao receber SIGTERM |
+| `[queue] rate_limited_retry_seconds` | `600` | espera após um 429 do provedor |
+
+### Demonstração passo a passo
+
+1. **Tokens.** Crie dois tokens fine-grained, restritos ao repositório sandbox, com as permissões de "Tokens e proteções". Copie `GITHUB_READ_TOKEN` e, se for publicar, `GITHUB_COMMENT_TOKEN` para o `.env`.
+2. **Canal e webhook.** Crie um canal em [smee.io](https://smee.io). No sandbox, em Settings, Webhooks, adicione um webhook com a URL do canal, content type `application/json`, um segredo (o mesmo de `GITHUB_WEBHOOK_SECRET`) e só o evento *Workflow runs*.
+3. **Ambiente.** Preencha o `.env` com as variáveis da tabela acima, incluindo `POSTGRES_PASSWORD`, e ajuste `allowed_repos` no TOML.
+4. **Smee no host.** `smee -u <canal> -t http://localhost:8000/webhook`.
+5. **Subir.** `docker compose up --build`. O `migrate` roda antes do `serve` e do `worker`.
+6. **Quebrar o sandbox.** Faça um push que falhe o CI do sandbox, por exemplo uma violação de lint.
+7. **Ver o resultado.** `docker compose run --rm serve diagnoses list` e `docker compose run --rm serve diagnoses show <id>`. Com `publish = "comment"`, o comentário aparece no commit.
+
+O banco do compose serve para rodar a demonstração, não para os testes: os testes com o marcador `db` só aceitam Postgres em `localhost` (veja `tests/db/conftest.py`). O worker monta `./.incident-copilot` para dividir a cota diária com os evals; a pasta precisa ser gravável pelo uid 1000 do container.
+
+### Tokens e proteções
+
+- **Leitura:** fine-grained, só no sandbox, com *Actions*, *Contents* e *Metadata* em read.
+- **Escrita:** fine-grained, só no sandbox, com *Contents: write* e *Metadata: read*, com validade de no máximo 30 dias. Só é necessária com `publish = "comment"`.
+- **Ruleset:** no sandbox, bloqueie push direto na `main` com um ruleset (Settings, Rules), para que um token vazado não altere a `main` sem PR.
+- **Cliente de escrita restrito:** o token de escrita só faz `POST /repos/{dono}/{repo}/commits/{sha}/comments`. Qualquer outra requisição com ele é recusada antes de sair. A busca do marcador (um comentário por falha) usa o token de leitura.
+- **Modelo sem ferramentas:** o modelo não tem ferramentas e nunca vê os tokens. Logs e diffs são tratados como dados, nunca como instrução. O token de escrita nunca deve ser exposto a ferramentas de um agente.
+
+Achado: comentar em commit exige *Contents: write* na prática, apesar de o cabeçalho `x-accepted-github-permissions` indicar `contents=read` (testado com o token de leitura: 403). A alternativa de menor privilégio é comentar numa issue fixa do sandbox, com *Issues: write*, que não dá acesso a arquivos. Ela foi registrada e descartada em favor de manter o diagnóstico junto do commit. Detalhes em `docs/features/2026-12-14-1049-diagnostico-online/`.
+
+### Riscos conhecidos
+
+- **Vazamento do token de escrita.** O dano fica limitado ao sandbox. O ruleset e a validade curta reduzem o risco.
+- **Teto do log dividido entre jobs.** Com vários jobs falhando, a parte de cada um diminui e pode cortar o trecho relevante.
+- **Cota esgotada no meio de um diagnóstico.** As chamadas já feitas se perdem. Elas são registradas no `last_error` do job, e o grafo roda inteiro no dia seguinte.
+- **Um worker por padrão.** A cota diária é única e compartilhada com os evals.
+- **Janela no desligamento.** Depois do prazo do SIGTERM, uma corrida rara pode duplicar um comentário ou perder um diagnóstico.
+
 ## Resultados
 
 Viabilidade em falhas sintéticas, com o prompt v3, mantida como histórico. Não é uma medida de acurácia geral. Modelo `meta/muse-ember-1.1:free`, 20 falhas sintéticas do repositório cobaia:
