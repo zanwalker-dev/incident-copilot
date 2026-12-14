@@ -6,3 +6,11 @@
   phase: design
   event: revisao_do_construtor
   summary: "Revisão do construtor com 7 perguntas, todas resolvidas como decisões registradas na seção 9; nenhuma pendente para o André"
+- at: "2026-12-14T11:02:13-03:00"
+  phase: design
+  event: design_aprovado
+  summary: "Design aprovado pelo André com 4 ajustes: available_at no release, menções em inline code, risco do teto dividido e parada na permissão do token"
+- at: "2026-12-14T11:02:13-03:00"
+  phase: plan
+  event: fase_iniciada
+  summary: "Início da escrita do plano de implementação"

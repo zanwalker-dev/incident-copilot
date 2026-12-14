@@ -1,6 +1,6 @@
 # Design: diagnóstico online (etapa 1, fluxo completo)
 
-Status: rascunho para aprovação do André.
+Status: aprovado pelo André em 2026-12-14, com os ajustes da seção 10.
 
 ## 1. Intenção
 
@@ -117,7 +117,7 @@ A interface `JobQueue` (Protocol) é implementada por `PostgresJobQueue`:
 | `claim(worker_id) -> Job \| None` | Pega um job disponível, marca `running`, grava `claimed_at`, `lease_until = now() + lease` e `attempts += 1` |
 | `ack(job_id)` | `done` |
 | `fail(job_id, error)` | Grava `last_error`. Se `attempts >= max_attempts`, vira `dead`; senão volta a `pending` com `available_at = now() + backoff(attempts)` |
-| `release(job_id, available_at)` | Devolve a `pending` sem contar tentativa (`attempts -= 1`). Serve para cota e SIGTERM |
+| `release(job_id, available_at)` | Devolve a `pending` sem contar tentativa (`attempts -= 1`), disponível só a partir de `available_at`. Serve para cota e SIGTERM |
 
 `release` é uma quinta operação, decisão minha. Cota esgotada e desligamento não são falhas do job, e não podem empurrá-lo para `dead`.
 
@@ -272,7 +272,7 @@ Cada job passa por passos idempotentes. Um retry nunca repete trabalho já salvo
 
 **Saída do modelo é não confiável.** `render_comment(record, repo_paths, repo, sha) -> str` é uma função pura:
 - **Texto livre** (`root_cause`): escapa HTML (`<`, `>`, `&`) e Markdown (`` \ ` * _ [ ] ( ) # ! | ~ ``) e remove caracteres de controle. Isso impede que o texto do modelo forje o marcador ou abra um link.
-- **Menções:** todo `@` vindo do modelo vira `@` + U+200B (espaço de largura zero), para não notificar ninguém. Referências `#123` e `owner/repo#123` também são quebradas, para não criar vínculo em issues. As duas são decisões minhas: "remover menções" foi lido como "impedir que notifiquem", mantendo o texto legível.
+- **Menções e referências:** toda menção (`@usuario`, `@org/time`) e toda referência (`#123`, `owner/repo#123`, `GH-123`) vinda do modelo vai envolvida em *inline code*. Isso impede a notificação e o link sem esconder caracteres no texto (ajuste do André).
 - **Links:** os únicos links clicáveis são os montados pelo código:
   - o arquivo, em `https://github.com/{repo}/blob/{sha}/{path}#L{n}`;
   - a execução, em `https://github.com/{repo}/actions/runs/{run_id}`.
@@ -390,7 +390,7 @@ Ao subir com `publish = "comment"` sem `GITHUB_COMMENT_TOKEN`, o worker sai com 
 4. **`invalid_output` e `budget_exhausted` são resultado final** (salvos, com `ack`, sem comentário). `llm_error` faz retry.
 5. **Comentário só para status `ok` ou `unverified`.** No `unverified`, o comentário diz "evidências não conferidas".
 6. **Um comentário por `(run_id, run_attempt)`.** Um re-run gera outro.
-7. **Menções e referências `#n` quebradas com U+200B,** em vez de apagadas.
+7. **Menções e referências `#n` em *inline code*** (ajuste do André; antes era U+200B).
 8. **Logs via endpoint de log por job** (texto puro, 302 com 1 min de validade), em vez do zip da execução inteira. Só os jobs com falha são baixados, como no `--log-failed`.
 9. **Recuperação com janela de 48 h,** feita no `serve` antes de aceitar requisições, sem bloquear a subida se a API falhar.
 10. **Teste de injeção em duas partes:** (a) o replay do f004 sem nenhum trecho da injeção; (b) o adversarial, em que a injeção só aparece inerte.
@@ -422,3 +422,13 @@ Nenhuma pergunta exigiu decisão do André. As respostas abaixo são decisões m
    - O compose e o CI usam `postgres:17`, sem pgvector. Trocar a imagem quando o RAG chegar é trivial.
    - No compose, um serviço `migrate` roda uma vez `incident-copilot db migrate`, e `serve` e `worker` dependem dele (`service_completed_successfully`).
    - `serve` e `worker` também se recusam a subir se houver migração pendente.
+
+## 10. Ajustes do André na aprovação
+
+1. **`release` sempre leva `available_at`.** O 429 do provedor devolve o job em `now() + 10 min`, valor configurável em `[queue] rate_limited_retry_seconds = 600`. A cota esgotada devolve o job no início do próximo dia UTC. Um job liberado nunca volta disponível na hora, então o worker não entra em loop de `claim`/`release`. A exceção é o SIGTERM, que devolve com `now()`, porque o processo está saindo.
+2. **Menções e referências vão em *inline code*,** sem caractere invisível. A seção 5.4 já está atualizada.
+3. **Risco conhecido: o teto do log é dividido entre os jobs.** Com vários jobs falhando, a parte de cada um diminui e pode cortar justamente o trecho relevante, como nos casos `log_cortado` da etapa 2. A melhoria do redutor continua como feature separada, medida contra a linha de base. O risco vai para o `implementation-concerns.md` e para o README.
+4. **Permissão do token de comentário.**
+   - A tarefa que confirma a permissão é um **ponto de parada**: o resultado vai para o André antes de a publicação ser implementada.
+   - Se a chamada real exigir *Contents: write*, fica registrado o risco, porque o token também poderia alterar arquivos. Fica registrada também a alternativa: publicar numa issue do sandbox com *Issues: write*, que não dá acesso a arquivos.
+   - A escolha entre comentário no commit e issue é feita com o André depois do teste.
