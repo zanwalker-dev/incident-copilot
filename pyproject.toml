@@ -52,3 +52,4 @@ plugins = ["pydantic.mypy"]
 addopts = "--disable-socket --allow-unix-socket -q -m \"not db\""
 markers = ["db: testes que precisam de Postgres (DATABASE_URL)"]
 testpaths = ["tests"]
+pythonpath = ["tests/online"]
