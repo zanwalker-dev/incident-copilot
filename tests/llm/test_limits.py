@@ -2,6 +2,7 @@ import json
 import multiprocessing
 from datetime import UTC, datetime, timedelta, timezone
 from pathlib import Path
+from typing import Any
 
 import pytest
 
@@ -115,8 +116,9 @@ def test_has_room(tmp_path: Path) -> None:
     assert limiter.has_room(3) is False
 
 
-def _acquire_many(path: str, times: int) -> None:
-    limiter = RateLimiter(Path(path), per_minute=10_000, per_day=1000)
+def _acquire_many(path: str, times: int, barrier: Any) -> None:
+    limiter = RateLimiter(Path(path), per_minute=1_000_000, per_day=1_000_000)
+    barrier.wait(timeout=30)  # todos começam juntos, para forçar a disputa
     for _ in range(times):
         limiter.acquire()
 
@@ -124,10 +126,11 @@ def _acquire_many(path: str, times: int) -> None:
 def test_acquire_is_atomic_across_processes(tmp_path: Path) -> None:
     path = tmp_path / "limits.json"
     ctx = multiprocessing.get_context("spawn")
-    procs = [ctx.Process(target=_acquire_many, args=(str(path), 10)) for _ in range(4)]
+    barrier = ctx.Barrier(4)
+    procs = [ctx.Process(target=_acquire_many, args=(str(path), 200, barrier)) for _ in range(4)]
     for proc in procs:
         proc.start()
     for proc in procs:
-        proc.join(timeout=30)
+        proc.join(timeout=60)
         assert proc.exitcode == 0
-    assert RateLimiter(path, per_minute=10_000, per_day=1000).used_today() == 40
+    assert RateLimiter(path, per_minute=1_000_000, per_day=1_000_000).used_today() == 800

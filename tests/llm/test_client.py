@@ -278,9 +278,7 @@ def test_missing_provider_is_none(tmp_path: Path) -> None:
 
 
 def test_live_client_without_store_records_nothing(tmp_path: Path) -> None:
-    out = tmp_path / "out"
-    out.mkdir()
-    limiter = RateLimiter(tmp_path / "state" / "limit.json", per_minute=20, per_day=50)
+    limiter = RateLimiter(tmp_path / "limit.json", per_minute=20, per_day=50)
     client = OpenRouterClient(
         LLMSettings(model="a:free", mode="live"),
         None,
@@ -290,7 +288,8 @@ def test_live_client_without_store_records_nothing(tmp_path: Path) -> None:
     )
     result = client.complete(_req(), allow_fallback=False, max_attempts=1)
     assert result.response is not None and result.response.content == "hello"
-    assert list(out.iterdir()) == []
+    # só o estado da cota e seu lock existem; nenhuma gravação foi criada
+    assert sorted(p.name for p in tmp_path.rglob("*")) == ["limit.json", "limit.json.lock"]
     assert limiter.used_today() == 1
 
 

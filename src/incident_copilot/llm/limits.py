@@ -79,7 +79,7 @@ class RateLimiter:
 
     @contextmanager
     def _locked(self) -> Iterator[None]:
-        """Lock exclusivo entre processos, em arquivo ao lado do estado."""
+        """Lock exclusivo entre processos, em arquivo ao lado do estado (fcntl: só POSIX)."""
         lock_path = self._path.with_name(self._path.name + ".lock")
         lock_path.parent.mkdir(parents=True, exist_ok=True)
         with lock_path.open("a") as handle:
@@ -90,6 +90,7 @@ class RateLimiter:
                 fcntl.flock(handle, fcntl.LOCK_UN)
 
     def used_today(self) -> int:
+        # Leitura sem lock é segura: _save troca o arquivo atomicamente (os.replace).
         today = self._now().date().isoformat()
         return self._load(today)[0]
 
