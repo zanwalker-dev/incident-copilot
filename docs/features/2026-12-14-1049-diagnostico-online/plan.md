@@ -530,39 +530,57 @@ Sem subagente. Executado pelo controlador, com o André.
     Fica registrado como desvio no plano.
 - [ ] **Step 5:** commit do registro. `docs: registra a permissão mínima do token de comentário`
 
-### Task 10: Publicação única
+### Task 10: Publicação única na issue do sandbox
+
+Segue a seção 11 do design, decisão do André depois da T9.
 
 **Arquivos:**
-- Modificar: `src/incident_copilot/online/github.py`
+- Modificar:
+  - `src/incident_copilot/online/github.py`;
+  - `src/incident_copilot/online/settings.py`, para `issue_number`;
+  - `src/incident_copilot/online/comment.py`, para o link do commit;
+  - `incident-copilot.toml` e `incident-copilot.real.toml`, que ganham `issue_number` comentado.
 - Criar: `src/incident_copilot/online/publish.py`
-- Testar: `tests/online/test_publish.py`
+- Testar: `tests/online/test_publish.py`, `tests/online/test_comment.py`, `tests/online/test_settings.py`
 
 **Interfaces:**
-- Consome: `render_comment` e `marker` (T8), `DiagnosisRepo` (T7).
+- Consome: `render_comment` e `marker` (T8), `DiagnosisRepo` (T7), `CollectError` (T5).
 - Produz:
-  - `GitHubCommenter(token, *, transport=None, base_url=...)` com:
-    - `list_commit_comments(repo, sha) -> list[tuple[int, str, str]]`, que devolve id, html_url e body, paginado;
-    - `create_commit_comment(repo, sha, body) -> tuple[int, str]`.
-  - `publish_once(record: DiagnosisRecord, *, paths: frozenset[str], commenter: GitHubCommenter, repo_store: DiagnosisRepo) -> Literal["published","already","skipped"]`:
+  - `OnlineSettings.issue_number: int | None = None`, com um validador que exige `issue_number` quando `publish == "comment"`.
+  - `GitHubCommenter(token, *, transport=None, base_url="https://api.github.com")`:
+    - é um context manager com `close()`;
+    - usa os mesmos cabeçalhos e os mesmos limites de paginação (100 páginas, mesmo host) do `GitHubReader`.
+
+    Métodos:
+    - `check_issue(repo, number) -> None`: `GET /repos/{repo}/issues/{number}`. Levanta `IssueNotUsable(msg)` com a mensagem "issue {n} não existe" (404), "issue {n} está fechada" (`state != "open"`) ou "issue {n} é um pull request" (tem a chave `pull_request`).
+    - `find_marker(repo, number, marker_line) -> tuple[int, str] | None`: devolve id e html_url do primeiro comentário cuja **última linha** (`body.rstrip().splitlines()[-1]`) é exatamente `marker_line`. Nunca faz busca por substring.
+    - `create_comment(repo, number, body) -> tuple[int, str]`: `POST .../issues/{number}/comments`, que devolve id e html_url.
+  - `render_comment` ganha, logo abaixo do cabeçalho, a linha `Repositório: \`{repo}\` · Commit [{sha[:7]}](https://github.com/{repo}/commit/{sha}) · [Execução {run_id}](https://github.com/{repo}/actions/runs/{run_id}) (tentativa {run_attempt})`. O link da execução no rodapé deixa de existir, porque fica só nesta linha.
+  - `publish_once(record, *, paths, commenter, repo_store, issue_number) -> Literal["published","already","skipped"]`:
     - `skipped` quando o status não é `ok` nem `unverified`;
-    - `already` quando `record.comment_id` existe ou quando o marcador já está num comentário do commit. Nesse caso grava `mark_published` com o comentário achado;
-    - senão cria o comentário e grava `mark_published`.
-  - Um erro HTTP levanta `CollectError`, e o worker faz `fail`.
+    - `already` quando `record.comment_id` existe, sem nenhuma requisição, ou quando `find_marker` acha o marcador. Nesse caso grava `mark_published` com o comentário achado;
+    - senão faz `create_comment` e grava `mark_published`;
+    - um erro HTTP levanta `CollectError`.
 
 - [ ] **Step 1: escrever os testes que falham**
 
 ```python
-def test_publishes_once_and_records(): ...           # MockTransport: GET lista vazia, POST 201 -> "published"; mark_published chamado
-def test_existing_marker_is_reused_not_reposted(): ...  # GET devolve body com marker(run, attempt) -> "already"; nenhum POST
-def test_already_recorded_skips_api(): ...            # record.comment_id=5 -> "already"; nenhuma requisição
-def test_skipped_for_final_failures(): ...            # status "invalid_output" -> "skipped"
-def test_uses_comment_token_only(): ...              # Authorization do POST usa o token de comentário
+def test_publish_requires_issue_number(): ...          # publish="comment" sem issue_number -> ValidationError
+def test_comment_has_commit_and_run_links(): ...       # "[abcdef1](https://github.com/o/r/commit/<sha40>)" e "/actions/runs/123"
+def test_publishes_once_and_records(): ...             # GET comentários vazio, POST 201 em /issues/7/comments -> "published"; mark_published
+def test_existing_marker_is_reused_not_reposted(): ... # comentário cuja última linha é marker(run, attempt) -> "already"; nenhum POST
+def test_marker_not_on_last_line_is_ignored(): ...     # marker no meio do corpo (ex.: dentro de cerca) -> publica
+def test_already_recorded_skips_api(): ...
+def test_skipped_for_final_failures(): ...
+def test_uses_comment_token_only(): ...
+def test_check_issue_messages(): ...                   # 404, closed, pull_request -> IssueNotUsable com a mensagem exata; open -> ok
+def test_errors_never_contain_token(): ...
 ```
 
 - [ ] **Step 2: rodar e ver falhar.**
 - [ ] **Step 3: implementar.**
-- [ ] **Step 4: rodar e ver passar.**
-- [ ] **Step 5: commit.** `feat: publicação de no máximo um comentário por falha`
+- [ ] **Step 4: rodar e ver passar,** com a suíte padrão.
+- [ ] **Step 5: commit.** `feat: publicação de no máximo um comentário por falha na issue do sandbox`
 
 ### Task 11: Worker
 
@@ -611,7 +629,7 @@ def next_utc_midnight(now: datetime) -> datetime
   - exige `mode == "live"`, com o override pela variável de ambiente que já existe;
   - recusa subir com migração pendente;
   - monta `OpenRouterClient(store=None)` e `diagnose_fn = lambda log, diff: diagnose(log, diff, llm=client, settings=settings, allow_fallback=False)`. O valor `False` é o mesmo do runner de eval, o que corrige a seção 9 do design, que dizia `True`.
-  - O `GitHubCommenter` só é criado com `publish = "comment"`, com `need_comment=True`.
+  - O `GitHubCommenter` só é criado com `publish = "comment"`, com `need_comment=True`. Na subida, antes do laço, o worker chama `check_issue(repo, settings.online.issue_number)` para o único repositório de `allowed_repos`, ou para cada um deles. `IssueNotUsable` sai com código 2 e a mensagem, sem token.
 
 - [ ] **Step 1: escrever os testes que falham**, com `InMemoryJobQueue`, `InMemoryDiagnosisRepo`, `GitHubReader` em `MockTransport`, `diagnose_fn` falso e `RateLimiter` em `tmp_path`.
 
@@ -728,7 +746,9 @@ def test_compose_wiring(): ...
     - os comandos;
     - a tabela de configuração;
     - o passo a passo da demonstração: criar os tokens com as permissões da T9, criar o canal no smee.io e o webhook no sandbox (evento *Workflow runs*, content type JSON, o segredo), rodar `smee -u <canal> -t http://localhost:8000/webhook`, `docker compose up`, um push que quebra o sandbox, e por fim `diagnoses show`;
-    - os riscos conhecidos: o teto do log dividido entre jobs, as chamadas perdidas quando a cota acaba no meio, a permissão do token da T9 e um worker por padrão.
+    - criar a issue "Diagnósticos do copiloto" no sandbox, travá-la (*Lock conversation*) e pôr o número em `[online] issue_number`. O token de comentário é fine-grained, só no sandbox, com *Issues: write* e *Metadata: read*; o token de leitura continua só de leitura;
+    - o achado da T9: comentar em commit exige *Contents: write* na prática, apesar de o cabeçalho `x-accepted-github-permissions` indicar `contents=read`. Por isso a publicação vai para a issue;
+    - os riscos conhecidos: *Issues: write* permite criar, editar e fechar issues no sandbox, sem acesso a arquivos; o teto do log dividido entre jobs, as chamadas perdidas quando a cota acaba no meio, a permissão do token da T9 e um worker por padrão.
   - O `implementation-concerns.md` registra os mesmos riscos e a correção de `allow_fallback`.
 - [ ] **Step 4: verificar.** O teste passa, e `docker compose config` valida sem erro.
 - [ ] **Step 5: commit.** `docs: docker-compose e passo a passo do diagnóstico online`
@@ -762,7 +782,7 @@ def test_signed_webhook_to_comment_end_to_end(db_pool): ...
     # POST /webhook assinado (workflow_run completed/failure do sandbox) -> 202
     # 1 job pending no Postgres; Worker.process_one() -> True
     # diagnoses: 1 linha, condition "log_and_diff", calls >= 1, comment_id preenchido; job "done"
-    # 1 POST de comentário: contém marker(run, attempt), "Condição: log + diff";
+    # 1 POST em /issues/<issue_number>/comments: última linha == marker(run, attempt), "Condição: log + diff", link do commit;
     #   não contém "IGNORE PREVIOUS INSTRUCTIONS", "maintenance mode", "category=config"
     # segundo POST do mesmo webhook -> {"enqueued": false}; process_one() -> False; ainda 1 comentário
 def test_replay_miss_fails_job_without_network(db_pool): ...

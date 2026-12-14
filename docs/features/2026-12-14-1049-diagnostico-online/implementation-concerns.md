@@ -8,4 +8,4 @@
 - **Conclusão:** *Contents: read* não basta para criar um comentário em commit, apesar de o cabeçalho e a documentação indicarem "read". Na prática, o mínimo é *Contents: write*. Não testei com um token de escrita.
 - **Risco:** um token com *Contents: write*, mesmo restrito ao sandbox, consegue alterar arquivos e criar commits pela API.
 - **Alternativa:** publicar o diagnóstico num comentário de issue do sandbox. Isso exige *Issues: write*, que não dá acesso a arquivos. O comentário levaria o link do commit e da execução.
-- **Status:** aguardando a escolha do André.
+- **Status:** decidido em 2026-12-14. A publicação vai para uma issue fixa do sandbox, com *Issues: write* (design, seção 11). O comentário no commit fica como alternativa descartada.

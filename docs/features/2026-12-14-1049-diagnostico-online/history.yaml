@@ -34,3 +34,7 @@
   phase: implement
   event: permissao_token_testada
   summary: "Contents: read não basta para comentar em commit (403); aguardando o André escolher entre commit (Contents: write) e issue (Issues: write)"
+- at: "2026-12-14T16:40:24-03:00"
+  phase: implement
+  event: destino_da_publicacao_decidido
+  summary: "André escolheu publicar em issue fixa com Issues: write; design (seção 11) e plano (T10, T11, T13, T14) ajustados"

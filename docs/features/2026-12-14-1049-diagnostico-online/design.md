@@ -9,7 +9,7 @@ Hoje o diagnóstico só roda pela CLI, sobre falhas já coletadas em disco. Esta
 1. Uma falha de CI no repositório sandbox chega sozinha por webhook.
 2. A falha entra numa fila.
 3. Um worker diagnostica e salva o resultado.
-4. Opcionalmente, o worker publica um comentário no commit que falhou.
+4. Opcionalmente, o worker publica um comentário numa issue fixa do sandbox, com links para o commit e a execução que falharam (seção 11).
 
 Ninguém precisa rodar comando entre a falha e o diagnóstico. Para o portfólio, é o que transforma uma avaliação num copiloto.
 
@@ -21,7 +21,7 @@ Ninguém precisa rodar comando entre a falha e o diagnóstico. Para o portfólio
 - Ter uma fila no Postgres atrás de uma interface, com idempotência, lease, limite de tentativas e desligamento limpo.
 - Diagnosticar com o grafo atual. A entrada é log + diff do commit contra o pai quando o diff existe; sem diff, só o log. A condição usada fica registrada.
 - Salvar cada diagnóstico com chamadas, tokens e tempo, e consultá-lo com `incident-copilot diagnoses list/show`.
-- Publicar no máximo um comentário por falha no commit que falhou, atrás de `publish = "off" | "comment"`, desligado por padrão.
+- Publicar no máximo um comentário por falha (na issue fixa do sandbox, seção 11), atrás de `publish = "off" | "comment"`, desligado por padrão.
 
 **Não objetivos (ficam fora desta feature)**
 - Correção, PR ou commit no repositório. Ações sobre o código continuam fora.
@@ -81,7 +81,7 @@ GitHub Actions (sandbox) ── workflow_run ──► smee.io ──► smee cl
                                                            diagnoses (Postgres) ── diagnoses list/show
                                                                            │ publish = "comment"
                                                                            ▼
-                                                     comentário no commit (token de escrita)
+                                                     comentário na issue (token Issues: write)
 ```
 
 Comandos novos na CLI:
@@ -432,3 +432,35 @@ Nenhuma pergunta exigiu decisão do André. As respostas abaixo são decisões m
    - A tarefa que confirma a permissão é um **ponto de parada**: o resultado vai para o André antes de a publicação ser implementada.
    - Se a chamada real exigir *Contents: write*, fica registrado o risco, porque o token também poderia alterar arquivos. Fica registrada também a alternativa: publicar numa issue do sandbox com *Issues: write*, que não dá acesso a arquivos.
    - A escolha entre comentário no commit e issue é feita com o André depois do teste.
+
+## 11. Destino da publicação: issue fixa (decisão do André após a T9)
+
+**Teste da T9 (2026-12-14):**
+- O POST de comentário em commit com o token de leitura respondeu **403**, embora o cabeçalho `x-accepted-github-permissions` dissesse `contents=read`.
+- O mesmo token lê o commit e a árvore normalmente.
+- Na prática, comentar em commit exige *Contents: write* (registro em C01).
+
+**Decisão:** o diagnóstico é publicado como comentário numa **issue fixa e aberta** do sandbox, a "Diagnósticos do copiloto". O token usado é fine-grained com *Issues: write*, só no sandbox. Isso substitui o comentário no commit da seção 5.4. Todas as regras de saída não confiável da seção 5.4 continuam valendo.
+
+- **Configuração:** chave nova `[online] issue_number: int | None = None`. Com `publish = "comment"`, ela é obrigatória.
+- **Endpoints:**
+  - `POST /repos/{repo}/issues/{issue_number}/comments` para criar o comentário;
+  - `GET .../issues/{issue_number}/comments`, paginado, para procurar o marcador;
+  - `GET /repos/{repo}/issues/{issue_number}` na subida do worker.
+- **Conteúdo:** além do que a seção 5.4 pede, cada comentário leva:
+  - o link do commit, `https://github.com/{repo}/commit/{sha}`, com o SHA curto de 7 caracteres como texto;
+  - o link da execução que falhou.
+
+  Como o comentário não fica mais no commit, ele também diz o repositório e o nome do job/execução.
+- **No máximo um comentário por falha:** a regra continua igual. A chave é `(repo, run_id, run_attempt)`, e o marcador oculto vai na **última linha**. O marcador só é reconhecido quando é a última linha do corpo de um comentário da issue.
+- **Subida do worker:** com `publish = "comment"`, o worker confere que a issue existe, está aberta e não é um pull request. Se não estiver assim, sai com código 2 e uma mensagem clara: "issue <n> não existe", "issue <n> está fechada" ou "issue <n> é um pull request". Nunca imprime o token.
+- **README:** o passo a passo inclui:
+  - criar a issue "Diagnósticos do copiloto" no sandbox;
+  - travá-la para comentários de terceiros (*Lock conversation*), para que só colaboradores comentem;
+  - criar o token com *Issues: write* e colocar o número em `issue_number`.
+- **Risco aceito:** *Issues: write* permite criar, editar e fechar issues e comentários no sandbox. Não dá acesso a arquivos nem ao código.
+- **Alternativa descartada:** o comentário no commit. Ele exige *Contents: write*, que permite alterar arquivos e criar commits pela API, o que vai contra manter ações sobre o código fora desta feature.
+- **Tokens:**
+  - O token de leitura continua só de leitura: *Actions*, *Contents* e *Metadata*, todos read.
+  - O token de comentário (`GITHUB_COMMENT_TOKEN`) leva só *Issues: write* e *Metadata: read*.
+  - O token de comentário só é lido com `publish = "comment"`.
