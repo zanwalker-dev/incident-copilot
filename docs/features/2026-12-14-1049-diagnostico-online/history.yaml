@@ -42,3 +42,7 @@
   phase: implement
   event: destino_da_publicacao_revisto
   summary: "André voltou ao comentário no commit com Contents: write e guardas (cliente de escrita com lista permitida, ruleset na main); design seção 12 e Task 11b no plano"
+- at: "2026-12-14T17:24:55-03:00"
+  phase: implement
+  event: parada_t15
+  summary: "Tasks 10 a 14 concluídas e revisadas (publicação no commit com cliente restrito, worker, receptor, compose, ponta a ponta no CI); parada na T15 para a demonstração real"
