@@ -127,16 +127,20 @@ def render_comment(record: DiagnosisRecord, *, paths: frozenset[str]) -> str:
         _file_line(f.path, f.line_start, repo, sha, paths) for f in d.suspected_files[:MAX_FILES]
     ]
     evidence = [_fence(e.quote) for e in d.evidence[:MAX_EVIDENCE]]
-    footer = (
-        f"[Execução {record.run_id}](https://github.com/{repo}/actions/runs/{record.run_id})"
-        f" · modelo {_code(record.model)}"
+    # Os links são montados só pelo código, com repo e sha já validados.
+    origin = (
+        f"Repositório: {_code(repo)} · Commit [{sha[:7]}](https://github.com/{repo}/commit/{sha})"
+        f" · [Execução {record.run_id}](https://github.com/{repo}/actions/runs/{record.run_id})"
+        f" (tentativa {record.run_attempt})"
     )
+    footer = f"modelo {_code(record.model)}"
     tail = f"{footer}\n{marker(record.run_id, record.run_attempt)}"
     raw_cause = _truncate(_clean(d.root_cause), MAX_ROOT_CAUSE)
 
     def build(cause: str, n_files: int, n_evidence: int) -> str:
         blocks = [
             "**incident-copilot** · diagnóstico automático (não revisado por humanos)",
+            origin,
             f"{info}\nCausa provável: {_neutralize(cause)}",
         ]
         if n_files:

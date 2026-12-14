@@ -2,7 +2,7 @@
 
 import logging
 from datetime import UTC, datetime
-from typing import Any
+from typing import Any, Self
 
 import httpx
 from pydantic import BaseModel
@@ -34,7 +34,13 @@ class FailedJob(BaseModel):
     name: str
 
 
-class GitHubReader:
+class IssueNotUsable(Exception):
+    """A issue de publicação não existe, está fechada ou é um pull request."""
+
+
+class _GitHubClient:
+    """Base comum: cabeçalhos, limites e paginação; erros nunca carregam o token."""
+
     def __init__(
         self,
         token: str,
@@ -59,7 +65,7 @@ class GitHubReader:
     def close(self) -> None:
         self._client.close()
 
-    def __enter__(self) -> "GitHubReader":
+    def __enter__(self) -> Self:
         return self
 
     def __exit__(self, *exc_info: object) -> None:
@@ -122,7 +128,7 @@ class GitHubReader:
         except ValueError:
             raise CollectError("resposta do GitHub não é JSON válido") from None
 
-    def _paginate(self, url: str, key: str, params: dict[str, str]) -> list[dict[str, Any]]:
+    def _paginate(self, url: str, key: str | None, params: dict[str, str]) -> list[dict[str, Any]]:
         items: list[dict[str, Any]] = []
         next_url: str | None = url
         next_params: dict[str, str] | None = {**params, "per_page": str(PER_PAGE)}
@@ -140,7 +146,8 @@ class GitHubReader:
                     f"GitHub respondeu {response.status_code} em {response.url.path}"
                 )
             try:
-                items.extend(response.json()[key])
+                payload = response.json()
+                items.extend(payload if key is None else payload[key])
             except (ValueError, KeyError, TypeError):
                 raise CollectError("resposta do GitHub em formato inesperado") from None
             link = response.links.get("next")
@@ -150,6 +157,8 @@ class GitHubReader:
             next_params = None  # a URL do Link já traz a query completa
         return items
 
+
+class GitHubReader(_GitHubClient):
     @staticmethod
     def _run_attempt(repo: str, data: dict[str, Any]) -> RunAttempt:
         try:
@@ -239,3 +248,57 @@ class GitHubReader:
             {"status": "failure", "created": f">={created}"},
         )
         return [self._run_attempt(repo, run) for run in runs]
+
+
+class GitHubCommenter(_GitHubClient):
+    """Publica comentários na issue fixa; o token só tem Issues: write."""
+
+    def check_issue(self, repo: str, number: int) -> None:
+        try:
+            response = self._send(self._client, f"/repos/{repo}/issues/{number}")
+        except httpx.TimeoutException:
+            raise CollectError("tempo esgotado ao chamar o GitHub") from None
+        if response.status_code == 404:
+            raise IssueNotUsable(f"issue {number} não existe")
+        if response.status_code != 200:
+            raise CollectError(f"GitHub respondeu {response.status_code} em {response.url.path}")
+        try:
+            data = response.json()
+            state, is_pr = data["state"], "pull_request" in data
+        except (ValueError, KeyError, TypeError):
+            raise CollectError("resposta do GitHub em formato inesperado") from None
+        if state != "open":
+            raise IssueNotUsable(f"issue {number} está fechada")
+        if is_pr:
+            raise IssueNotUsable(f"issue {number} é um pull request")
+
+    def find_marker(self, repo: str, number: int, marker_line: str) -> tuple[int, str] | None:
+        """Primeiro comentário cuja última linha é exatamente o marcador (sem substring)."""
+        comments = self._paginate(f"/repos/{repo}/issues/{number}/comments", None, {})
+        try:
+            for comment in comments:
+                lines = comment["body"].rstrip().splitlines()
+                if lines and lines[-1] == marker_line:
+                    return int(comment["id"]), str(comment["html_url"])
+        except (KeyError, TypeError, AttributeError, ValueError):
+            raise CollectError("comentário do GitHub em formato inesperado") from None
+        return None
+
+    def create_comment(self, repo: str, number: int, body: str) -> tuple[int, str]:
+        try:
+            response = self._client.post(
+                f"/repos/{repo}/issues/{number}/comments", json={"body": body}
+            )
+        except httpx.TimeoutException:
+            raise CollectError("tempo esgotado ao chamar o GitHub") from None
+        except (httpx.HTTPError, httpx.InvalidURL) as error:
+            raise CollectError(
+                f"falha de rede ao chamar o GitHub ({type(error).__name__})"
+            ) from None
+        if response.status_code != 201:
+            raise CollectError(f"GitHub respondeu {response.status_code} em {response.url.path}")
+        try:
+            data = response.json()
+            return int(data["id"]), str(data["html_url"])
+        except (ValueError, KeyError, TypeError):
+            raise CollectError("resposta do GitHub em formato inesperado") from None

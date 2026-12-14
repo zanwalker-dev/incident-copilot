@@ -75,7 +75,6 @@ def test_layout_has_category_confidence_condition_and_marker() -> None:
     assert "Confiança: 80%" in text
     assert "Condição: só log" in text
     assert "Evidências conferidas" in text
-    assert "https://github.com/o/r/actions/runs/123" in text
     assert text.splitlines()[-1] == marker(123, 1)
     assert marker(123, 1) == "<!-- incident-copilot:run=123:attempt=1 -->"
 
@@ -314,3 +313,13 @@ def test_truncation_order_evidence_then_cause_marker_last() -> None:
 def test_www_autolink_variants_end_in_code(text: str) -> None:
     out = render(make(root_cause=f"a {text} b"))
     assert "www." not in outside_code(out).lower()
+
+
+def test_comment_has_commit_and_run_links() -> None:
+    text = render(make())
+    assert (
+        f"Repositório: `o/r` · Commit [abcdef0](https://github.com/o/r/commit/{SHA})"
+        " · [Execução 123](https://github.com/o/r/actions/runs/123) (tentativa 1)"
+    ) in text
+    assert text.split("\n\n")[1].startswith("Repositório: ")
+    assert text.count("/actions/runs/123") == 1
