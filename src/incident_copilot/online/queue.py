@@ -293,6 +293,15 @@ class InMemoryJobQueue:
         """Descarta a posse deste job nesta fila, sem alterar o armazém."""
         self._claimed.pop(job_id, None)
 
+    def mark_done_if_owned(self, job_id: int, attempts: int) -> bool:
+        """Marca o job como done se ele está running nesta tentativa (sem usar o token)."""
+        record = self._store.records.get(job_id)
+        if record is None or record.job.status != "running" or record.job.attempts != attempts:
+            return False
+        record.job = record.job.model_copy(update={"status": "done"})
+        record.lease_until = None
+        return True
+
     def fail(self, job_id: int, error: str) -> None:
         record = self._owned(job_id, "fail")
         if record is None:

@@ -87,10 +87,9 @@ def make_result(with_diagnosis: bool = True) -> DiagnosisResult:
 def make_record(
     job_id: int = 1, condition: str = "log_only", with_diagnosis: bool = True
 ) -> DiagnosisRecord:
-    record = record_from_result(
+    return record_from_result(
         make_job(job_id),
         make_failure(condition),
         make_result(with_diagnosis),
         configured_model="cfg",
     )
-    return record

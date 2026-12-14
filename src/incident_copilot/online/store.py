@@ -126,6 +126,9 @@ class PostgresDiagnosisRepo:
     def __init__(self, pool: ConnectionPool) -> None:
         self._pool = pool
 
+    def close(self) -> None:
+        self._pool.close()
+
     def _fetch(self, where: str, params: tuple[Any, ...], limit: int = 1) -> list[DiagnosisRecord]:
         query = f"SELECT * FROM diagnoses {where} ORDER BY id DESC LIMIT {int(limit)}"  # noqa: S608
         with self._pool.connection() as conn:
@@ -148,7 +151,8 @@ class PostgresDiagnosisRepo:
             mode="json",
             exclude={"id", "created_at", "comment_id", "comment_url", "published_at"},
         )
-        params["diagnosis"] = Jsonb(params["diagnosis"])
+        if params["diagnosis"] is not None:  # None vira NULL do SQL, não JSON null
+            params["diagnosis"] = Jsonb(params["diagnosis"])
         params["call_records"] = Jsonb(params["call_records"])
         with self._pool.connection() as conn, conn.transaction():
             if conn.execute(_OWNED, (record.job_id, attempts)).fetchone() is None:
@@ -199,9 +203,7 @@ class InMemoryDiagnosisRepo:
             update={"id": diagnosis_id, "created_at": self._queue.now()}
         )
         if ack:
-            stored = self._queue._store.records[record.job_id]
-            stored.job = job.model_copy(update={"status": "done"})
-            stored.lease_until = None
+            self._queue.mark_done_if_owned(record.job_id, attempts)
         return diagnosis_id
 
     def mark_published(self, diagnosis_id: int, comment_id: int, comment_url: str) -> None:

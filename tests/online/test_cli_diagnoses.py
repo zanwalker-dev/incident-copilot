@@ -55,3 +55,22 @@ def test_cli_without_database_url_exits_2(monkeypatch: pytest.MonkeyPatch) -> No
     monkeypatch.delenv("DATABASE_URL", raising=False)
     result = runner.invoke(app, ["diagnoses", "list"])
     assert result.exit_code == 2
+
+
+def test_cli_show_escapes_control_characters(repo: InMemoryDiagnosisRepo) -> None:
+    record = repo.get(1)
+    assert record is not None and record.diagnosis is not None
+    evil = "\x1b[31mvermelho\nlinha forjada"
+    diagnosis = record.diagnosis.model_copy(
+        update={
+            "root_cause": evil,
+            "evidence": [record.diagnosis.evidence[0].model_copy(update={"quote": evil})],
+        }
+    )
+    repo._records[1] = record.model_copy(update={"diagnosis": diagnosis, "reason": evil})
+    for args in (["show", "1"], ["list"]):
+        out = runner.invoke(app, ["diagnoses", *args]).output
+        assert "\x1b" not in out and "\r" not in out
+    shown = runner.invoke(app, ["diagnoses", "show", "1"]).output
+    assert "\\x1b[31mvermelho\\nlinha forjada" in shown
+    assert not any(line.startswith("linha forjada") for line in shown.splitlines())
