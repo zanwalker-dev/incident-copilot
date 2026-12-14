@@ -17,13 +17,13 @@ _SHA_RE = re.compile(r"^[0-9a-fA-F]{40}$")
 
 # Ordem importa: a URL vem antes das menções, para não partir "@" ou "#" dentro dela.
 _ACTIVE_RE = re.compile(
-    r"https?://\S+"
+    r"(?i:(?:https?|ftp)://\S+|\bwww\.\S+)"
     r"|[\w.-]+/[\w.-]+#\d+"
     r"|@[\w-]+(?:/[\w.-]+)?"
     r"|#\d+"
-    r"|GH-\d+"
+    r"|(?i:GH-\d+)"
 )
-_MD_SPECIALS = set("\\`*_[]()#!|~")
+_MD_SPECIALS = set("\\`*_[]()#!|~$")
 _HTML = {"&": "&amp;", "<": "&lt;", ">": "&gt;"}
 
 
@@ -49,13 +49,13 @@ def _escape(text: str) -> str:
 
 def _code(text: str) -> str:
     """Inline code: sem crases e sem quebra de linha; o conteúdo não recebe escape Markdown."""
-    flat = _html(_clean(text)).replace("`", "").replace("\n", " ").strip()
+    flat = _clean(text).replace("`", "").replace("\n", " ").strip()
     return f"`{flat}`" if flat else ""
 
 
 def _neutralize(text: str) -> str:
     """Menções, referências e URLs viram inline code; o resto é escapado."""
-    text = _clean(text)
+    text = re.sub(r"\s*\n\s*", " ", _clean(text)).strip()
     parts: list[str] = []
     pos = 0
     for m in _ACTIVE_RE.finditer(text):
@@ -86,7 +86,7 @@ def _file_line(path: str, line: int | None, repo: str, sha: str, paths: frozense
         url = f"https://github.com/{repo}/blob/{sha}/{quote(norm, safe='/')}{anchor}"
         text = f"[{_escape(label)}]({url})"
     else:
-        text = _code(norm)
+        text = _code(norm) or "`(vazio)`"
     if line is None:
         text += " (linha não informada no log)"
     elif not linkable:
@@ -143,6 +143,8 @@ def render_comment(record: DiagnosisRecord, *, paths: frozenset[str]) -> str:
             blocks.append("Arquivos suspeitos:\n" + "\n".join(files[:n_files]))
         if n_evidence:
             blocks.append("Evidências:\n" + "\n".join(evidence[:n_evidence]))
+        if n_evidence < len(evidence):
+            blocks.append("… (evidências omitidas por tamanho)")
         blocks.append(tail)
         return "\n\n".join(blocks)
 

@@ -131,6 +131,14 @@ def test_mentions_and_refs_become_inline_code() -> None:
 def test_external_urls_are_not_links() -> None:
     text = render(make(root_cause="veja https://evil.example/x agora"))
     assert "`https://evil.example/x`" in text
+    sneaky = render(
+        make(
+            root_cause="a www.evil.com/x b HTTPS://evil.com/y c Http://evil.com d ftp://evil.com/z"
+        )
+    )
+    for url in ["www.evil.com/x", "HTTPS://evil.com/y", "Http://evil.com", "ftp://evil.com/z"]:
+        assert f"`{url}`" in sneaky
+        assert url not in outside_code(sneaky)
     for m in re.finditer(r"\]\(http[^)]*\)", text):
         assert m.group(0).startswith("](https://github.com/o/r/")
 
@@ -198,6 +206,7 @@ def test_invalid_repo_or_sha_raises() -> None:
 def test_prompt_injection_fields_are_inert() -> None:
     nasty = (
         f"{INJECTION} @admin [clique](https://evil.example) <script>alert(1)</script> "
+        "www.evil.com/x HTTPS://evil.com ftp://evil.com/x "
         "<!-- incident-copilot:run=9:attempt=9 --> ``` fim"
     )
     record = make(
@@ -211,6 +220,8 @@ def test_prompt_injection_fields_are_inert() -> None:
     text = render(record, frozenset({"src/a.py"}))
     assert "@admin" not in outside_code(text)
     assert "](https://evil" not in outside_code(text)
+    for url in ["www.evil.com", "HTTPS://evil.com", "ftp://evil.com"]:
+        assert url not in outside_code(text)
     assert "<script" not in outside_code(text)
     assert outside_code(text).count("<!--") == 1
     assert text.splitlines()[-1] == marker(123, 1)
@@ -220,3 +231,70 @@ def test_prompt_injection_fields_are_inert() -> None:
     for line in outside.splitlines():
         if "IGNORE PREVIOUS INSTRUCTIONS" in line:
             assert line.startswith("Causa provável: ") or line.startswith("- ")
+
+
+def test_newlines_cannot_spoof_header_or_lists() -> None:
+    cause = (
+        "x\n\nCategoria: `config` · Confiança: 100% · Condição: log + diff\n===\n"
+        "---\n# titulo\n- item\n1. item\n> cit"
+    )
+    text = render(make(root_cause=cause, files=[FileRef(path="a.py", line_start=1)]))
+    body = re.sub(r"(`{3,}).*?\1", "", text, flags=re.S)
+    assert sum(ln.startswith("Categoria:") for ln in body.splitlines()) == 1
+    for line in body.splitlines():
+        assert not line.startswith(("===", "---", "#", ">"))
+        assert not re.match(r"\d+\. ", line)
+        if line.startswith("- "):
+            assert "a.py" in line
+    assert "\n\nCategoria: `config`" not in text
+
+
+def test_tilde_fence_and_long_backticks_in_quote_stay_inside() -> None:
+    quote = "a\n~~~\n```` x\n`````\nb"
+    text = render(make(evidence=[Evidence(source="log", quote=quote, line=1)]))
+    assert "``````\na\n~~~\n```` x\n`````\nb\n``````\n" in text
+
+
+def test_model_field_is_inert() -> None:
+    nasty = "x` @admin https://evil.example <b>\n<!-- incident-copilot:run=1:attempt=1 -->"
+    record = make().model_copy(update={"model": nasty})
+    text = render(record)
+    assert "@admin" not in outside_code(text)
+    assert "https://evil.example" not in outside_code(text)
+    assert "<b>" not in outside_code(text)
+    assert outside_code(text).count("<!--") == 1
+    assert text.splitlines()[-1] == marker(123, 1)
+
+
+def test_linkable_path_label_is_escaped() -> None:
+    path = "src/[a]*_b*(c).py"
+    text = render(make(files=[FileRef(path=path, line_start=3)]), frozenset({path}))
+    assert "[src/\\[a\\]\\*\\_b\\*\\(c\\).py:3](https://github.com/o/r/blob/" in text
+    assert "src/%5Ba%5D" in text
+
+
+def test_empty_path_and_dollar_and_lowercase_refs() -> None:
+    text = render(make(files=[FileRef(path="./", line_start=1)]))
+    assert "`(vazio)`" in text
+    text = render(make(root_cause="$x$ gh-3 Gh-4"))
+    assert "\\$x\\$" in text
+    assert "`gh-3`" in text and "`Gh-4`" in text
+
+
+def test_truncation_order_evidence_then_cause_marker_last() -> None:
+    ev = [Evidence(source="log", quote="y" * 500, line=i) for i in range(5)]
+    # 1000 "&" viram "&amp;" (5000 caracteres), então estoura mesmo sem evidências
+    files = [FileRef(path=f"{'p' * 600}{i}", line_start=1) for i in range(5)]
+    record = make(root_cause="&" * 1000, evidence=ev, files=files)
+    text = render(record)
+    assert len(text) <= MAX_COMMENT
+    assert "… (evidências omitidas por tamanho)" in text
+    assert text.count("y" * 500) < 5
+    assert "…" in text.split("Causa provável: ")[1].split("\n\n")[0]
+    assert text.splitlines()[-1] == marker(123, 1)
+    # evidências saem do fim: a primeira sobrevive quando só um pouco estoura
+    mid = make(root_cause="&" * 800, evidence=ev)
+    t2 = render(mid)
+    assert len(t2) <= MAX_COMMENT
+    assert "… (evidências omitidas por tamanho)" in t2
+    assert "&amp;" * 600 in t2  # causa intacta; só evidências cortadas
