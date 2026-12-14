@@ -30,3 +30,7 @@
   phase: implement
   event: parada_t9
   summary: "Tasks 1 a 8 concluídas e revisadas; parada na T9 para confirmar a permissão mínima do token de comentário"
+- at: "2026-12-14T16:36:42-03:00"
+  phase: implement
+  event: permissao_token_testada
+  summary: "Contents: read não basta para comentar em commit (403); aguardando o André escolher entre commit (Contents: write) e issue (Issues: write)"

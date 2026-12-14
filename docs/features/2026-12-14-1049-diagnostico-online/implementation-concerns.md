@@ -1,2 +1,11 @@
 # Preocupações de implementação: diagnóstico online
 
+### C01 — Permissão mínima do token de comentário (T9)
+- **Tipo:** risco e decisão pendente.
+- **Teste (2026-12-14):** usei o token de leitura (Actions, Contents e Metadata: read, só no sandbox) e fiz um único POST com corpo vazio em `commits/b10485e/comments`. O corpo vazio impede que algum comentário seja criado.
+  - Resposta: **403** "Resource not accessible by personal access token", com `x-accepted-github-permissions: contents=read`.
+  - Com o mesmo token, `GET commits/{sha}` e `GET git/trees/{sha}` respondem 200 (`contents=read`) e `GET commits/{sha}/comments` responde 200 (`metadata=read`).
+- **Conclusão:** *Contents: read* não basta para criar um comentário em commit, apesar de o cabeçalho e a documentação indicarem "read". Na prática, o mínimo é *Contents: write*. Não testei com um token de escrita.
+- **Risco:** um token com *Contents: write*, mesmo restrito ao sandbox, consegue alterar arquivos e criar commits pela API.
+- **Alternativa:** publicar o diagnóstico num comentário de issue do sandbox. Isso exige *Issues: write*, que não dá acesso a arquivos. O comentário levaria o link do commit e da execução.
+- **Status:** aguardando a escolha do André.
