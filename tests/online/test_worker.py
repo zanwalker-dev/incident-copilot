@@ -1,0 +1,534 @@
+"""Testes do worker: fila e registro em memória, GitHub em MockTransport, LLM falso."""
+
+import threading
+from collections.abc import Callable, Iterator
+from contextlib import contextmanager
+from dataclasses import dataclass, field
+from datetime import UTC, datetime, timedelta
+from pathlib import Path
+
+import httpx
+import psycopg
+import pytest
+from store_support import make_result
+from typer.testing import CliRunner
+
+from incident_copilot import cli
+from incident_copilot.config import Settings, load_settings
+from incident_copilot.diagnosis.graph import DiagnosisResult, DiagnosisStatus
+from incident_copilot.llm.client import RemoteRateLimited, ReplayMiss
+from incident_copilot.llm.limits import DailyLimitReached, RateLimiter
+from incident_copilot.online.github import GitHubCommenter, GitHubReader
+from incident_copilot.online.queue import InMemoryJobQueue, Job, NewJob
+from incident_copilot.online.store import InMemoryDiagnosisRepo
+from incident_copilot.online.worker import (
+    Worker,
+    make_signal_handler,
+    next_utc_midnight,
+    supervise,
+)
+
+REPO = "o/r"
+SHA = "abc123abc123abc123abc123abc123abc123abc1"
+START = datetime(2026, 1, 1, 12, 0, tzinfo=UTC)
+CONFIG = Path(__file__).resolve().parents[2] / "incident-copilot.toml"
+
+Handler = Callable[[httpx.Request], httpx.Response]
+
+
+def github_handler(*, conclusion: str = "failure", log_status: int = 302) -> Handler:
+    def handler(request: httpx.Request) -> httpx.Response:
+        path = request.url.path
+        if request.url.host == "logs.example":
+            return httpx.Response(200, content=b"E   assert 1 == 2\nfalhou")
+        if path == f"/repos/{REPO}/actions/runs/10/attempts/1":
+            return httpx.Response(
+                200,
+                json={
+                    "id": 10,
+                    "run_attempt": 1,
+                    "head_sha": SHA,
+                    "conclusion": conclusion,
+                    "created_at": "2026-01-01T11:00:00Z",
+                },
+            )
+        if path == f"/repos/{REPO}/actions/runs/10/attempts/1/jobs":
+            return httpx.Response(
+                200, json={"jobs": [{"id": 5, "name": "ci", "conclusion": "failure"}]}
+            )
+        if path == f"/repos/{REPO}/actions/jobs/5/logs":
+            if log_status == 302:
+                return httpx.Response(302, headers={"Location": "https://logs.example/l.txt"})
+            return httpx.Response(log_status)
+        if path == f"/repos/{REPO}/commits/{SHA}":
+            return httpx.Response(200, content=b"diff --git a/a.py b/a.py\n+x")
+        if path == f"/repos/{REPO}/git/trees/{SHA}":
+            return httpx.Response(200, json={"tree": [{"path": "a.py", "type": "blob"}]})
+        return httpx.Response(404)
+
+    return handler
+
+
+@dataclass
+class IssueApi:
+    """Issue 7 do sandbox: lista e cria comentários; `fail_next` falha o próximo POST."""
+
+    fail_next: int = 0
+    posts: list[str] = field(default_factory=list)
+
+    def __call__(self, request: httpx.Request) -> httpx.Response:
+        if request.url.path != f"/repos/{REPO}/issues/7/comments":
+            return httpx.Response(404)
+        if request.method == "GET":
+            return httpx.Response(200, json=[])
+        if self.fail_next:
+            self.fail_next -= 1
+            return httpx.Response(500)
+        self.posts.append(request.content.decode())
+        return httpx.Response(
+            201, json={"id": 99, "html_url": "https://github.com/o/r/issues/7#c99"}
+        )
+
+
+def settings(publish: str = "off", **queue: object) -> Settings:
+    base = load_settings(CONFIG, env={})
+    online = base.online.model_copy(
+        update={"publish": publish, "issue_number": 7 if publish == "comment" else None}
+    )
+    return base.model_copy(update={"online": online, "queue": base.queue.model_copy(update=queue)})
+
+
+DiagnoseFn = Callable[[str, str], DiagnosisResult]
+
+
+class Harness:
+    def __init__(
+        self,
+        tmp_path: Path,
+        diagnose_fn: DiagnoseFn,
+        *,
+        publish: str = "off",
+        handler: Handler | None = None,
+        per_day: int = 50,
+        sleep: Callable[[float], object] | None = None,
+    ) -> None:
+        self.now = START
+        self.cfg = settings(publish)
+        self.queue = InMemoryJobQueue(self.cfg.queue, lambda: self.now)
+        self.repo = InMemoryDiagnosisRepo(self.queue)
+        self.issue = IssueApi()
+        self.sleeps: list[float] = []
+        self.calls: list[tuple[str, str]] = []
+
+        def counting(log: str, diff: str) -> DiagnosisResult:
+            self.calls.append((log, diff))
+            return diagnose_fn(log, diff)
+
+        commenter = (
+            GitHubCommenter("ghs_c", transport=httpx.MockTransport(self.issue))
+            if publish == "comment"
+            else None
+        )
+        self.worker = Worker(
+            queue=self.queue,
+            repo_store=self.repo,
+            reader=GitHubReader(
+                "ghs_r", transport=httpx.MockTransport(handler or github_handler())
+            ),
+            commenter=commenter,
+            diagnose_fn=counting,
+            limiter=RateLimiter(
+                tmp_path / "limits.json",
+                per_minute=20,
+                per_day=per_day,
+                clock=lambda: self.now,
+            ),
+            settings=self.cfg,
+            worker_id="w1",
+            clock=lambda: self.now,
+            sleep=sleep or self.sleeps.append,
+        )
+        self.queue.enqueue(
+            NewJob(repo=REPO, run_id=10, run_attempt=1, head_sha=SHA, source="webhook")
+        )
+
+    def advance(self, seconds: float) -> None:
+        self.now += timedelta(seconds=seconds)
+
+    def job(self) -> Job:
+        job = self.queue.get(1)
+        assert job is not None
+        return job
+
+
+def ok(log: str, diff: str) -> DiagnosisResult:
+    return make_result()
+
+
+def with_status(status: DiagnosisStatus) -> DiagnoseFn:
+    def fn(log: str, diff: str) -> DiagnosisResult:
+        return make_result().model_copy(update={"status": status})
+
+    return fn
+
+
+def raising(exc: Exception) -> DiagnoseFn:
+    def fn(log: str, diff: str) -> DiagnosisResult:
+        raise exc
+
+    return fn
+
+
+def test_happy_path_saves_and_acks_without_publishing(tmp_path: Path) -> None:
+    h = Harness(tmp_path, ok)
+    assert h.worker.process_one() is True
+    assert h.job().status == "done"
+    record = h.repo.for_job(1)
+    assert record is not None and record.status == "ok"
+    assert record.condition == "log_and_diff"
+    assert h.calls[0][1] == "diff --git a/a.py b/a.py\n+x"
+    assert "Failed job: ci" in h.calls[0][0]
+    assert h.issue.posts == []
+    assert h.worker.process_one() is False  # posse esquecida e fila vazia
+
+
+def test_quota_without_room_does_not_claim(tmp_path: Path) -> None:
+    h = Harness(tmp_path, ok, per_day=2)  # max_calls_per_failure = 3
+    assert h.worker.process_one() is False
+    assert h.job().status == "pending"
+    assert h.job().attempts == 0
+    assert h.calls == []
+
+
+def test_quota_without_room_sleeps_until_midnight_at_most_ten_minutes(tmp_path: Path) -> None:
+    stop = threading.Event()
+    sleeps: list[float] = []
+
+    def sleep(seconds: float) -> None:
+        sleeps.append(seconds)
+        stop.set()
+
+    h = Harness(tmp_path, ok, per_day=2, sleep=sleep)
+    h.worker.run(stop)
+    assert sleeps == [600]
+    h.now = datetime(2026, 1, 1, 23, 58, tzinfo=UTC)
+    stop.clear()
+    h.worker.run(stop)
+    assert sleeps == [600, 120]
+
+
+def test_daily_limit_mid_diagnosis_releases_until_midnight(tmp_path: Path) -> None:
+    h = Harness(tmp_path, raising(DailyLimitReached("daily limit of 50 requests reached")))
+    assert h.worker.process_one() is True
+    job = h.job()
+    assert job.status == "pending"
+    assert job.attempts == 0
+    assert job.available_at == next_utc_midnight(START)
+    assert h.repo.for_job(1) is None
+
+
+def test_remote_429_releases_for_ten_minutes(tmp_path: Path) -> None:
+    h = Harness(tmp_path, raising(RemoteRateLimited("HTTP 429")))
+    assert h.worker.process_one() is True
+    job = h.job()
+    assert job.status == "pending"
+    assert job.attempts == 0
+    assert job.available_at == START + timedelta(seconds=600)
+
+
+def test_llm_error_fails_with_retry_then_dead(tmp_path: Path) -> None:
+    h = Harness(tmp_path, with_status(DiagnosisStatus.LLM_ERROR))
+    for _ in range(3):
+        assert h.worker.process_one() is True
+        h.advance(10_000)
+    job = h.job()
+    assert job.status == "dead"
+    assert job.attempts == 3
+    assert job.last_error is not None and "llm_error" in job.last_error
+    assert h.repo.for_job(1) is None
+    assert len(h.calls) == 3
+
+
+def test_unexpected_diagnose_exception_fails_without_crashing(tmp_path: Path) -> None:
+    h = Harness(tmp_path, raising(ReplayMiss("no recording for models ['m']")))
+    assert h.worker.process_one() is True
+    job = h.job()
+    assert job.status == "pending"
+    assert job.last_error == "ReplayMiss: no recording for models ['m']"
+
+
+def test_collect_error_fails(tmp_path: Path) -> None:
+    h = Harness(tmp_path, ok, handler=github_handler(log_status=404))
+    assert h.worker.process_one() is True
+    job = h.job()
+    assert job.status == "pending"
+    assert job.attempts == 1
+    assert job.last_error is not None
+    assert job.last_error.startswith("CollectError:")
+    assert "log do job" in job.last_error
+    assert h.calls == []
+
+
+def test_not_a_failure_acks_with_note(tmp_path: Path) -> None:
+    h = Harness(tmp_path, ok, handler=github_handler(conclusion="success"))
+    assert h.worker.process_one() is True
+    job = h.job()
+    assert job.status == "done"
+    assert job.last_error == "tentativa sem falha"
+    assert h.calls == []
+    assert h.repo.for_job(1) is None
+
+
+def test_publishes_comment_then_acks(tmp_path: Path) -> None:
+    h = Harness(tmp_path, ok, publish="comment")
+    assert h.worker.process_one() is True
+    assert h.job().status == "done"
+    assert len(h.issue.posts) == 1
+    record = h.repo.for_job(1)
+    assert record is not None and record.comment_id == 99
+
+
+def test_retry_after_publish_error_does_not_call_llm_again(tmp_path: Path) -> None:
+    h = Harness(tmp_path, ok, publish="comment")
+    h.issue.fail_next = 1
+    assert h.worker.process_one() is True
+    job = h.job()
+    assert job.status == "pending"
+    assert job.last_error is not None and job.last_error.startswith("CollectError:")
+    assert h.issue.posts == []
+    h.advance(60)
+    assert h.worker.process_one() is True
+    assert h.job().status == "done"
+    assert len(h.calls) == 1
+    assert len(h.issue.posts) == 1
+    record = h.repo.for_job(1)
+    assert record is not None and record.comment_id == 99
+
+
+def test_invalid_output_is_final_and_not_published(tmp_path: Path) -> None:
+    h = Harness(tmp_path, with_status(DiagnosisStatus.INVALID_OUTPUT), publish="comment")
+    assert h.worker.process_one() is True
+    assert h.job().status == "done"
+    record = h.repo.for_job(1)
+    assert record is not None and record.status == "invalid_output"
+    assert h.issue.posts == []
+
+
+def test_lost_ownership_on_save_leaves_job_to_new_owner(tmp_path: Path) -> None:
+    holder: list[Harness] = []
+
+    def slow(log: str, diff: str) -> DiagnosisResult:
+        h = holder[0]
+        h.advance(601)  # lease vence durante o diagnóstico
+        assert h.queue.sibling().claim("w2") is not None
+        return make_result()
+
+    h = Harness(tmp_path, slow)
+    holder.append(h)
+    assert h.worker.process_one() is True
+    job = h.job()
+    assert job.status == "running" and job.attempts == 2
+    assert h.repo.for_job(1) is None
+
+
+def test_db_down_on_claim_backs_off_and_continues(tmp_path: Path) -> None:
+    stop = threading.Event()
+    sleeps: list[float] = []
+
+    def sleep(seconds: float) -> None:
+        sleeps.append(seconds)
+        if len(sleeps) >= 3:
+            stop.set()
+
+    h = Harness(tmp_path, ok, sleep=sleep)
+    real_claim = h.queue.claim
+    failures = [psycopg.OperationalError("down"), psycopg.OperationalError("down")]
+
+    def flaky_claim(worker_id: str) -> Job | None:
+        if failures:
+            raise failures.pop(0)
+        return real_claim(worker_id)
+
+    h.queue.claim = flaky_claim  # type: ignore[method-assign]
+    h.worker.run(stop)
+    assert sleeps == [5, 10, 5]
+    assert h.job().status == "done"
+
+
+def _wait_worker_thread() -> None:
+    for thread in threading.enumerate():
+        if thread.name == "incident-copilot-worker":
+            thread.join(5)
+
+
+def _blocking(started: threading.Event, unblock: threading.Event) -> DiagnoseFn:
+    def fn(log: str, diff: str) -> DiagnosisResult:
+        started.set()
+        unblock.wait(5)
+        return make_result()
+
+    return fn
+
+
+def _supervise_in_background(
+    h: Harness, stop: threading.Event, force: threading.Event, grace: float
+) -> threading.Thread:
+    thread = threading.Thread(
+        target=supervise, args=(h.worker, stop, force), kwargs={"grace": grace, "tick": 0.01}
+    )
+    thread.start()
+    return thread
+
+
+def test_sigterm_releases_job_after_grace(tmp_path: Path) -> None:
+    started, unblock = threading.Event(), threading.Event()
+    stop, force = threading.Event(), threading.Event()
+    h = Harness(tmp_path, _blocking(started, unblock), sleep=lambda s: stop.wait(s))
+    supervisor = _supervise_in_background(h, stop, force, 0.1)
+    assert started.wait(5)
+    stop.set()
+    supervisor.join(5)
+    assert not supervisor.is_alive()
+    job = h.job()
+    assert job.status == "pending"
+    assert job.attempts == 0
+    assert job.available_at == START
+    unblock.set()
+    _wait_worker_thread()
+    assert h.repo.for_job(1) is None  # o save perdeu a posse
+    assert h.job().status == "pending"
+
+
+def test_second_signal_releases_without_waiting_grace(tmp_path: Path) -> None:
+    started, unblock = threading.Event(), threading.Event()
+    stop, force = threading.Event(), threading.Event()
+    h = Harness(tmp_path, _blocking(started, unblock), sleep=lambda s: stop.wait(s))
+    supervisor = _supervise_in_background(h, stop, force, 30)
+    assert started.wait(5)
+    handler = make_signal_handler(stop, force)
+    handler(15, None)
+    handler(15, None)
+    assert stop.is_set() and force.is_set()
+    supervisor.join(5)
+    assert not supervisor.is_alive()
+    assert h.job().status == "pending" and h.job().attempts == 0
+    unblock.set()
+    _wait_worker_thread()
+
+
+def test_job_finishing_within_grace_is_acked(tmp_path: Path) -> None:
+    started, unblock = threading.Event(), threading.Event()
+    stop, force = threading.Event(), threading.Event()
+    h = Harness(tmp_path, _blocking(started, unblock), sleep=lambda s: stop.wait(s))
+    supervisor = _supervise_in_background(h, stop, force, 5)
+    assert started.wait(5)
+    stop.set()
+    unblock.set()
+    supervisor.join(5)
+    assert not supervisor.is_alive()
+    _wait_worker_thread()
+    assert h.job().status == "done"
+    assert h.repo.for_job(1) is not None
+
+
+def test_next_utc_midnight() -> None:
+    assert next_utc_midnight(datetime(2026, 1, 1, 12, 0, tzinfo=UTC)) == datetime(
+        2026, 1, 2, tzinfo=UTC
+    )
+    assert next_utc_midnight(datetime(2026, 1, 1, tzinfo=UTC)) == datetime(2026, 1, 2, tzinfo=UTC)
+    bahia = datetime(2026, 12, 31, 22, 0, tzinfo=UTC).astimezone()
+    assert next_utc_midnight(bahia) == datetime(2027, 1, 1, tzinfo=UTC)
+
+
+def test_worker_requires_commenter_to_publish(tmp_path: Path) -> None:
+    cfg = settings("comment")
+    queue = InMemoryJobQueue(cfg.queue, lambda: START)
+    with pytest.raises(ValueError, match="commenter"):
+        Worker(
+            queue=queue,
+            repo_store=InMemoryDiagnosisRepo(queue),
+            reader=GitHubReader("t", transport=httpx.MockTransport(github_handler())),
+            commenter=None,
+            diagnose_fn=ok,
+            limiter=RateLimiter(tmp_path / "l.json", per_minute=1, per_day=1),
+            settings=cfg,
+            worker_id="w1",
+        )
+
+
+# --- CLI `incident-copilot worker` ---------------------------------------------------
+
+COMMENT_TOKEN = "ghs_comment_secret_value"
+
+
+@pytest.fixture
+def live_env(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> Path:
+    """Ambiente de subida em live com publicação; devolve o TOML a usar."""
+    for name, value in {
+        "INCIDENT_COPILOT_LLM_MODE": "live",
+        "OPENROUTER_API_KEY": "sk-or-teste",
+        "DATABASE_URL": "postgresql://u:p@localhost:1/db",
+        "GITHUB_READ_TOKEN": "ghs_read_secret_value",
+        "GITHUB_COMMENT_TOKEN": COMMENT_TOKEN,
+    }.items():
+        monkeypatch.setenv(name, value)
+    text = CONFIG.read_text(encoding="utf-8")
+    text = text.replace('publish = "off"', 'publish = "comment"\nissue_number = 7')
+    config = tmp_path / "incident-copilot.toml"
+    config.write_text(text, encoding="utf-8")
+    return config
+
+
+def test_cli_worker_requires_live_mode(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.delenv("INCIDENT_COPILOT_LLM_MODE", raising=False)
+    result = CliRunner().invoke(cli.app, ["worker", "--config", str(CONFIG)])
+    assert result.exit_code == 2
+    assert "live" in result.output
+
+
+def test_cli_worker_exits_2_when_issue_is_closed(
+    monkeypatch: pytest.MonkeyPatch, live_env: Path
+) -> None:
+    def closed_issue(request: httpx.Request) -> httpx.Response:
+        return httpx.Response(200, json={"number": 7, "state": "closed"})
+
+    monkeypatch.setattr(
+        cli,
+        "_commenter",
+        lambda token: GitHubCommenter(token, transport=httpx.MockTransport(closed_issue)),
+    )
+    monkeypatch.setattr(cli, "make_pool", lambda url: pytest.fail("não deve abrir o banco"))
+    result = CliRunner().invoke(cli.app, ["worker", "--config", str(live_env)])
+    assert result.exit_code == 2
+    assert "error: issue 7 está fechada" in result.output
+    assert COMMENT_TOKEN not in result.output
+
+
+def test_cli_worker_refuses_pending_migrations(
+    monkeypatch: pytest.MonkeyPatch, live_env: Path
+) -> None:
+    def open_issue(request: httpx.Request) -> httpx.Response:
+        return httpx.Response(200, json={"number": 7, "state": "open"})
+
+    class FakePool:
+        closed = False
+
+        @contextmanager
+        def connection(self) -> Iterator[object]:
+            yield object()
+
+        def close(self) -> None:
+            self.closed = True
+
+    pool = FakePool()
+    monkeypatch.setattr(
+        cli,
+        "_commenter",
+        lambda token: GitHubCommenter(token, transport=httpx.MockTransport(open_issue)),
+    )
+    monkeypatch.setattr(cli, "make_pool", lambda url: pool)
+    monkeypatch.setattr(cli, "pending_migrations", lambda conn: ["0002_diagnoses"])
+    result = CliRunner().invoke(cli.app, ["worker", "--config", str(live_env)])
+    assert result.exit_code == 2
+    assert "0002_diagnoses" in result.output
+    assert pool.closed

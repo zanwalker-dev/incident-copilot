@@ -39,10 +39,14 @@ class Job(NewJob):
 class JobQueue(Protocol):
     def enqueue(self, job: NewJob) -> bool: ...
     def claim(self, worker_id: str) -> Job | None: ...
-    def ack(self, job_id: int) -> None: ...
+    def ack(self, job_id: int, note: str | None = None) -> None: ...
     def fail(self, job_id: int, error: str) -> None: ...
     def release(self, job_id: int, available_at: datetime) -> None: ...
     def forget(self, job_id: int) -> None: ...
+
+
+def _truncate(text: str | None) -> str | None:
+    return None if text is None else text[:MAX_ERROR_CHARS]
 
 
 def backoff(attempts: int, schedule: Sequence[int]) -> timedelta:
@@ -92,7 +96,8 @@ WHERE id = %(id)s AND status = 'running' AND attempts = %(token)s
 """
 
 _ACK = """
-UPDATE jobs SET status = 'done', lease_until = NULL, updated_at = now()
+UPDATE jobs SET status = 'done', lease_until = NULL, last_error = COALESCE(%s, last_error),
+               updated_at = now()
 WHERE id = %s AND status = 'running' AND attempts = %s
 """
 
@@ -141,12 +146,14 @@ class PostgresJobQueue:
         if rowcount == 0:
             logger.warning("%s ignorado: job %s mudou de dono ou já terminou", action, job_id)
 
-    def ack(self, job_id: int) -> None:
+    def ack(self, job_id: int, note: str | None = None) -> None:
+        """Marca `done`; a nota opcional (ex.: "tentativa sem falha") vai para `last_error`."""
         token = self._take_token(job_id, "ack")
         if token is None:
             return
+        params = (_truncate(note), job_id, token)
         with self._pool.connection() as conn:
-            self._warn_if_stale(conn.execute(_ACK, (job_id, token)).rowcount, job_id, "ack")
+            self._warn_if_stale(conn.execute(_ACK, params).rowcount, job_id, "ack")
 
     def forget(self, job_id: int) -> None:
         """Descarta a posse deste job nesta fila, sem tocar no banco."""
@@ -282,11 +289,14 @@ class InMemoryJobQueue:
             return None
         return record
 
-    def ack(self, job_id: int) -> None:
+    def ack(self, job_id: int, note: str | None = None) -> None:
         record = self._owned(job_id, "ack")
         if record is None:
             return
-        record.job = record.job.model_copy(update={"status": "done"})
+        update: dict[str, object] = {"status": "done"}
+        if note is not None:
+            update["last_error"] = _truncate(note)
+        record.job = record.job.model_copy(update=update)
         record.lease_until = None
 
     def forget(self, job_id: int) -> None:

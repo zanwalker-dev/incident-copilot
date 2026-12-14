@@ -22,7 +22,7 @@ class ContractQueue(Protocol):
 
     def enqueue(self, job: NewJob) -> bool: ...
     def claim(self, worker_id: str) -> Job | None: ...
-    def ack(self, job_id: int) -> None: ...
+    def ack(self, job_id: int, note: str | None = None) -> None: ...
     def fail(self, job_id: int, error: str) -> None: ...
     def release(self, job_id: int, available_at: datetime) -> None: ...
     def forget(self, job_id: int) -> None: ...
@@ -66,6 +66,33 @@ def contract_ack_finishes(q: ContractQueue, advance: Advance) -> None:
     assert stored is not None and stored.status == "done"
     advance(10_000)
     assert q.claim("w1") is None
+
+
+def contract_ack_with_note_records_it(q: ContractQueue, advance: Advance) -> None:
+    q.enqueue(new_job(run_id=1))
+    q.enqueue(new_job(run_id=2))
+    noted = _claim(q)
+    q.ack(noted.id, note="tentativa sem falha")
+    stored = q.get(noted.id)
+    assert stored is not None and stored.status == "done"
+    assert stored.last_error == "tentativa sem falha"
+    plain = _claim(q)
+    q.fail(plain.id, "erro anterior")
+    advance(60)
+    plain = _claim(q)
+    q.ack(plain.id)  # sem nota: o último erro continua registrado
+    stored = q.get(plain.id)
+    assert stored is not None and stored.status == "done"
+    assert stored.last_error == "erro anterior"
+
+
+def contract_ack_note_is_truncated(q: ContractQueue, advance: Advance) -> None:
+    q.enqueue(new_job())
+    job = _claim(q)
+    q.ack(job.id, note="y" * 5_000)
+    stored = q.get(job.id)
+    assert stored is not None and stored.last_error is not None
+    assert len(stored.last_error) == 2_000
 
 
 def contract_fail_backs_off_then_dead(q: ContractQueue, advance: Advance) -> None:
@@ -233,6 +260,8 @@ CONTRACTS: list[tuple[Callable[[ContractQueue, Advance], None], QueueSettings]] 
     (contract_enqueue_is_idempotent, QueueSettings()),
     (contract_claim_marks_running_and_counts, QueueSettings()),
     (contract_ack_finishes, QueueSettings()),
+    (contract_ack_with_note_records_it, QueueSettings()),
+    (contract_ack_note_is_truncated, QueueSettings()),
     (contract_fail_backs_off_then_dead, QueueSettings(max_attempts=3)),
     (contract_fail_truncates_error, QueueSettings()),
     (contract_release_does_not_count_and_respects_available_at, QueueSettings()),

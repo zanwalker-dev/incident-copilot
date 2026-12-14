@@ -1,7 +1,12 @@
 """Interface de linha de comando do incident-copilot."""
 
 import json
+import logging
+import os
+import signal
+import socket
 import subprocess
+import threading
 from collections.abc import Iterator, Sequence
 from contextlib import contextmanager
 from datetime import datetime
@@ -11,11 +16,19 @@ from zoneinfo import ZoneInfo
 
 import psycopg
 import typer
+from psycopg_pool import ConnectionPool
 
 from incident_copilot import __version__
 from incident_copilot.collect import collect_case, plant_secrets
-from incident_copilot.config import API_KEY_ENV_VAR, Mode, Settings, api_key, load_settings
-from incident_copilot.diagnosis.graph import diagnose
+from incident_copilot.config import (
+    API_KEY_ENV_VAR,
+    MODE_ENV_VAR,
+    Mode,
+    Settings,
+    api_key,
+    load_settings,
+)
+from incident_copilot.diagnosis.graph import DiagnosisResult, diagnose
 from incident_copilot.evals.cases import FailureCase, load_case, load_cases
 from incident_copilot.evals.report import render_report, summarize
 from incident_copilot.evals.runner import RunResults, run_dir, run_eval
@@ -33,9 +46,17 @@ from incident_copilot.lca.report import render_real_report, summarize_real
 from incident_copilot.llm.client import OpenRouterClient, ReplayMiss
 from incident_copilot.llm.limits import RateLimiter
 from incident_copilot.llm.recordings import RecordingStore
-from incident_copilot.online.db import make_pool, migrate
-from incident_copilot.online.settings import MissingEnv, load_online_env
+from incident_copilot.online.db import make_pool, migrate, pending_migrations
+from incident_copilot.online.github import (
+    CollectError,
+    GitHubCommenter,
+    GitHubReader,
+    IssueNotUsable,
+)
+from incident_copilot.online.queue import PostgresJobQueue
+from incident_copilot.online.settings import READ_TOKEN_ENV_VAR, MissingEnv, load_online_env
 from incident_copilot.online.store import DiagnosisRecord, DiagnosisRepo, PostgresDiagnosisRepo
+from incident_copilot.online.worker import Worker, make_signal_handler, supervise
 
 app = typer.Typer(help="Copiloto que diagnostica falhas de CI com modelos gratuitos.")
 
@@ -415,6 +436,107 @@ def db_migrate_command() -> None:
         return
     for version in applied:
         typer.echo(f"aplicada: {version}")
+
+
+def _fail(message: str, code: int) -> typer.Exit:
+    typer.echo(f"error: {message}", err=True)
+    return typer.Exit(code)
+
+
+def _commenter(token: str) -> GitHubCommenter:
+    """Cliente de comentários na issue fixa (os testes trocam esta fábrica)."""
+    return GitHubCommenter(token)
+
+
+def _open_pool(database_url: str) -> ConnectionPool:
+    try:
+        return make_pool(database_url)
+    except psycopg.Error as exc:
+        raise _fail(f"falha ao conectar ao banco ({type(exc).__name__})", 1) from exc
+
+
+def _check_issues(commenter: GitHubCommenter, settings: Settings) -> None:
+    """Confere que a issue de publicação existe, está aberta e não é PR, em cada repositório."""
+    issue_number = settings.online.issue_number
+    assert issue_number is not None  # validado em OnlineSettings com publish = "comment"
+    for repo in settings.online.allowed_repos:
+        try:
+            commenter.check_issue(repo, issue_number)
+        except IssueNotUsable as exc:
+            raise _fail(str(exc), 2) from exc
+        except CollectError as exc:
+            raise _fail(f"não foi possível conferir a issue {issue_number}: {exc}", 1) from exc
+
+
+@app.command("worker")
+def worker_command(config: ConfigOption = Path("incident-copilot.toml")) -> None:
+    """Consome a fila de falhas e diagnostica em modo live (SIGTERM/SIGINT encerram limpo)."""
+    settings = _settings(config, None)
+    if settings.llm.mode != "live":
+        raise _fail(f"o worker exige mode = live (no TOML ou em {MODE_ENV_VAR}=live)", 2)
+    key = api_key()
+    if not key:
+        raise _fail(f"o worker exige a variável de ambiente {API_KEY_ENV_VAR}", 2)
+    publishing = settings.online.publish == "comment"
+    try:
+        env = load_online_env(need_comment=publishing)
+        if env.read_token is None:
+            raise MissingEnv(READ_TOKEN_ENV_VAR)
+    except MissingEnv as exc:
+        raise _fail(str(exc), 2) from exc
+    commenter = _commenter(env.comment_token) if publishing and env.comment_token else None
+    try:
+        if commenter is not None:
+            _check_issues(commenter, settings)
+        pool = _open_pool(env.database_url)
+    except BaseException:
+        if commenter is not None:
+            commenter.close()
+        raise
+    reader = GitHubReader(env.read_token)
+    try:
+        with pool.connection() as conn:
+            pending = pending_migrations(conn)
+        if pending:
+            raise _fail(
+                f"migrações pendentes ({', '.join(pending)}); rode incident-copilot db migrate",
+                2,
+            )
+        limiter = RateLimiter(
+            settings.llm.state_dir / "limits.json",
+            per_minute=settings.limits.requests_per_minute,
+            per_day=settings.limits.requests_per_day,
+        )
+        # Em live sem RecordingStore: nenhum dado online vira gravação em disco.
+        client = OpenRouterClient(settings.llm, None, limiter, api_key=key)
+
+        def diagnose_fn(log: str, diff: str) -> DiagnosisResult:
+            return diagnose(log, diff, llm=client, settings=settings, allow_fallback=False)
+
+        stop, force = threading.Event(), threading.Event()
+        worker = Worker(
+            queue=PostgresJobQueue(pool, settings.queue),
+            repo_store=PostgresDiagnosisRepo(pool),
+            reader=reader,
+            commenter=commenter,
+            diagnose_fn=diagnose_fn,
+            limiter=limiter,
+            settings=settings,
+            worker_id=f"{socket.gethostname()}-{os.getpid()}",
+            sleep=stop.wait,
+        )
+        handler = make_signal_handler(stop, force)
+        signal.signal(signal.SIGTERM, handler)
+        signal.signal(signal.SIGINT, handler)
+        logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
+        typer.echo(f"worker no ar (publicação: {settings.online.publish})")
+        supervise(worker, stop, force, grace=settings.queue.shutdown_grace_seconds)
+        typer.echo("worker encerrado")
+    finally:
+        reader.close()
+        if commenter is not None:
+            commenter.close()
+        pool.close()
 
 
 BAHIA = ZoneInfo("America/Bahia")
