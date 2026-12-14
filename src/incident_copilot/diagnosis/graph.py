@@ -16,6 +16,7 @@ from incident_copilot.diagnosis.prompts import (
     diagnosis_json_schema,
     evidence_feedback,
 )
+from incident_copilot.llm.limits import DailyLimitReached
 from incident_copilot.llm.types import CallRecord, ChatMessage, ChatRequest, LLMBackend
 from incident_copilot.models import Diagnosis
 
@@ -73,7 +74,14 @@ def diagnose(
             json_schema=diagnosis_json_schema(),
         )
         # RemoteRateLimited, DailyLimitReached e ReplayMiss sobem para o chamador.
-        completion = llm.complete(request, allow_fallback=allow_fallback, max_attempts=max_attempts)
+        try:
+            completion = llm.complete(
+                request, allow_fallback=allow_fallback, max_attempts=max_attempts
+            )
+        except DailyLimitReached as exc:
+            # Anexa as chamadas já feitas, para o worker registrá-las no job.
+            exc.call_records = [*state["records"], *exc.call_records]
+            raise
         state["records"] = [*state["records"], *completion.records]
         if completion.response is None:
             state["status"] = DiagnosisStatus.LLM_ERROR

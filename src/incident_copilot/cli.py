@@ -493,10 +493,14 @@ def worker_command(config: ConfigOption = Path("incident-copilot.toml")) -> None
         if commenter is not None:
             commenter.close()
         raise
-    reader = GitHubReader(env.read_token)
+    reader: GitHubReader | None = None
+    previous = {sig: signal.getsignal(sig) for sig in (signal.SIGTERM, signal.SIGINT)}
     try:
-        with pool.connection() as conn:
-            pending = pending_migrations(conn)
+        try:
+            with pool.connection() as conn:
+                pending = pending_migrations(conn)
+        except psycopg.Error as exc:
+            raise _fail(f"falha ao consultar as migrações ({type(exc).__name__})", 1) from exc
         if pending:
             raise _fail(
                 f"migrações pendentes ({', '.join(pending)}); rode incident-copilot db migrate",
@@ -507,6 +511,7 @@ def worker_command(config: ConfigOption = Path("incident-copilot.toml")) -> None
             per_minute=settings.limits.requests_per_minute,
             per_day=settings.limits.requests_per_day,
         )
+        reader = GitHubReader(env.read_token)
         # Em live sem RecordingStore: nenhum dado online vira gravação em disco.
         client = OpenRouterClient(settings.llm, None, limiter, api_key=key)
 
@@ -526,14 +531,19 @@ def worker_command(config: ConfigOption = Path("incident-copilot.toml")) -> None
             sleep=stop.wait,
         )
         handler = make_signal_handler(stop, force)
-        signal.signal(signal.SIGTERM, handler)
-        signal.signal(signal.SIGINT, handler)
+        for sig in previous:
+            signal.signal(sig, handler)
         logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
         typer.echo(f"worker no ar (publicação: {settings.online.publish})")
-        supervise(worker, stop, force, grace=settings.queue.shutdown_grace_seconds)
+        if supervise(worker, stop, force, grace=settings.queue.shutdown_grace_seconds) != 0:
+            raise _fail("worker terminou inesperadamente", 1)
         typer.echo("worker encerrado")
     finally:
-        reader.close()
+        for sig, previous_handler in previous.items():
+            if previous_handler is not None:  # None: handler instalado fora do Python
+                signal.signal(sig, previous_handler)
+        if reader is not None:
+            reader.close()
         if commenter is not None:
             commenter.close()
         pool.close()

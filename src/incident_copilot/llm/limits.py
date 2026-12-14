@@ -9,11 +9,21 @@ from contextlib import contextmanager
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
 
+from incident_copilot.llm.types import CallRecord
+
 _WINDOW = timedelta(seconds=60)
 
 
 class DailyLimitReached(Exception):
-    """Cota diária esgotada; a execução deve parar de forma retomável."""
+    """Cota diária esgotada; a execução deve parar de forma retomável.
+
+    `call_records` traz as chamadas já feitas pelo diagnóstico interrompido (o grafo
+    as anexa ao repassar a exceção); vazio quando ninguém as anexou.
+    """
+
+    def __init__(self, *args: object, call_records: list[CallRecord] | None = None) -> None:
+        super().__init__(*args)
+        self.call_records: list[CallRecord] = list(call_records or [])
 
 
 def _default_clock() -> datetime:

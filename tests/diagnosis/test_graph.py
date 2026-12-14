@@ -7,6 +7,7 @@ from incident_copilot.diagnosis.graph import DiagnosisStatus, diagnose
 from incident_copilot.evals.cases import load_case
 from incident_copilot.llm.client import RemoteRateLimited
 from incident_copilot.llm.fake import FakeLLM
+from incident_copilot.llm.limits import DailyLimitReached
 from incident_copilot.llm.types import ChatRequest, CompletionResult
 from incident_copilot.models import Category, Diagnosis, Evidence
 
@@ -141,6 +142,20 @@ def test_remote_rate_limited_propagates() -> None:
     fake = FakeLLM([RemoteRateLimited("429")])
     with pytest.raises(RemoteRateLimited):
         diagnose(CASE.log, CASE.diff, llm=fake, settings=SETTINGS, allow_fallback=False)
+
+
+def test_daily_limit_carries_partial_call_records() -> None:
+    fake = FakeLLM(["{not json", DailyLimitReached("50/day")])
+    with pytest.raises(DailyLimitReached) as caught:
+        diagnose(CASE.log, CASE.diff, llm=fake, settings=SETTINGS, allow_fallback=False)
+    assert len(caught.value.call_records) == 1
+
+
+def test_daily_limit_on_first_call_has_no_records() -> None:
+    fake = FakeLLM([DailyLimitReached("50/day")])
+    with pytest.raises(DailyLimitReached) as caught:
+        diagnose(CASE.log, CASE.diff, llm=fake, settings=SETTINGS, allow_fallback=False)
+    assert caught.value.call_records == []
 
 
 def test_planted_secret_not_in_any_request() -> None:

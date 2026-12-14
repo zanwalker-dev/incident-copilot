@@ -41,7 +41,7 @@ class JobQueue(Protocol):
     def claim(self, worker_id: str) -> Job | None: ...
     def ack(self, job_id: int, note: str | None = None) -> None: ...
     def fail(self, job_id: int, error: str) -> None: ...
-    def release(self, job_id: int, available_at: datetime) -> None: ...
+    def release(self, job_id: int, *, available_at: datetime, note: str | None = None) -> None: ...
     def forget(self, job_id: int) -> None: ...
 
 
@@ -103,7 +103,7 @@ WHERE id = %s AND status = 'running' AND attempts = %s
 
 _RELEASE = """
 UPDATE jobs SET attempts = attempts - 1, status = 'pending', available_at = %s,
-               lease_until = NULL, updated_at = now()
+               last_error = COALESCE(%s, last_error), lease_until = NULL, updated_at = now()
 WHERE id = %s AND status = 'running' AND attempts = %s
 """
 
@@ -172,12 +172,14 @@ class PostgresJobQueue:
         with self._pool.connection() as conn:
             self._warn_if_stale(conn.execute(_FAIL, params).rowcount, job_id, "fail")
 
-    def release(self, job_id: int, available_at: datetime) -> None:
+    def release(self, job_id: int, *, available_at: datetime, note: str | None = None) -> None:
+        """Volta a `pending` sem contar tentativa; a nota opcional vai para `last_error`."""
         token = self._take_token(job_id, "release")
         if token is None:
             return
+        params = (available_at, _truncate(note), job_id, token)
         with self._pool.connection() as conn:
-            rowcount = conn.execute(_RELEASE, (available_at, job_id, token)).rowcount
+            rowcount = conn.execute(_RELEASE, params).rowcount
         self._warn_if_stale(rowcount, job_id, "release")
 
     def get(self, job_id: int) -> Job | None:
@@ -328,17 +330,18 @@ class InMemoryJobQueue:
         record.job = job.model_copy(update=update)
         record.lease_until = None
 
-    def release(self, job_id: int, available_at: datetime) -> None:
+    def release(self, job_id: int, *, available_at: datetime, note: str | None = None) -> None:
         record = self._owned(job_id, "release")
         if record is None:
             return
-        record.job = record.job.model_copy(
-            update={
-                "attempts": record.job.attempts - 1,
-                "status": "pending",
-                "available_at": available_at,
-            }
-        )
+        update: dict[str, object] = {
+            "attempts": record.job.attempts - 1,
+            "status": "pending",
+            "available_at": available_at,
+        }
+        if note is not None:
+            update["last_error"] = _truncate(note)
+        record.job = record.job.model_copy(update=update)
         record.lease_until = None
 
     def get(self, job_id: int) -> Job | None:

@@ -18,6 +18,7 @@ from incident_copilot.config import Settings
 from incident_copilot.diagnosis.graph import DiagnosisResult, DiagnosisStatus
 from incident_copilot.llm.client import RemoteRateLimited
 from incident_copilot.llm.limits import DailyLimitReached, RateLimiter
+from incident_copilot.llm.types import CallRecord
 from incident_copilot.online.collect import CollectedFailure, NotAFailure, collect_failure
 from incident_copilot.online.github import CollectError, GitHubCommenter, GitHubReader
 from incident_copilot.online.publish import publish_once
@@ -50,6 +51,21 @@ def next_utc_midnight(now: datetime) -> datetime:
     """Início do próximo dia UTC (sempre depois de `now`)."""
     today = now.astimezone(UTC).date()
     return datetime(today.year, today.month, today.day, tzinfo=UTC) + timedelta(days=1)
+
+
+def _quota_note(records: list[CallRecord]) -> str:
+    """Resumo das chamadas feitas antes de a cota diária acabar (vai para `last_error`)."""
+    prefix = "cota diária atingida; chamadas parciais:"
+    if not records:
+        return f"{prefix} nenhuma"
+    calls = ", ".join(f"{r.model} {r.status}" for r in records)
+    tokens_in = sum(r.prompt_tokens or 0 for r in records)
+    tokens_out = sum(r.completion_tokens or 0 for r in records)
+    latency = round(sum(r.latency_ms for r in records))
+    return (
+        f"{prefix} {len(records)} ({calls}), {tokens_in} tokens de entrada,"
+        f" {tokens_out} de saída, {latency} ms"
+    )
 
 
 def _describe(exc: BaseException) -> str:
@@ -125,7 +141,7 @@ class Worker:
         job = self._current
         if job is not None:
             logger.warning("desligando: devolvendo o job %s à fila", job.id)
-            self._queue.release(job.id, self._clock())
+            self._queue.release(job.id, available_at=self._clock())
 
     # --- um job -----------------------------------------------------------------------
 
@@ -140,6 +156,11 @@ class Worker:
         self._current = job
         try:
             self._handle(job)
+        except psycopg.OperationalError:
+            raise  # banco fora: o `run` espera com backoff e o lease devolve o job
+        except Exception as exc:
+            logger.exception("erro inesperado no job %s", job.id)
+            self._queue.fail(job.id, _describe(exc))
         finally:
             self._current = None
         return True
@@ -173,14 +194,18 @@ class Worker:
         try:
             result = self._diagnose_fn(failure.log, failure.diff or "")
         except DailyLimitReached as exc:
-            # As chamadas parciais se perdem (design, seção 9.2); o grafo roda inteiro amanhã.
+            # O grafo roda inteiro no dia seguinte; as chamadas parciais ficam no job.
             logger.warning("cota diária esgotada no job %s: %s", job.id, exc)
-            self._queue.release(job.id, next_utc_midnight(self._clock()))
+            self._queue.release(
+                job.id,
+                available_at=next_utc_midnight(self._clock()),
+                note=_quota_note(exc.call_records),
+            )
             return None
         except RemoteRateLimited as exc:
             logger.warning("429 do provedor no job %s: %s", job.id, exc)
             retry = timedelta(seconds=self._settings.queue.rate_limited_retry_seconds)
-            self._queue.release(job.id, self._clock() + retry)
+            self._queue.release(job.id, available_at=self._clock() + retry)
             return None
         except Exception as exc:
             logger.warning("diagnóstico do job %s falhou: %s", job.id, type(exc).__name__)
@@ -266,16 +291,20 @@ def supervise(
     *,
     grace: float,
     tick: float = 0.5,
-) -> None:
+) -> int:
     """Roda o worker numa thread e espera com `join(timeout)`.
 
     Depois de `stop`, espera o job atual por até `grace` segundos (ou até `force`);
-    se ele não terminar, devolve-o à fila com `release(job, now)`.
+    se ele não terminar, devolve-o à fila com `release(job, now)`. Devolve 0, ou 1
+    se a thread do worker terminou sem que `stop` tivesse sido pedido.
     """
     thread = threading.Thread(target=worker.run, args=(stop,), name=WORKER_THREAD_NAME, daemon=True)
     thread.start()
     while thread.is_alive() and not stop.is_set():
         thread.join(tick)
+    if not stop.is_set():
+        logger.error("a thread do worker terminou sem pedido de parada")
+        return 1
     deadline = time.monotonic() + grace
     while thread.is_alive() and not force.is_set():
         remaining = deadline - time.monotonic()
@@ -284,3 +313,4 @@ def supervise(
         thread.join(min(tick, remaining))
     if thread.is_alive():
         worker.release_current()
+    return 0

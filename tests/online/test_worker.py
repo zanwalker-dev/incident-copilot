@@ -20,7 +20,11 @@ from incident_copilot.llm.client import RemoteRateLimited, ReplayMiss
 from incident_copilot.llm.limits import DailyLimitReached, RateLimiter
 from incident_copilot.online.github import GitHubCommenter, GitHubReader
 from incident_copilot.online.queue import InMemoryJobQueue, Job, NewJob
-from incident_copilot.online.store import InMemoryDiagnosisRepo
+from incident_copilot.online.store import (
+    DiagnosisRecord,
+    DuplicateDiagnosis,
+    InMemoryDiagnosisRepo,
+)
 from incident_copilot.online.worker import (
     Worker,
     make_signal_handler,
@@ -224,7 +228,20 @@ def test_daily_limit_mid_diagnosis_releases_until_midnight(tmp_path: Path) -> No
     assert job.status == "pending"
     assert job.attempts == 0
     assert job.available_at == next_utc_midnight(START)
+    assert job.last_error == "cota diária atingida; chamadas parciais: nenhuma"
     assert h.repo.for_job(1) is None
+
+
+def test_daily_limit_records_partial_calls_in_last_error(tmp_path: Path) -> None:
+    partial = make_result().call_records  # 2 chamadas: 100 tokens de entrada, 50 de saída
+    h = Harness(tmp_path, raising(DailyLimitReached("limite", call_records=partial)))
+    assert h.worker.process_one() is True
+    job = h.job()
+    assert job.status == "pending" and job.attempts == 0
+    assert job.last_error == (
+        "cota diária atingida; chamadas parciais: 2 (A error, B ok),"
+        " 100 tokens de entrada, 50 de saída, 1210 ms"
+    )
 
 
 def test_remote_429_releases_for_ten_minutes(tmp_path: Path) -> None:
@@ -331,6 +348,36 @@ def test_lost_ownership_on_save_leaves_job_to_new_owner(tmp_path: Path) -> None:
     assert h.repo.for_job(1) is None
 
 
+def test_unexpected_error_after_claim_fails_job(tmp_path: Path) -> None:
+    h = Harness(tmp_path, ok)
+
+    def broken(job_id: int) -> None:
+        raise RuntimeError("estado inesperado")
+
+    h.repo.for_job = broken  # type: ignore[method-assign]
+    assert h.worker.process_one() is True
+    job = h.job()
+    assert job.status == "pending" and job.attempts == 1
+    assert job.last_error == "RuntimeError: estado inesperado"
+
+
+def test_duplicate_diagnosis_resumes_to_publish_once_then_acks(tmp_path: Path) -> None:
+    h = Harness(tmp_path, ok, publish="comment")
+    real_save = h.repo.save
+
+    def racing_save(record: DiagnosisRecord, *, attempts: int, ack: bool) -> int:
+        real_save(record, attempts=attempts, ack=False)  # outro caminho salvou antes
+        raise DuplicateDiagnosis(record.job_id)
+
+    h.repo.save = racing_save  # type: ignore[method-assign]
+    assert h.worker.process_one() is True
+    assert h.job().status == "done"
+    assert len(h.issue.posts) == 1
+    record = h.repo.for_job(1)
+    assert record is not None and record.comment_id == 99
+    assert len(h.calls) == 1
+
+
 def test_db_down_on_claim_backs_off_and_continues(tmp_path: Path) -> None:
     stop = threading.Event()
     sleeps: list[float] = []
@@ -429,6 +476,20 @@ def test_job_finishing_within_grace_is_acked(tmp_path: Path) -> None:
     _wait_worker_thread()
     assert h.job().status == "done"
     assert h.repo.for_job(1) is not None
+
+
+def test_supervise_reports_worker_that_died_without_stop(tmp_path: Path) -> None:
+    h = Harness(tmp_path, ok)
+    h.worker.run = lambda stop: None  # type: ignore[method-assign]
+    stop, force = threading.Event(), threading.Event()
+    assert supervise(h.worker, stop, force, grace=1, tick=0.01) == 1
+
+
+def test_supervise_returns_zero_after_clean_stop(tmp_path: Path) -> None:
+    stop, force = threading.Event(), threading.Event()
+    h = Harness(tmp_path, ok, sleep=lambda s: stop.wait(s))
+    stop.set()
+    assert supervise(h.worker, stop, force, grace=1, tick=0.01) == 0
 
 
 def test_next_utc_midnight() -> None:
@@ -532,3 +593,64 @@ def test_cli_worker_refuses_pending_migrations(
     assert result.exit_code == 2
     assert "0002_diagnoses" in result.output
     assert pool.closed
+
+
+class _OpenPool:
+    """Pool falso: só serve para `pending_migrations` (trocado nos testes) e `close`."""
+
+    closed = False
+
+    @contextmanager
+    def connection(self) -> Iterator[object]:
+        yield object()
+
+    def close(self) -> None:
+        self.closed = True
+
+
+def _open_issue_commenter(monkeypatch: pytest.MonkeyPatch) -> None:
+    def open_issue(request: httpx.Request) -> httpx.Response:
+        return httpx.Response(200, json={"number": 7, "state": "open"})
+
+    monkeypatch.setattr(
+        cli,
+        "_commenter",
+        lambda token: GitHubCommenter(token, transport=httpx.MockTransport(open_issue)),
+    )
+
+
+def test_cli_worker_db_error_on_migration_check_exits_1(
+    monkeypatch: pytest.MonkeyPatch, live_env: Path
+) -> None:
+    _open_issue_commenter(monkeypatch)
+    pool = _OpenPool()
+    monkeypatch.setattr(cli, "make_pool", lambda url: pool)
+
+    def down(conn: object) -> list[str]:
+        raise psycopg.OperationalError("host secreto-db recusou")
+
+    monkeypatch.setattr(cli, "pending_migrations", down)
+    result = CliRunner().invoke(cli.app, ["worker", "--config", str(live_env)])
+    assert result.exit_code == 1
+    assert "OperationalError" in result.output
+    assert "secreto-db" not in result.output
+    assert pool.closed
+
+
+def test_cli_worker_exits_1_when_worker_dies(
+    monkeypatch: pytest.MonkeyPatch, live_env: Path, tmp_path: Path
+) -> None:
+    import signal
+
+    _open_issue_commenter(monkeypatch)
+    pool = _OpenPool()
+    monkeypatch.setattr(cli, "make_pool", lambda url: pool)
+    monkeypatch.setattr(cli, "pending_migrations", lambda conn: [])
+    monkeypatch.setattr(cli, "supervise", lambda *args, **kwargs: 1)
+    monkeypatch.chdir(tmp_path)  # o state_dir do limitador fica no tmp
+    before = signal.getsignal(signal.SIGINT)
+    result = CliRunner().invoke(cli.app, ["worker", "--config", str(live_env)])
+    assert result.exit_code == 1
+    assert "worker terminou inesperadamente" in result.output
+    assert pool.closed
+    assert signal.getsignal(signal.SIGINT) is before  # handlers restaurados

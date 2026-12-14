@@ -24,7 +24,7 @@ class ContractQueue(Protocol):
     def claim(self, worker_id: str) -> Job | None: ...
     def ack(self, job_id: int, note: str | None = None) -> None: ...
     def fail(self, job_id: int, error: str) -> None: ...
-    def release(self, job_id: int, available_at: datetime) -> None: ...
+    def release(self, job_id: int, *, available_at: datetime, note: str | None = None) -> None: ...
     def forget(self, job_id: int) -> None: ...
     def get(self, job_id: int) -> Job | None: ...
     def now(self) -> datetime: ...
@@ -135,13 +135,29 @@ def contract_release_does_not_count_and_respects_available_at(
     q.enqueue(new_job())
     job = _claim(q)
     now = q.now()
-    q.release(job.id, now + timedelta(seconds=600))
+    q.release(job.id, available_at=now + timedelta(seconds=600))
     stored = q.get(job.id)
     assert stored is not None and stored.status == "pending" and stored.attempts == 0
     assert q.claim("w1") is None
     advance(600)
     job = _claim(q)
     assert job.attempts == 1
+
+
+def contract_release_with_note_records_it(q: ContractQueue, advance: Advance) -> None:
+    q.enqueue(new_job())
+    job = _claim(q)
+    q.fail(job.id, "erro anterior")
+    advance(60)
+    job = _claim(q)
+    q.release(job.id, available_at=q.now())  # sem nota: o erro anterior fica
+    stored = q.get(job.id)
+    assert stored is not None and stored.last_error == "erro anterior"
+    job = _claim(q)
+    q.release(job.id, available_at=q.now(), note="z" * 5_000)
+    stored = q.get(job.id)
+    assert stored is not None and stored.status == "pending" and stored.attempts == 1
+    assert stored.last_error == "z" * 2_000
 
 
 def contract_expired_lease_is_reclaimed(q: ContractQueue, advance: Advance) -> None:
@@ -184,7 +200,7 @@ def _assert_owned_by_new_worker(q: ContractQueue, job: Job) -> None:
 
 def contract_stale_release_is_noop(q: ContractQueue, advance: Advance) -> None:
     other, old, new = _steal_after_expiry(q, advance)
-    q.release(old.id, q.now())
+    q.release(old.id, available_at=q.now())
     _assert_owned_by_new_worker(other, new)
 
 
@@ -217,15 +233,15 @@ def contract_finished_job_ignores_ack_fail_release(q: ContractQueue, advance: Ad
     for job_id in (done.id, dead.id):
         q.ack(job_id)
         q.fail(job_id, "outra")
-        q.release(job_id, q.now())
+        q.release(job_id, available_at=q.now())
         assert q.get(job_id) == snapshots[job_id]
 
 
 def contract_double_release_decrements_once(q: ContractQueue, advance: Advance) -> None:
     q.enqueue(new_job())
     job = _claim(q)
-    q.release(job.id, q.now() + timedelta(seconds=600))
-    q.release(job.id, q.now() + timedelta(seconds=600))
+    q.release(job.id, available_at=q.now() + timedelta(seconds=600))
+    q.release(job.id, available_at=q.now() + timedelta(seconds=600))
     stored = q.get(job.id)
     assert stored is not None and stored.attempts == 0 and stored.status == "pending"
 
@@ -233,7 +249,7 @@ def contract_double_release_decrements_once(q: ContractQueue, advance: Advance) 
 def contract_unknown_job_id_is_noop(q: ContractQueue, advance: Advance) -> None:
     q.ack(999)
     q.fail(999, "x")
-    q.release(999, q.now())
+    q.release(999, available_at=q.now())
     assert q.get(999) is None
 
 
@@ -265,6 +281,7 @@ CONTRACTS: list[tuple[Callable[[ContractQueue, Advance], None], QueueSettings]] 
     (contract_fail_backs_off_then_dead, QueueSettings(max_attempts=3)),
     (contract_fail_truncates_error, QueueSettings()),
     (contract_release_does_not_count_and_respects_available_at, QueueSettings()),
+    (contract_release_with_note_records_it, QueueSettings()),
     (contract_expired_lease_is_reclaimed, QueueSettings(max_attempts=3)),
     (contract_expired_lease_at_limit_goes_dead, QueueSettings(max_attempts=1)),
     (contract_stale_release_is_noop, QueueSettings()),
