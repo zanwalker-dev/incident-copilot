@@ -7,6 +7,7 @@ from datetime import datetime
 from pathlib import Path
 from typing import Annotated, Literal
 
+import psycopg
 import typer
 
 from incident_copilot import __version__
@@ -30,11 +31,16 @@ from incident_copilot.lca.report import render_real_report, summarize_real
 from incident_copilot.llm.client import OpenRouterClient, ReplayMiss
 from incident_copilot.llm.limits import RateLimiter
 from incident_copilot.llm.recordings import RecordingStore
+from incident_copilot.online.db import migrate
+from incident_copilot.online.settings import MissingEnv, load_online_env
 
 app = typer.Typer(help="Copiloto que diagnostica falhas de CI com modelos gratuitos.")
 
 lca_app = typer.Typer(help="Avaliação em falhas reais do dataset LCA CI builds repair.")
 app.add_typer(lca_app, name="lca")
+
+db_app = typer.Typer(help="Banco de dados do modo online.")
+app.add_typer(db_app, name="db")
 
 ConfigOption = Annotated[Path, typer.Option("--config", help="Arquivo de configuração TOML.")]
 ModeOption = Annotated[
@@ -382,3 +388,24 @@ def lca_report_command(
         raise typer.Exit(2) from exc
     (directory / "report.md").write_text(text, encoding="utf-8")
     typer.echo(f"relatório gravado em {directory / 'report.md'}")
+
+
+@db_app.command("migrate")
+def db_migrate_command() -> None:
+    """Aplica as migrações pendentes no banco de DATABASE_URL (a URL nunca é impressa)."""
+    try:
+        database_url = load_online_env(need_comment=False).database_url
+    except MissingEnv as exc:
+        typer.echo(f"error: {exc}", err=True)
+        raise typer.Exit(2) from exc
+    try:
+        with psycopg.connect(database_url, autocommit=True) as conn:
+            applied = migrate(conn)
+    except psycopg.Error as exc:
+        typer.echo(f"error: falha ao migrar o banco ({type(exc).__name__})", err=True)
+        raise typer.Exit(1) from exc
+    if not applied:
+        typer.echo("nada a aplicar")
+        return
+    for version in applied:
+        typer.echo(f"aplicada: {version}")

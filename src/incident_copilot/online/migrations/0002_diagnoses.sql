@@ -1,0 +1,26 @@
+-- Diagnósticos salvos (design, seção 5.3). Log, diff e corpo da requisição não entram.
+CREATE TABLE diagnoses (
+    id bigserial PRIMARY KEY,
+    job_id bigint NOT NULL UNIQUE REFERENCES jobs (id),
+    repo text NOT NULL,
+    run_id bigint NOT NULL,
+    run_attempt integer NOT NULL,
+    head_sha text NOT NULL,
+    condition text NOT NULL CHECK (condition IN ('log_only', 'log_and_diff')),
+    model text NOT NULL,
+    prompt_version text NOT NULL,
+    status text NOT NULL,
+    verified boolean NOT NULL,
+    diagnosis jsonb,
+    reason text,
+    calls integer NOT NULL,
+    input_tokens integer NOT NULL,
+    output_tokens integer NOT NULL,
+    latency_ms integer NOT NULL,
+    call_records jsonb NOT NULL,
+    context_tokens integer NOT NULL,
+    created_at timestamptz NOT NULL DEFAULT now(),
+    comment_id bigint,
+    comment_url text,
+    published_at timestamptz
+);

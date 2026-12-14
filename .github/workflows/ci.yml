@@ -14,6 +14,18 @@ env:
 jobs:
   check:
     runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_PASSWORD: test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
     steps:
       - uses: actions/checkout@v4
       - uses: astral-sh/setup-uv@v6
@@ -30,3 +42,8 @@ jobs:
       - name: Baixa o dataset de revisão fixa (único passo com rede além do uv sync)
         run: uv run incident-copilot lca fetch
       - run: uv run pytest
+      - name: Testes de banco (Postgres do serviço)
+        run: uv run pytest -m db
+        env:
+          DATABASE_URL: postgresql://postgres:test@localhost:5432/postgres
+          INCIDENT_COPILOT_REQUIRE_DB: "1"
