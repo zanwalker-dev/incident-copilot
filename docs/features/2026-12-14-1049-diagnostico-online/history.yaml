@@ -26,3 +26,7 @@
   phase: implement
   event: fase_iniciada
   summary: "Início da execução por subagentes, a partir da Task 1"
+- at: "2026-12-14T11:57:42-03:00"
+  phase: implement
+  event: parada_t9
+  summary: "Tasks 1 a 8 concluídas e revisadas; parada na T9 para confirmar a permissão mínima do token de comentário"
