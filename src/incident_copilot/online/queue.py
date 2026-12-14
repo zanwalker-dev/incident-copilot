@@ -1,7 +1,8 @@
 """Fila de jobs de diagnóstico (design, seção 5.2): Postgres e memória."""
 
+import logging
 from collections.abc import Callable, Sequence
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from datetime import datetime, timedelta
 from typing import Literal, Protocol
 
@@ -13,6 +14,8 @@ from incident_copilot.online.settings import QueueSettings
 
 MAX_ERROR_CHARS = 2_000
 LEASE_EXPIRED_ERROR = "lease vencido"
+
+logger = logging.getLogger(__name__)
 
 
 class NewJob(BaseModel):
@@ -78,10 +81,24 @@ UPDATE jobs SET
     last_error = %(error)s,
     status = CASE WHEN attempts >= max_attempts THEN 'dead' ELSE 'pending' END,
     available_at = CASE WHEN attempts >= max_attempts THEN available_at
-                        ELSE now() + make_interval(secs => %(delay)s) END,
+        ELSE now() + make_interval(
+            secs => (%(schedule)s::int[])[
+                LEAST(GREATEST(attempts, 1), cardinality(%(schedule)s::int[]))]
+        ) END,
     lease_until = NULL,
     updated_at = now()
-WHERE id = %(id)s
+WHERE id = %(id)s AND status = 'running' AND attempts = %(token)s
+"""
+
+_ACK = """
+UPDATE jobs SET status = 'done', lease_until = NULL, updated_at = now()
+WHERE id = %s AND status = 'running' AND attempts = %s
+"""
+
+_RELEASE = """
+UPDATE jobs SET attempts = attempts - 1, status = 'pending', available_at = %s,
+               lease_until = NULL, updated_at = now()
+WHERE id = %s AND status = 'running' AND attempts = %s
 """
 
 
@@ -89,6 +106,12 @@ class PostgresJobQueue:
     def __init__(self, pool: ConnectionPool, settings: QueueSettings) -> None:
         self._pool = pool
         self._settings = settings
+        # job_id -> attempts no claim: o valor identifica esta posse (cada claim o incrementa).
+        self._claimed: dict[int, int] = {}
+
+    def sibling(self) -> "PostgresJobQueue":
+        """Outro manipulador sobre o mesmo banco, como um segundo worker (testes)."""
+        return PostgresJobQueue(self._pool, self._settings)
 
     def enqueue(self, job: NewJob) -> bool:
         params = {**job.model_dump(), "max_attempts": self._settings.max_attempts}
@@ -101,31 +124,49 @@ class PostgresJobQueue:
             cur = conn.cursor(row_factory=dict_row)
             cur.execute(_CLAIM, {"lease": self._settings.lease_seconds, "worker": worker_id})
             row = cur.fetchone()
-        return Job.model_validate(row) if row else None
+        if row is None:
+            return None
+        job = Job.model_validate(row)
+        self._claimed[job.id] = job.attempts
+        return job
+
+    def _take_token(self, job_id: int, action: str) -> int | None:
+        token = self._claimed.pop(job_id, None)
+        if token is None:
+            logger.warning("%s ignorado: job %s não foi pego por esta fila", action, job_id)
+        return token
+
+    def _warn_if_stale(self, rowcount: int, job_id: int, action: str) -> None:
+        if rowcount == 0:
+            logger.warning("%s ignorado: job %s mudou de dono ou já terminou", action, job_id)
 
     def ack(self, job_id: int) -> None:
+        token = self._take_token(job_id, "ack")
+        if token is None:
+            return
         with self._pool.connection() as conn:
-            conn.execute(
-                "UPDATE jobs SET status = 'done', lease_until = NULL, updated_at = now()"
-                " WHERE id = %s",
-                (job_id,),
-            )
+            self._warn_if_stale(conn.execute(_ACK, (job_id, token)).rowcount, job_id, "ack")
 
     def fail(self, job_id: int, error: str) -> None:
-        with self._pool.connection() as conn, conn.transaction():
-            row = conn.execute("SELECT attempts FROM jobs WHERE id = %s", (job_id,)).fetchone()
-            if row is None:
-                return
-            delay = backoff(row[0], self._settings.backoff_seconds).total_seconds()
-            conn.execute(_FAIL, {"id": job_id, "error": error[:MAX_ERROR_CHARS], "delay": delay})
+        token = self._take_token(job_id, "fail")
+        if token is None:
+            return
+        params = {
+            "id": job_id,
+            "token": token,
+            "error": error[:MAX_ERROR_CHARS],
+            "schedule": list(self._settings.backoff_seconds),
+        }
+        with self._pool.connection() as conn:
+            self._warn_if_stale(conn.execute(_FAIL, params).rowcount, job_id, "fail")
 
     def release(self, job_id: int, available_at: datetime) -> None:
+        token = self._take_token(job_id, "release")
+        if token is None:
+            return
         with self._pool.connection() as conn:
-            conn.execute(
-                "UPDATE jobs SET attempts = attempts - 1, status = 'pending',"
-                " available_at = %s, lease_until = NULL, updated_at = now() WHERE id = %s",
-                (available_at, job_id),
-            )
+            rowcount = conn.execute(_RELEASE, (available_at, job_id, token)).rowcount
+        self._warn_if_stale(rowcount, job_id, "release")
 
     def get(self, job_id: int) -> Job | None:
         """Lê um job (usado em testes e diagnóstico)."""
@@ -148,40 +189,56 @@ class _Record:
     lease_until: datetime | None = None
 
 
+@dataclass
+class _Store:
+    records: dict[int, _Record] = field(default_factory=dict)
+    next_id: int = 1
+
+
 class InMemoryJobQueue:
     """Mesmo contrato da fila Postgres, para testes e uso local; não é thread-safe."""
 
-    def __init__(self, settings: QueueSettings, clock: Callable[[], datetime]) -> None:
+    def __init__(
+        self,
+        settings: QueueSettings,
+        clock: Callable[[], datetime],
+        *,
+        _store: _Store | None = None,
+    ) -> None:
         self._settings = settings
         self._clock = clock
-        self._records: dict[int, _Record] = {}
-        self._next_id = 1
+        self._store = _store if _store is not None else _Store()
+        self._claimed: dict[int, int] = {}  # job_id -> attempts no claim (token de posse)
+
+    def sibling(self) -> "InMemoryJobQueue":
+        """Outro manipulador sobre o mesmo armazém, como um segundo worker (testes)."""
+        return InMemoryJobQueue(self._settings, self._clock, _store=self._store)
 
     def now(self) -> datetime:
         return self._clock()
 
     def enqueue(self, job: NewJob) -> bool:
         key = (job.repo, job.run_id, job.run_attempt)
-        if any(
-            (r.job.repo, r.job.run_id, r.job.run_attempt) == key for r in self._records.values()
-        ):
+        records = self._store.records
+        if any((r.job.repo, r.job.run_id, r.job.run_attempt) == key for r in records.values()):
             return False
         stored = Job(
             **job.model_dump(),
-            id=self._next_id,
+            id=self._store.next_id,
             status="pending",
             attempts=0,
             max_attempts=self._settings.max_attempts,
             available_at=self._clock(),
             last_error=None,
         )
-        self._records[stored.id] = _Record(stored)
-        self._next_id += 1
+        records[stored.id] = _Record(stored)
+        self._store.next_id += 1
         return True
 
     def claim(self, worker_id: str) -> Job | None:
         now = self._clock()
-        for record in self._records.values():
+        records = self._store.records
+        for record in records.values():
             job = record.job
             if (
                 job.status == "running"
@@ -194,7 +251,7 @@ class InMemoryJobQueue:
                 )
         candidates = [
             r
-            for r in self._records.values()
+            for r in records.values()
             if (r.job.status == "pending" and r.job.available_at <= now)
             or (r.job.status == "running" and r.lease_until is not None and r.lease_until < now)
         ]
@@ -205,15 +262,32 @@ class InMemoryJobQueue:
             update={"status": "running", "attempts": record.job.attempts + 1}
         )
         record.lease_until = now + timedelta(seconds=self._settings.lease_seconds)
+        self._claimed[record.job.id] = record.job.attempts
         return record.job
 
+    def _owned(self, job_id: int, action: str) -> _Record | None:
+        """Devolve o registro se esta fila ainda é a dona do job; senão, ignora."""
+        token = self._claimed.pop(job_id, None)
+        record = self._store.records.get(job_id)
+        if token is None or record is None:
+            logger.warning("%s ignorado: job %s não foi pego por esta fila", action, job_id)
+            return None
+        if record.job.status != "running" or record.job.attempts != token:
+            logger.warning("%s ignorado: job %s mudou de dono ou já terminou", action, job_id)
+            return None
+        return record
+
     def ack(self, job_id: int) -> None:
-        record = self._records[job_id]
+        record = self._owned(job_id, "ack")
+        if record is None:
+            return
         record.job = record.job.model_copy(update={"status": "done"})
         record.lease_until = None
 
     def fail(self, job_id: int, error: str) -> None:
-        record = self._records[job_id]
+        record = self._owned(job_id, "fail")
+        if record is None:
+            return
         job = record.job
         update: dict[str, object] = {"last_error": error[:MAX_ERROR_CHARS]}
         if job.attempts >= job.max_attempts:
@@ -227,7 +301,9 @@ class InMemoryJobQueue:
         record.lease_until = None
 
     def release(self, job_id: int, available_at: datetime) -> None:
-        record = self._records[job_id]
+        record = self._owned(job_id, "release")
+        if record is None:
+            return
         record.job = record.job.model_copy(
             update={
                 "attempts": record.job.attempts - 1,
@@ -238,5 +314,5 @@ class InMemoryJobQueue:
         record.lease_until = None
 
     def get(self, job_id: int) -> Job | None:
-        record = self._records.get(job_id)
+        record = self._store.records.get(job_id)
         return record.job if record else None

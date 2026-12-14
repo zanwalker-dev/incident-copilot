@@ -1,7 +1,7 @@
 from datetime import UTC, datetime, timedelta
 
 import pytest
-from queue_contract import CONTRACTS, Advance, ContractQueue
+from queue_contract import CONTRACTS
 
 from incident_copilot.online.queue import InMemoryJobQueue
 from incident_copilot.online.settings import QueueSettings
@@ -17,6 +17,4 @@ def test_contract(contract, settings: QueueSettings) -> None:  # type: ignore[no
     def advance(seconds: float) -> None:
         current[0] += timedelta(seconds=seconds)
 
-    q: ContractQueue = queue  # type: ignore[assignment]
-    adv: Advance = advance
-    contract(q, adv)
+    contract(queue, advance)

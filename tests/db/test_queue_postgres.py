@@ -30,15 +30,20 @@ def test_concurrent_claims_never_share_a_job(db_pool: ConnectionPool) -> None:
     for run_id in range(20):
         queue.enqueue(new_job(run_id=run_id))
     claimed: list[list[int]] = [[], []]
+    errors: list[BaseException] = []
 
     def worker(index: int) -> None:
-        while (job := queue.claim(f"w{index}")) is not None:
-            claimed[index].append(job.id)
+        try:
+            while (job := queue.claim(f"w{index}")) is not None:
+                claimed[index].append(job.id)
+        except BaseException as exc:
+            errors.append(exc)
 
     threads = [threading.Thread(target=worker, args=(i,)) for i in range(2)]
     for t in threads:
         t.start()
     for t in threads:
         t.join()
+    assert errors == []
     assert set(claimed[0]).isdisjoint(claimed[1])
     assert len(claimed[0]) + len(claimed[1]) == 20

@@ -5,7 +5,7 @@ Cada função recebe `(queue, advance)`; `advance(seconds)` faz o tempo andar.
 """
 
 from collections.abc import Callable
-from datetime import timedelta
+from datetime import datetime, timedelta
 from typing import Protocol
 
 from incident_copilot.online.queue import Job, NewJob
@@ -15,15 +15,19 @@ Advance = Callable[[float], None]
 
 
 class ContractQueue(Protocol):
-    """A fila mais os acessos de inspeção usados só pelos testes."""
+    """A fila mais os acessos de inspeção usados só pelos testes.
+
+    `sibling()` devolve outro manipulador sobre o mesmo armazém (um segundo worker).
+    """
 
     def enqueue(self, job: NewJob) -> bool: ...
     def claim(self, worker_id: str) -> Job | None: ...
     def ack(self, job_id: int) -> None: ...
     def fail(self, job_id: int, error: str) -> None: ...
-    def release(self, job_id: int, available_at: object) -> None: ...
+    def release(self, job_id: int, available_at: datetime) -> None: ...
     def get(self, job_id: int) -> Job | None: ...
-    def now(self) -> object: ...
+    def now(self) -> datetime: ...
+    def sibling(self) -> "ContractQueue": ...
 
 
 def new_job(run_id: int = 1, run_attempt: int = 1) -> NewJob:
@@ -103,7 +107,6 @@ def contract_release_does_not_count_and_respects_available_at(
     q.enqueue(new_job())
     job = _claim(q)
     now = q.now()
-    assert isinstance(now, type(job.available_at))
     q.release(job.id, now + timedelta(seconds=600))
     stored = q.get(job.id)
     assert stored is not None and stored.status == "pending" and stored.attempts == 0
@@ -134,6 +137,87 @@ def contract_expired_lease_at_limit_goes_dead(q: ContractQueue, advance: Advance
     assert stored.last_error == "lease vencido"
 
 
+def _steal_after_expiry(q: ContractQueue, advance: Advance) -> tuple[ContractQueue, Job, Job]:
+    """Worker A pega, o lease vence, worker B repega. Devolve (B, job de A, job de B)."""
+    q.enqueue(new_job())
+    old = _claim(q)
+    advance(601)
+    other = q.sibling()
+    new = other.claim("w2")
+    assert new is not None and new.id == old.id and new.attempts == 2
+    return other, old, new
+
+
+def _assert_owned_by_new_worker(q: ContractQueue, job: Job) -> None:
+    stored = q.get(job.id)
+    assert stored is not None
+    assert stored.status == "running" and stored.attempts == 2 and stored.last_error is None
+
+
+def contract_stale_release_is_noop(q: ContractQueue, advance: Advance) -> None:
+    other, old, new = _steal_after_expiry(q, advance)
+    q.release(old.id, q.now())
+    _assert_owned_by_new_worker(other, new)
+
+
+def contract_stale_fail_is_noop(q: ContractQueue, advance: Advance) -> None:
+    other, old, new = _steal_after_expiry(q, advance)
+    q.fail(old.id, "tarde demais")
+    _assert_owned_by_new_worker(other, new)
+
+
+def contract_stale_ack_is_noop(q: ContractQueue, advance: Advance) -> None:
+    other, old, new = _steal_after_expiry(q, advance)
+    q.ack(old.id)
+    _assert_owned_by_new_worker(other, new)
+
+
+def contract_finished_job_ignores_ack_fail_release(q: ContractQueue, advance: Advance) -> None:
+    q.enqueue(new_job(run_id=1))
+    q.enqueue(new_job(run_id=2))
+    done = _claim(q)
+    q.ack(done.id)
+    dead = _claim(q)
+    q.fail(dead.id, "a")  # attempts 1: volta a pending
+    for _ in range(2):
+        advance(10_000)
+        again = _claim(q)
+        q.fail(again.id, "b")
+    stored_dead = q.get(dead.id)
+    assert stored_dead is not None and stored_dead.status == "dead"
+    snapshots = {j: q.get(j) for j in (done.id, dead.id)}
+    for job_id in (done.id, dead.id):
+        q.ack(job_id)
+        q.fail(job_id, "outra")
+        q.release(job_id, q.now())
+        assert q.get(job_id) == snapshots[job_id]
+
+
+def contract_double_release_decrements_once(q: ContractQueue, advance: Advance) -> None:
+    q.enqueue(new_job())
+    job = _claim(q)
+    q.release(job.id, q.now() + timedelta(seconds=600))
+    q.release(job.id, q.now() + timedelta(seconds=600))
+    stored = q.get(job.id)
+    assert stored is not None and stored.attempts == 0 and stored.status == "pending"
+
+
+def contract_unknown_job_id_is_noop(q: ContractQueue, advance: Advance) -> None:
+    q.ack(999)
+    q.fail(999, "x")
+    q.release(999, q.now())
+    assert q.get(999) is None
+
+
+def contract_unclaimed_job_ignores_ack(q: ContractQueue, advance: Advance) -> None:
+    q.enqueue(new_job())
+    other = q.sibling()
+    job = _claim(other)
+    q.ack(job.id)  # esta fila nunca pegou o job
+    stored = q.get(job.id)
+    assert stored is not None and stored.status == "running"
+
+
 CONTRACTS: list[tuple[Callable[[ContractQueue, Advance], None], QueueSettings]] = [
     (contract_enqueue_is_idempotent, QueueSettings()),
     (contract_claim_marks_running_and_counts, QueueSettings()),
@@ -143,4 +227,11 @@ CONTRACTS: list[tuple[Callable[[ContractQueue, Advance], None], QueueSettings]] 
     (contract_release_does_not_count_and_respects_available_at, QueueSettings()),
     (contract_expired_lease_is_reclaimed, QueueSettings(max_attempts=3)),
     (contract_expired_lease_at_limit_goes_dead, QueueSettings(max_attempts=1)),
+    (contract_stale_release_is_noop, QueueSettings()),
+    (contract_stale_fail_is_noop, QueueSettings()),
+    (contract_stale_ack_is_noop, QueueSettings()),
+    (contract_finished_job_ignores_ack_fail_release, QueueSettings(max_attempts=3)),
+    (contract_double_release_decrements_once, QueueSettings()),
+    (contract_unknown_job_id_is_noop, QueueSettings()),
+    (contract_unclaimed_job_ignores_ack, QueueSettings()),
 ]
