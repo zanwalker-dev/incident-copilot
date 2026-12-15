@@ -169,7 +169,7 @@ Achado: comentar em commit exige *Contents: write* na prática, apesar de o cabe
 - **Cota esgotada no meio de um diagnóstico.** As chamadas já feitas se perdem. Elas são registradas no `last_error` do job, e o grafo roda inteiro no dia seguinte.
 - **Um worker por padrão.** A cota diária é única e compartilhada com os evals.
 - **Janela no desligamento.** Depois do prazo do SIGTERM, uma corrida rara pode duplicar um comentário ou perder um diagnóstico.
-- **Cota dividida com os evals no macOS.** O `flock` do `limits.json` não atravessa o bind mount do Docker Desktop: com eval no host e worker no container ao mesmo tempo, a contagem pode perder incrementos. Não rode evals no host com o worker no ar, ou rode-os pelo próprio container.
+- **Cota dividida com os evals no macOS.** O `flock` do `limits.json` não atravessa o bind mount do Docker Desktop: com eval no host e worker no container ao mesmo tempo, a contagem pode perder incrementos. Não rode evals no host com o worker no ar.
 
 ## Resultados
 
