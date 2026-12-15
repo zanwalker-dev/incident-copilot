@@ -6,6 +6,9 @@ from typing import Any
 
 import yaml
 
+from incident_copilot.config import load_settings
+from incident_copilot.online.settings import QueueSettings
+
 ROOT = Path(__file__).resolve().parent.parent
 SECRET_KEY = re.compile(r"(TOKEN|SECRET|PASSWORD|DATABASE_URL|API_KEY)", re.IGNORECASE)
 PLACEHOLDER = re.compile(r"\$\{[A-Z_]+(:?[-?][^}]*)?\}")
@@ -76,3 +79,19 @@ def test_config_is_mounted_not_baked() -> None:
     for name in ("serve", "worker"):
         assert f"./incident-copilot.toml:{MOUNTED_CONFIG}:ro" in services[name]["volumes"]
         assert _env_items(services[name])["INCIDENT_COPILOT_CONFIG"] == MOUNTED_CONFIG
+
+
+def _seconds(duration: str) -> float:
+    """Converte durações do compose como `45s`, `1m30s` ou `2m` em segundos."""
+    parts = re.fullmatch(r"(?:(\d+)m)?(?:(\d+)s)?", duration)
+    assert parts is not None and duration, f"duração inesperada: {duration!r}"
+    minutes, seconds = parts.groups()
+    return int(minutes or 0) * 60 + int(seconds or 0)
+
+
+def test_worker_stop_grace_exceeds_shutdown_grace() -> None:
+    # O padrão do Docker (10 s) mataria o worker antes de ele devolver o job à fila.
+    worker = _compose()["services"]["worker"]
+    configured = load_settings(ROOT / "incident-copilot.toml", env={}).queue
+    grace = max(QueueSettings().shutdown_grace_seconds, configured.shutdown_grace_seconds)
+    assert _seconds(str(worker["stop_grace_period"])) > grace + 5

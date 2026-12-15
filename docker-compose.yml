@@ -49,6 +49,9 @@ services:
   worker:
     <<: *app
     command: ["worker"]
+    # Acima de shutdown_grace_seconds (30 s) com folga para o release e o fechamento do pool;
+    # o padrão do Docker (10 s) mandaria SIGKILL antes.
+    stop_grace_period: 45s
     environment:
       <<: *app-env
       INCIDENT_COPILOT_CONFIG: /config/incident-copilot.toml
