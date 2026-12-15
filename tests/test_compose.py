@@ -50,10 +50,9 @@ def test_compose_has_no_literal_secrets() -> None:
                 assert PLACEHOLDER.search(value), f"{name}.{key} deve usar ${{...}}"
                 # Nenhum texto fixo além de placeholders, host e esquema.
                 assert "changeme" not in value.lower()
-        if name != "postgres":
-            assert service.get("env_file") in (None, ".env", [".env"])
-    raw = (ROOT / "docker-compose.yml").read_text()
-    assert not re.search(r"(?i)(token|secret|password)\s*[:=]\s*[^$\s\"'{?]", raw)
+    # Tira os placeholders (`${VAR:-}` incluído) e procura valor literal depois da chave.
+    raw = re.sub(r"\$\{[^}]*\}", "", (ROOT / "docker-compose.yml").read_text())
+    assert not re.search(r"(?i)(token|secret|password)[ \t]*[:=][ \t]*[^\s\"'{?]", raw)
 
 
 def test_image_files_are_hardened() -> None:
@@ -95,3 +94,37 @@ def test_worker_stop_grace_exceeds_shutdown_grace() -> None:
     configured = load_settings(ROOT / "incident-copilot.toml", env={}).queue
     grace = max(QueueSettings().shutdown_grace_seconds, configured.shutdown_grace_seconds)
     assert _seconds(str(worker["stop_grace_period"])) > grace + 5
+
+
+APP_SECRETS = {
+    "DATABASE_URL",
+    "GITHUB_WEBHOOK_SECRET",
+    "GITHUB_READ_TOKEN",
+    "GITHUB_COMMENT_TOKEN",
+    "OPENROUTER_API_KEY",
+}
+
+
+def test_each_service_gets_only_its_secrets() -> None:
+    services = _compose()["services"]
+    for name, service in services.items():
+        assert "env_file" not in service, f"{name} não deve receber o .env inteiro"
+    expected = {
+        "migrate": {"DATABASE_URL"},
+        "serve": {"DATABASE_URL", "GITHUB_WEBHOOK_SECRET", "GITHUB_READ_TOKEN"},
+        "worker": {
+            "DATABASE_URL",
+            "GITHUB_READ_TOKEN",
+            "GITHUB_COMMENT_TOKEN",
+            "OPENROUTER_API_KEY",
+        },
+    }
+    for name, secrets in expected.items():
+        env = _env_items(services[name])
+        assert set(env) & APP_SECRETS == secrets, name
+        for key in secrets - {"DATABASE_URL"}:
+            assert env[key] in (f"${{{key}}}", f"${{{key}:-}}"), f"{name}.{key}"
+    for name in ("serve", "migrate"):
+        env = _env_items(services[name])
+        assert "GITHUB_COMMENT_TOKEN" not in env
+        assert "OPENROUTER_API_KEY" not in env

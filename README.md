@@ -109,7 +109,7 @@ uv run incident-copilot diagnoses list          # diagnósticos mais recentes
 uv run incident-copilot diagnoses show <id>     # um diagnóstico completo
 ```
 
-Variáveis de ambiente (em `.env`, que não é commitado):
+Variáveis de ambiente (em `.env`, que não é commitado). O compose não repassa o `.env` inteiro: cada serviço recebe só as variáveis da coluna "quem lê" (o `migrate`, só `DATABASE_URL`).
 
 | variável | quem lê | observação |
 | --- | --- | --- |

@@ -1,8 +1,9 @@
 # Demonstração do diagnóstico online. Segredos vêm do .env (nunca commitado); veja o README.
+# Sem env_file: cada serviço recebe só as variáveis que usa, interpoladas do .env pelo compose.
+# Vazio conta como ausente para a CLI, que sai citando o nome da variável que falta.
 # Os testes não usam este banco: o marcador `db` só aceita Postgres em localhost.
 x-app: &app
   build: .
-  env_file: .env
   environment: &app-env
     DATABASE_URL: postgresql://${POSTGRES_USER:-incident}:${POSTGRES_PASSWORD:?defina POSTGRES_PASSWORD no .env}@postgres:5432/${POSTGRES_DB:-incident}
 
@@ -35,6 +36,8 @@ services:
     environment:
       <<: *app-env
       INCIDENT_COPILOT_CONFIG: /config/incident-copilot.toml
+      GITHUB_WEBHOOK_SECRET: ${GITHUB_WEBHOOK_SECRET:-}
+      GITHUB_READ_TOKEN: ${GITHUB_READ_TOKEN:-}
     # Configuração do host, só leitura: editar o TOML e `docker compose restart` basta.
     volumes:
       - ./incident-copilot.toml:/config/incident-copilot.toml:ro
@@ -56,6 +59,10 @@ services:
       <<: *app-env
       INCIDENT_COPILOT_CONFIG: /config/incident-copilot.toml
       INCIDENT_COPILOT_LLM_MODE: live
+      GITHUB_READ_TOKEN: ${GITHUB_READ_TOKEN:-}
+      # Só é lido com publish = "comment".
+      GITHUB_COMMENT_TOKEN: ${GITHUB_COMMENT_TOKEN:-}
+      OPENROUTER_API_KEY: ${OPENROUTER_API_KEY:-}
     # A lista não se funde com a de outro serviço: a montagem da configuração se repete aqui.
     volumes:
       - ./incident-copilot.toml:/config/incident-copilot.toml:ro
