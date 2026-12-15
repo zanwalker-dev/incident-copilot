@@ -1,15 +1,15 @@
 feature: diagnostico-online
 folder: docs/features/2026-12-14-1049-diagnostico-online
-phase: implement
-status: em_andamento
-updated_at: "2026-12-15T11:03:36-03:00"
+phase: complete
+status: aguardando_merge
+updated_at: "2026-12-15T11:39:05-03:00"
 branch: feature/diagnostico-online
 artifacts:
   design.md: aprovado
   plan.md: aprovado
-  implementation-concerns.md: em_andamento
-  review.md: pendente
-  completion.md: pendente
-next_step: "Revisão final da branch (modelo mais capaz), onda única de correções, depois fase review"
+  implementation-concerns.md: concluido
+  review.md: concluido
+  completion.md: concluido
+next_step: "André decide o fechamento da branch (merge local, PR ou manter)"
 execution: subagent-driven
-current_task: task_15_concluida
+current_task: nenhuma

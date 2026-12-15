@@ -50,3 +50,11 @@
   phase: implement
   event: demonstracao_t15
   summary: "Demonstração real no sandbox: execução 49555391797 diagnosticada como lint (98%, 1 chamada, ~11 s) nas tentativas 1 (publish off) e 2 (comentário publicado no commit 9a45135); achados C07 e C08 corrigidos na T15a"
+- at: "2026-12-15T11:39:05-03:00"
+  phase: review
+  event: revisao_final
+  summary: "Revisão final da branch (0 crítico, 2 importantes, 8 menores), uma onda de correções (I1 config fora da imagem, I2, M1-M3, M5, M6, M8) e re-revisão aprovada; review.md escrito"
+- at: "2026-12-15T11:39:05-03:00"
+  phase: complete
+  event: conclusao
+  summary: "completion.md com a demonstração real e as pendências (M4, M7, C02, C03); aguardando a decisão do André sobre o merge"
