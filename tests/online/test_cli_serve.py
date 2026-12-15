@@ -123,3 +123,12 @@ def test_serve_strips_secret(serve_env: dict[str, Any], monkeypatch: pytest.Monk
     monkeypatch.setattr("incident_copilot.cli.create_app", spy)
     assert invoke().exit_code == 0
     assert captured["secret"] == "segredo"
+
+
+def test_serve_configures_logging(
+    serve_env: dict[str, Any], monkeypatch: pytest.MonkeyPatch
+) -> None:
+    calls: list[str] = []
+    monkeypatch.setattr(cli, "configure_logging", lambda: calls.append("configured"))
+    assert invoke().exit_code == 0
+    assert calls == ["configured"]

@@ -1,11 +1,13 @@
 """Testes do GitHubReader com httpx.MockTransport (sem rede)."""
 
+import logging
 from collections.abc import Callable, Iterator
 from datetime import UTC, datetime
 
 import httpx
 import pytest
 
+from incident_copilot import cli
 from incident_copilot.online import github
 from incident_copilot.online.github import CollectError, GitHubReader
 
@@ -299,3 +301,32 @@ def test_context_manager_closes_client() -> None:
         opened.attempt(REPO, 7, 1)
     with pytest.raises(RuntimeError):
         reader.attempt(REPO, 7, 1)
+
+
+@pytest.fixture
+def restore_logging() -> Iterator[None]:
+    """Devolve os níveis dos loggers ao fim do teste, para não vazar estado."""
+    names = ("", "httpx", "httpcore")
+    saved = {name: logging.getLogger(name).level for name in names}
+    yield
+    for name, level in saved.items():
+        logging.getLogger(name).setLevel(level)
+
+
+def test_job_log_signed_url_never_reaches_logs(
+    caplog: pytest.LogCaptureFixture, restore_logging: None
+) -> None:
+    signed = "https://blob.example/job-logs.txt?rsct=text%2Fplain&sig=SEGREDOASSINATURA"
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        if request.url.host == "api.github.com":
+            return httpx.Response(302, headers={"Location": signed})
+        return httpx.Response(200, content=b"linha 1")
+
+    cli.configure_logging()
+    caplog.set_level(logging.INFO)  # o root em INFO, como no processo real
+    reader, _ = make_reader(handler)
+    assert reader.job_log(REPO, 99) == "linha 1"
+    assert "SEGREDOASSINATURA" not in caplog.text
+    assert "sig=" not in caplog.text
+    assert "blob.example" not in caplog.text

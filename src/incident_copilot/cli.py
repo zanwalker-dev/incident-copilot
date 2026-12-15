@@ -467,6 +467,15 @@ def _run_server(application: FastAPI, host: str, port: int) -> None:
     uvicorn.run(application, host=host, port=port, log_level="info")
 
 
+def configure_logging() -> None:
+    """Configura o logging dos processos de longa duração (serve e worker)."""
+    logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
+    # O httpx registra em INFO a URL completa (a do log do GitHub é pré-assinada, com `sig=`) e o
+    # httpcore registra cabeçalhos em DEBUG (`Authorization`): ambos ficam em WARNING.
+    for name in ("httpx", "httpcore"):
+        logging.getLogger(name).setLevel(logging.WARNING)
+
+
 @app.command("serve")
 def serve_command(
     config: ConfigOption = Path("incident-copilot.toml"),
@@ -497,7 +506,7 @@ def serve_command(
                 f"migrações pendentes ({', '.join(pending)}); rode incident-copilot db migrate",
                 2,
             )
-        logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
+        configure_logging()
         queue = PostgresJobQueue(pool, settings.queue)
         try:
             with GitHubReader(env.read_token) as reader:
@@ -574,7 +583,7 @@ def worker_command(config: ConfigOption = Path("incident-copilot.toml")) -> None
         handler = make_signal_handler(stop, force)
         for sig in previous:
             signal.signal(sig, handler)
-        logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
+        configure_logging()
         typer.echo(f"worker no ar (publicação: {settings.online.publish})")
         if supervise(worker, stop, force, grace=settings.queue.shutdown_grace_seconds) != 0:
             raise _fail("worker terminou inesperadamente", 1)

@@ -612,3 +612,17 @@ def test_cli_worker_exits_1_when_worker_dies(
     assert "worker terminou inesperadamente" in result.output
     assert pool.closed
     assert signal.getsignal(signal.SIGINT) is before  # handlers restaurados
+
+
+def test_cli_worker_configures_logging(
+    monkeypatch: pytest.MonkeyPatch, live_env: Path, tmp_path: Path
+) -> None:
+    calls: list[str] = []
+    monkeypatch.setattr(cli, "make_pool", lambda url: _OpenPool())
+    monkeypatch.setattr(cli, "pending_migrations", lambda conn: [])
+    monkeypatch.setattr(cli, "supervise", lambda *args, **kwargs: 0)
+    monkeypatch.setattr(cli, "configure_logging", lambda: calls.append("configured"))
+    monkeypatch.chdir(tmp_path)
+    result = CliRunner().invoke(cli.app, ["worker", "--config", str(live_env)])
+    assert result.exit_code == 0
+    assert calls == ["configured"]
