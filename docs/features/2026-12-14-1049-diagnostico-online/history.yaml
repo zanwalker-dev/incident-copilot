@@ -46,3 +46,7 @@
   phase: implement
   event: parada_t15
   summary: "Tasks 10 a 14 concluídas e revisadas (publicação no commit com cliente restrito, worker, receptor, compose, ponta a ponta no CI); parada na T15 para a demonstração real"
+- at: "2026-12-15T11:03:36-03:00"
+  phase: implement
+  event: demonstracao_t15
+  summary: "Demonstração real no sandbox: execução 49555391797 diagnosticada como lint (98%, 1 chamada, ~11 s) nas tentativas 1 (publish off) e 2 (comentário publicado no commit 9a45135); achados C07 e C08 corrigidos na T15a"
