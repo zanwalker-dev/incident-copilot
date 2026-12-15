@@ -132,3 +132,18 @@ def test_serve_configures_logging(
     monkeypatch.setattr(cli, "configure_logging", lambda: calls.append("configured"))
     assert invoke().exit_code == 0
     assert calls == ["configured"]
+
+
+def test_serve_prints_config_path(serve_env: dict[str, Any]) -> None:
+    result = invoke()
+    assert result.exit_code == 0, result.output
+    assert f"config: {CONFIG}" in result.output
+
+
+def test_serve_reads_config_from_env_var(
+    serve_env: dict[str, Any], monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setenv("INCIDENT_COPILOT_CONFIG", str(CONFIG))
+    result = runner.invoke(app, ["serve"])
+    assert result.exit_code == 0, result.output
+    assert f"config: {CONFIG}" in result.output

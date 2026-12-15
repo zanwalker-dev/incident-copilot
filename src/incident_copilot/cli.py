@@ -23,6 +23,7 @@ from incident_copilot import __version__
 from incident_copilot.collect import collect_case, plant_secrets
 from incident_copilot.config import (
     API_KEY_ENV_VAR,
+    CONFIG_ENV_VAR,
     MODE_ENV_VAR,
     Mode,
     Settings,
@@ -75,6 +76,14 @@ diagnoses_app = typer.Typer(help="Diagnósticos registrados pelo modo online.")
 app.add_typer(diagnoses_app, name="diagnoses")
 
 ConfigOption = Annotated[Path, typer.Option("--config", help="Arquivo de configuração TOML.")]
+OnlineConfigOption = Annotated[
+    Path,
+    typer.Option(
+        "--config",
+        envvar=CONFIG_ENV_VAR,
+        help=f"Arquivo de configuração TOML (ou a variável {CONFIG_ENV_VAR}).",
+    ),
+]
 ModeOption = Annotated[
     Mode | None,
     typer.Option("--mode", help="Sobrescreve o modo do LLM: replay, record ou live."),
@@ -128,7 +137,17 @@ def _backend(settings: Settings) -> OpenRouterClient:
 
 
 def _settings(config: Path, mode: Mode | None) -> Settings:
-    settings = load_settings(config)
+    try:
+        settings = load_settings(config)
+    except IsADirectoryError as exc:
+        # O Docker cria um diretório quando a origem de um bind mount não existe.
+        typer.echo(
+            f"error: o caminho da configuração é um diretório, não um arquivo: {config}", err=True
+        )
+        raise typer.Exit(2) from exc
+    except FileNotFoundError as exc:
+        typer.echo(f"error: arquivo de configuração não encontrado: {config}", err=True)
+        raise typer.Exit(2) from exc
     if mode is not None:
         settings = settings.model_copy(
             update={"llm": settings.llm.model_copy(update={"mode": mode})}
@@ -478,12 +497,13 @@ def configure_logging() -> None:
 
 @app.command("serve")
 def serve_command(
-    config: ConfigOption = Path("incident-copilot.toml"),
+    config: OnlineConfigOption = Path("incident-copilot.toml"),
     host: Annotated[str, typer.Option(help="Endereço de escuta.")] = "127.0.0.1",
     port: Annotated[int, typer.Option(min=1, max=65535, help="Porta de escuta.")] = 8000,
 ) -> None:
     """Sobe o receptor do webhook, após recuperar as falhas perdidas (só enfileira)."""
     settings = _settings(config, None)
+    typer.echo(f"receptor subindo (config: {config})")
     try:
         # Nunca lê o token de comentário: o receptor não escreve no GitHub.
         env = load_online_env(need_comment=False)
@@ -521,7 +541,7 @@ def serve_command(
 
 
 @app.command("worker")
-def worker_command(config: ConfigOption = Path("incident-copilot.toml")) -> None:
+def worker_command(config: OnlineConfigOption = Path("incident-copilot.toml")) -> None:
     """Consome a fila de falhas e diagnostica em modo live (SIGTERM/SIGINT encerram limpo)."""
     settings = _settings(config, None)
     if settings.llm.mode != "live":
@@ -584,7 +604,7 @@ def worker_command(config: ConfigOption = Path("incident-copilot.toml")) -> None
         for sig in previous:
             signal.signal(sig, handler)
         configure_logging()
-        typer.echo(f"worker no ar (publicação: {settings.online.publish})")
+        typer.echo(f"worker no ar (config: {config}, publicação: {settings.online.publish})")
         if supervise(worker, stop, force, grace=settings.queue.shutdown_grace_seconds) != 0:
             raise _fail("worker terminou inesperadamente", 1)
         typer.echo("worker encerrado")

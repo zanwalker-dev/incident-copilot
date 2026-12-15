@@ -18,7 +18,7 @@ COPY --chown=app:app README.md LICENSE ./
 COPY --chown=app:app src ./src
 RUN uv sync --locked --no-dev
 
-COPY --chown=app:app incident-copilot.toml ./
+# A configuração não entra na imagem: o compose monta o TOML do host (veja INCIDENT_COPILOT_CONFIG).
 
 ENV PATH="/app/.venv/bin:$PATH"
 ENTRYPOINT ["incident-copilot"]

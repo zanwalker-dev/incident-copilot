@@ -10,3 +10,5 @@ fixtures/recordings
 .superpowers
 __pycache__
 reports
+# Configuração fica fora da imagem (montada pelo compose); não afeta o pyproject.toml.
+incident-copilot*.toml

@@ -16,6 +16,8 @@ from incident_copilot.online.settings import OnlineSettings, QueueSettings
 Mode = Literal["replay", "record", "live"]
 
 MODE_ENV_VAR = "INCIDENT_COPILOT_LLM_MODE"
+# Caminho do TOML para `serve` e `worker` (no compose, o arquivo do host montado só para leitura).
+CONFIG_ENV_VAR = "INCIDENT_COPILOT_CONFIG"
 API_KEY_ENV_VAR = "OPENROUTER_API_KEY"
 
 

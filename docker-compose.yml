@@ -32,6 +32,12 @@ services:
   serve:
     <<: *app
     command: ["serve", "--host", "0.0.0.0", "--port", "8000"]
+    environment:
+      <<: *app-env
+      INCIDENT_COPILOT_CONFIG: /config/incident-copilot.toml
+    # Configuração do host, só leitura: editar o TOML e `docker compose restart` basta.
+    volumes:
+      - ./incident-copilot.toml:/config/incident-copilot.toml:ro
     ports:
       - "127.0.0.1:8000:8000"
     depends_on:
@@ -45,8 +51,11 @@ services:
     command: ["worker"]
     environment:
       <<: *app-env
+      INCIDENT_COPILOT_CONFIG: /config/incident-copilot.toml
       INCIDENT_COPILOT_LLM_MODE: live
+    # A lista não se funde com a de outro serviço: a montagem da configuração se repete aqui.
     volumes:
+      - ./incident-copilot.toml:/config/incident-copilot.toml:ro
       - ./.incident-copilot:/app/.incident-copilot
     depends_on:
       migrate:

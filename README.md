@@ -122,7 +122,7 @@ Variáveis de ambiente (em `.env`, que não é commitado):
 
 ### Configuração
 
-Em `incident-copilot.toml`:
+Em `incident-copilot.toml`. O `serve` e o `worker` aceitam `--config` ou a variável `INCIDENT_COPILOT_CONFIG` e imprimem na subida o caminho usado. No compose, o arquivo não entra na imagem: o `incident-copilot.toml` do host é montado só para leitura em `/config/incident-copilot.toml`. Depois de editar o TOML (por exemplo, `publish` ou `allowed_repos`), `docker compose restart serve worker` basta, sem rebuild.
 
 | chave | padrão | efeito |
 | --- | --- | --- |

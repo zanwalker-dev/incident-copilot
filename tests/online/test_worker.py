@@ -626,3 +626,54 @@ def test_cli_worker_configures_logging(
     result = CliRunner().invoke(cli.app, ["worker", "--config", str(live_env)])
     assert result.exit_code == 0
     assert calls == ["configured"]
+
+
+def test_cli_worker_reads_config_from_env_var(
+    monkeypatch: pytest.MonkeyPatch, live_env: Path
+) -> None:
+    # live_env aponta para um TOML com publish = "comment"; o padrão do repositório é "off".
+    monkeypatch.delenv("GITHUB_COMMENT_TOKEN")
+    monkeypatch.setenv("INCIDENT_COPILOT_CONFIG", str(live_env))
+    result = CliRunner().invoke(cli.app, ["worker"])
+    assert result.exit_code == 2
+    assert "GITHUB_COMMENT_TOKEN" in result.output
+
+
+@pytest.mark.parametrize("command", ["worker", "serve"])
+def test_cli_missing_config_exits_2(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path, command: str
+) -> None:
+    missing = tmp_path / "nao-existe.toml"
+    monkeypatch.setenv("INCIDENT_COPILOT_CONFIG", str(missing))
+    result = CliRunner().invoke(cli.app, [command])
+    assert result.exit_code == 2
+    assert "configuração não encontrado" in result.output
+    assert str(missing) in result.output
+    assert "Traceback" not in result.output
+
+
+@pytest.mark.parametrize("command", ["worker", "serve"])
+def test_cli_config_directory_exits_2(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path, command: str
+) -> None:
+    # O Docker cria um diretório quando a origem do bind mount não existe.
+    directory = tmp_path / "incident-copilot.toml"
+    directory.mkdir()
+    monkeypatch.setenv("INCIDENT_COPILOT_CONFIG", str(directory))
+    result = CliRunner().invoke(cli.app, [command])
+    assert result.exit_code == 2
+    assert "é um diretório" in result.output
+    assert "Traceback" not in result.output
+
+
+def test_cli_worker_prints_config_path(
+    monkeypatch: pytest.MonkeyPatch, live_env: Path, tmp_path: Path
+) -> None:
+    monkeypatch.setattr(cli, "make_pool", lambda url: _OpenPool())
+    monkeypatch.setattr(cli, "pending_migrations", lambda conn: [])
+    monkeypatch.setattr(cli, "supervise", lambda *args, **kwargs: 0)
+    monkeypatch.setattr(cli, "configure_logging", lambda: None)
+    monkeypatch.chdir(tmp_path)
+    result = CliRunner().invoke(cli.app, ["worker", "--config", str(live_env)])
+    assert result.exit_code == 0, result.output
+    assert f"worker no ar (config: {live_env}, publicação: comment)" in result.output

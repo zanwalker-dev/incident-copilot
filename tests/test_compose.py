@@ -62,3 +62,17 @@ def test_image_files_are_hardened() -> None:
     assert user is not None
     assert user.group(1) not in {"root", "0"}
     assert "uv:latest" not in dockerfile
+
+
+MOUNTED_CONFIG = "/config/incident-copilot.toml"
+
+
+def test_config_is_mounted_not_baked() -> None:
+    dockerfile = (ROOT / "Dockerfile").read_text()
+    baked = re.compile(r"^\s*(COPY|ADD)\b.*incident-copilot[^\s]*\.toml", re.MULTILINE)
+    assert not baked.search(dockerfile), "a configuração não pode ir para a imagem"
+    assert "incident-copilot*.toml" in (ROOT / ".dockerignore").read_text().splitlines()
+    services = _compose()["services"]
+    for name in ("serve", "worker"):
+        assert f"./incident-copilot.toml:{MOUNTED_CONFIG}:ro" in services[name]["volumes"]
+        assert _env_items(services[name])["INCIDENT_COPILOT_CONFIG"] == MOUNTED_CONFIG
