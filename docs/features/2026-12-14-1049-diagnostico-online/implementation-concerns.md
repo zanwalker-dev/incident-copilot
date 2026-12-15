@@ -38,3 +38,15 @@
 ### C06 — Um worker por padrão
 - **Tipo:** decisão de configuração.
 - **Motivo:** o `docker-compose.yml` sobe um worker, porque a cota diária é única. Mais workers dividiriam a mesma cota e aumentariam as chamadas parciais da C05.
+
+### C07 — URL assinada do log do job nos logs do processo (achado da demonstração, T15)
+- **Tipo:** achado de segurança, corrigido na T15a.
+- **O que aconteceu:** na demonstração real, com `serve` e `worker` em `logging` INFO, o logger do `httpx` registrou a URL completa do download do log do job. É o redirect pré-assinado do armazenamento do GitHub, com `sig=` na query, e dá acesso ao log por cerca de 10 minutos.
+- **Impacto:** quem lê os logs do container dentro dessa janela consegue baixar o log do job. Os tokens não vazaram: a requisição assinada não leva credencial, e os cabeçalhos não aparecem em INFO.
+- **Correção:** uma única configuração de logging para `serve` e `worker`, com os loggers `httpx` e `httpcore` em WARNING (o `httpcore` registra cabeçalhos em DEBUG). Há um teste garantindo que nenhum registro contém `sig=` ao seguir o redirect.
+- **Auditoria dos demais loggers:** os erros do cliente do GitHub descartam a mensagem original do `httpx` (só o tipo, `from None`). O cliente do OpenRouter não põe cabeçalhos nas mensagens. O `uvicorn.access` registra só caminho e IP. Os loggers do próprio pacote registram ids de job, repositório e tipo de erro, sem URL nem cabeçalho.
+
+### C08 — `\n` literal nas evidências de várias linhas em `diagnoses show` (achado da demonstração, T15)
+- **Tipo:** defeito de exibição, corrigido na T15a.
+- **O que aconteceu:** o `_safe` da CLI escapa todo caractere não imprimível por segurança do terminal, inclusive a quebra de linha. Por isso uma citação do diff com várias linhas aparecia numa linha só, com `\n` literal.
+- **Correção:** cada linha da citação sai numa linha própria, indentada, e continua passando pelo `_safe` (ESC e `\r` seguem escapados). O comentário já usava bloco cercado com as linhas reais, e um teste do texto renderizado passou a fixar isso.
