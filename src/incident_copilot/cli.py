@@ -707,7 +707,14 @@ def diagnoses_show_command(diagnosis_id: Annotated[int, typer.Argument(help="Id.
             out(f"arquivo suspeito: {_safe(f.path)}{lines}")
         for e in d.evidence:
             at = f" (linha {e.line})" if e.line is not None else ""
-            out(f"evidência [{e.source}]{at}: {_safe(e.quote)}")
+            head_line = f"evidência [{e.source}]{at}:"
+            quote_lines = e.quote.split("\n")  # só "\n": "\r" e demais controles seguem escapados
+            if len(quote_lines) == 1:
+                out(f"{head_line} {_safe(e.quote)}")
+            else:
+                out(head_line)
+                for quote_line in quote_lines:
+                    out(f"    {_safe(quote_line)}")
     out(f"chamadas: {record.calls}")
     for c in record.call_records:
         tokens = f"{c.prompt_tokens or 0}/{c.completion_tokens or 0}"

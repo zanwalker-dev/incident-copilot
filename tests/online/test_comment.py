@@ -323,3 +323,10 @@ def test_comment_has_commit_and_run_links() -> None:
     ) in text
     assert text.split("\n\n")[1].startswith("Repositório: ")
     assert text.count("/actions/runs/123") == 1
+
+
+def test_multiline_evidence_is_fenced_with_real_newlines() -> None:
+    quote = "+import os\nfrom decimal import Decimal"
+    body = render(make(evidence=[Evidence(source="diff", quote=quote, line=6)]))
+    assert "```\n+import os\nfrom decimal import Decimal\n```" in body
+    assert "\\n" not in body

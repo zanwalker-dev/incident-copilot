@@ -74,3 +74,29 @@ def test_cli_show_escapes_control_characters(repo: InMemoryDiagnosisRepo) -> Non
     shown = runner.invoke(app, ["diagnoses", "show", "1"]).output
     assert "\\x1b[31mvermelho\\nlinha forjada" in shown
     assert not any(line.startswith("linha forjada") for line in shown.splitlines())
+
+
+def _set_quote(repo: InMemoryDiagnosisRepo, quote: str) -> None:
+    record = repo.get(1)
+    assert record is not None and record.diagnosis is not None
+    evidence = record.diagnosis.evidence[0].model_copy(update={"source": "diff", "quote": quote})
+    diagnosis = record.diagnosis.model_copy(update={"evidence": [evidence]})
+    repo._records[1] = record.model_copy(update={"diagnosis": diagnosis})
+
+
+def test_cli_show_multiline_evidence_one_line_each(repo: InMemoryDiagnosisRepo) -> None:
+    _set_quote(repo, "+import os\nfrom decimal import Decimal")
+    shown = runner.invoke(app, ["diagnoses", "show", "1"]).output
+    assert "\\n" not in shown
+    lines = shown.splitlines()
+    at = next(i for i, line in enumerate(lines) if line.startswith("evidência [diff]"))
+    assert lines[at].endswith(":")
+    assert lines[at + 1] == "    +import os"
+    assert lines[at + 2] == "    from decimal import Decimal"
+
+
+def test_cli_show_multiline_evidence_still_escapes_controls(repo: InMemoryDiagnosisRepo) -> None:
+    _set_quote(repo, "+import os\n\x1b[31mvermelho\r")
+    shown = runner.invoke(app, ["diagnoses", "show", "1"]).output
+    assert "\x1b" not in shown and "\r" not in shown
+    assert "    \\x1b[31mvermelho\\r" in shown
