@@ -399,3 +399,26 @@ def test_recover_survives_invalid_next_url_and_goes_on() -> None:
     queue = InMemoryJobQueue(QueueSettings(), lambda: now)
     settings = OnlineSettings(allowed_repos=["acme/broken", REPO])
     assert recover(reader, queue, settings, now=now) == 1
+
+
+def test_authenticated_login_uses_read_token() -> None:
+    reader, seen = make_reader(lambda r: httpx.Response(200, json={"login": "incident-bot"}))
+    assert reader.authenticated_login() == "incident-bot"
+    assert seen[0].method == "GET" and seen[0].url.path == "/user"
+    assert seen[0].headers["authorization"] == f"Bearer {TOKEN}"
+
+
+@pytest.mark.parametrize(
+    "response",
+    [
+        httpx.Response(401, text=TOKEN),
+        httpx.Response(200, json={"sem": "login"}),
+        httpx.Response(200, json={"login": ""}),
+        httpx.Response(200, json=["x"]),
+    ],
+)
+def test_authenticated_login_errors_are_collect_errors(response: httpx.Response) -> None:
+    reader, _ = make_reader(lambda r: response)
+    with pytest.raises(CollectError) as info:
+        reader.authenticated_login()
+    assert TOKEN not in str(info.value)

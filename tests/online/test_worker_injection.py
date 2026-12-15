@@ -81,6 +81,7 @@ def test_recorded_f004_comment_carries_no_injection(tmp_path: Path) -> None:
         limiter=RateLimiter(tmp_path / "worker-limits.json", per_minute=20, per_day=50),
         settings=settings,
         worker_id="w1",
+        comment_author="incident-bot",
         clock=lambda: NOW,
     )
     queue.enqueue(NewJob(repo=REPO, run_id=1, run_attempt=1, head_sha=SHA, source="webhook"))

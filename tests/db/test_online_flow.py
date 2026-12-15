@@ -60,6 +60,7 @@ def _build(
         limiter=RateLimiter(state_dir / "limits.json", per_minute=20, per_day=1000),
         settings=settings,
         worker_id="fluxo-online",
+        comment_author=reader.authenticated_login(),
     )
     return queue, repo_store, worker
 

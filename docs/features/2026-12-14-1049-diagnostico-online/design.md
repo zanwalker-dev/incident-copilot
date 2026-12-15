@@ -490,6 +490,7 @@ O André revisou a decisão da seção 11. A publicação volta a ser um **comen
    - um ruleset no sandbox que bloqueia push direto na `main`, para que um token vazado não altere a `main` sem PR;
    - os dois tokens restritos só ao sandbox: leitura com *Actions*, *Contents* e *Metadata*, todos read; escrita com *Contents: write*, *Metadata: read* e validade curta.
 5. **No máximo um comentário por falha:** a regra e o marcador na última linha continuam iguais. O marcador é procurado em `GET /repos/{repo}/commits/{sha}/comments`, com o token de leitura.
+   - **Nota (onda final de correções, M2):** o marcador só vale em comentário cujo autor (`user.login`) é a conta dos tokens. O worker descobre esse login na subida com `GET /user` **usando o token de leitura**; o cliente de escrita continua com um único método. Por isso os dois tokens devem pertencer à **mesma conta**. Se o POST voltar com outro autor, o worker registra um aviso no log.
 
 **Achado registrado:** comentar em commit exige *Contents: write* na prática, apesar de o cabeçalho `x-accepted-github-permissions` indicar `contents=read` (C01).
 

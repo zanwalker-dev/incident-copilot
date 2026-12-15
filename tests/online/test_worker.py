@@ -34,6 +34,7 @@ from incident_copilot.online.worker import (
 )
 
 START = datetime(2026, 1, 1, 12, 0, tzinfo=UTC)
+BOT = "incident-bot"  # conta dona dos dois tokens
 
 
 @dataclass
@@ -42,17 +43,19 @@ class CommitApi:
 
     fail_next: int = 0
     posts: list[str] = field(default_factory=list)
+    existing: list[dict[str, Any]] = field(default_factory=list)
 
     def __call__(self, request: httpx.Request) -> httpx.Response:
         if request.url.path != f"/repos/{REPO}/commits/{SHA}/comments":
             return httpx.Response(404)
         if request.method == "GET":
-            return httpx.Response(200, json=[])
+            return httpx.Response(200, json=self.existing)
         if self.fail_next:
             self.fail_next -= 1
             return httpx.Response(500)
         self.posts.append(request.content.decode())
-        return httpx.Response(201, json={"id": 99, "html_url": "https://github.com/o/r#c99"})
+        body = {"id": 99, "html_url": "https://github.com/o/r#c99", "user": {"login": BOT}}
+        return httpx.Response(201, json=body)
 
 
 DiagnoseFn = Callable[[str, str], DiagnosisResult]
@@ -107,6 +110,7 @@ class Harness:
             ),
             settings=self.cfg,
             worker_id="w1",
+            comment_author=BOT if publish == "comment" else None,
             clock=lambda: self.now,
             sleep=sleep or self.sleeps.append,
         )
@@ -375,6 +379,39 @@ def test_duplicate_diagnosis_resumes_to_publish_once_then_acks(tmp_path: Path) -
     assert len(h.calls) == 1
 
 
+@pytest.mark.parametrize(("login", "posted"), [("outra-conta", 1), (BOT, 0)])
+def test_marker_counts_only_from_comment_author(tmp_path: Path, login: str, posted: int) -> None:
+    from incident_copilot.online.comment import marker
+
+    h = Harness(tmp_path, ok, publish="comment")
+    body = f"diagnóstico\n{marker(10, 1)}"
+    h.commit_api.existing = [
+        {"id": 7, "html_url": "https://x/7", "body": body, "user": {"login": login}}
+    ]
+    assert h.worker.process_one() is True
+    assert h.job().status == "done"
+    assert len(h.commit_api.posts) == posted
+    record = h.repo.for_job(1)
+    assert record is not None
+    assert record.comment_id == (99 if posted else 7)
+
+
+def test_worker_requires_comment_author_to_publish(tmp_path: Path) -> None:
+    cfg = settings("comment")
+    queue = InMemoryJobQueue(cfg.queue, lambda: START)
+    with pytest.raises(ValueError, match="comment_author"):
+        Worker(
+            queue=queue,
+            repo_store=InMemoryDiagnosisRepo(queue),
+            reader=GitHubReader("t", transport=httpx.MockTransport(github_handler())),
+            writer=GitHubCommentWriter("c", transport=httpx.MockTransport(github_handler())),
+            diagnose_fn=ok,
+            limiter=RateLimiter(tmp_path / "l.json", per_minute=1, per_day=1),
+            settings=cfg,
+            worker_id="w1",
+        )
+
+
 def test_db_down_on_claim_backs_off_and_continues(tmp_path: Path) -> None:
     stop = threading.Event()
     sleeps: list[float] = []
@@ -530,6 +567,8 @@ def live_env(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> Path:
         "GITHUB_COMMENT_TOKEN": COMMENT_TOKEN,
     }.items():
         monkeypatch.setenv(name, value)
+    # Sem rede: a subida com publicação descobre o login da conta por GET /user.
+    monkeypatch.setattr(GitHubReader, "authenticated_login", lambda self: BOT)
     text = CONFIG.read_text(encoding="utf-8")
     text = text.replace('publish = "off"', 'publish = "comment"')
     config = tmp_path / "incident-copilot.toml"
@@ -677,3 +716,51 @@ def test_cli_worker_prints_config_path(
     result = CliRunner().invoke(cli.app, ["worker", "--config", str(live_env)])
     assert result.exit_code == 0, result.output
     assert f"worker no ar (config: {live_env}, publicação: comment)" in result.output
+
+
+def test_cli_worker_exits_2_when_login_lookup_fails(
+    monkeypatch: pytest.MonkeyPatch, live_env: Path, tmp_path: Path
+) -> None:
+    from incident_copilot.online.github import CollectError
+
+    pool = _OpenPool()
+    monkeypatch.setattr(cli, "make_pool", lambda url: pool)
+    monkeypatch.setattr(cli, "pending_migrations", lambda conn: [])
+    started: list[object] = []
+
+    def fake_supervise(*args: object, **kwargs: object) -> int:
+        started.append(args)
+        return 0
+
+    monkeypatch.setattr(cli, "supervise", fake_supervise)
+
+    def refuse(self: GitHubReader) -> str:
+        raise CollectError("GitHub respondeu 401 em /user")
+
+    monkeypatch.setattr(GitHubReader, "authenticated_login", refuse)
+    monkeypatch.chdir(tmp_path)
+    result = CliRunner().invoke(cli.app, ["worker", "--config", str(live_env)])
+    assert result.exit_code == 2
+    assert "GET /user" in result.output and "401" in result.output
+    assert COMMENT_TOKEN not in result.output and "ghs_read_secret_value" not in result.output
+    assert started == []
+    assert pool.closed
+
+
+def test_cli_worker_passes_login_to_worker(
+    monkeypatch: pytest.MonkeyPatch, live_env: Path, tmp_path: Path
+) -> None:
+    seen: dict[str, Any] = {}
+    monkeypatch.setattr(cli, "make_pool", lambda url: _OpenPool())
+    monkeypatch.setattr(cli, "pending_migrations", lambda conn: [])
+    monkeypatch.setattr(cli, "configure_logging", lambda: None)
+
+    def fake_supervise(worker: Worker, *args: Any, **kwargs: Any) -> int:
+        seen["author"] = worker._comment_author
+        return 0
+
+    monkeypatch.setattr(cli, "supervise", fake_supervise)
+    monkeypatch.chdir(tmp_path)
+    result = CliRunner().invoke(cli.app, ["worker", "--config", str(live_env)])
+    assert result.exit_code == 0, result.output
+    assert seen["author"] == BOT

@@ -3,7 +3,7 @@
 import logging
 import re
 from datetime import UTC, datetime
-from typing import Any, Self
+from typing import Any, NamedTuple, Self
 
 import httpx
 from pydantic import BaseModel
@@ -33,6 +33,29 @@ class RunAttempt(BaseModel):
 class FailedJob(BaseModel):
     id: int
     name: str
+
+
+class CommitComment(NamedTuple):
+    """Comentário de commit lido com o token de leitura; `author` é o login (None se ausente)."""
+
+    id: int
+    html_url: str
+    body: str
+    author: str | None
+
+
+class CreatedComment(NamedTuple):
+    """Comentário criado pelo cliente de escrita; `author` é o login da conta do token."""
+
+    id: int
+    html_url: str
+    author: str | None
+
+
+def _login(data: dict[str, Any]) -> str | None:
+    user = data.get("user")
+    login = user.get("login") if isinstance(user, dict) else None
+    return login if isinstance(login, str) and login else None
 
 
 class ForbiddenRequest(Exception):
@@ -274,13 +297,24 @@ class GitHubReader(_GitHubClient):
         )
         return [self._run_attempt(repo, run) for run in runs]
 
-    def list_commit_comments(self, repo: str, sha: str) -> list[tuple[int, str, str]]:
-        """Comentários do commit como (id, html_url, body); body nulo vira texto vazio."""
+    def list_commit_comments(self, repo: str, sha: str) -> list[CommitComment]:
+        """Comentários do commit com o login do autor; body nulo vira texto vazio."""
         comments = self._paginate(f"/repos/{repo}/commits/{sha}/comments", None, {})
         try:
-            return [(int(c["id"]), str(c["html_url"]), c["body"] or "") for c in comments]
-        except (KeyError, TypeError, ValueError):
+            return [
+                CommitComment(int(c["id"]), str(c["html_url"]), c["body"] or "", _login(c))
+                for c in comments
+            ]
+        except (KeyError, TypeError, ValueError, AttributeError):
             raise CollectError("comentário do GitHub em formato inesperado") from None
+
+    def authenticated_login(self) -> str:
+        """Login da conta dona do token de leitura (`GET /user`)."""
+        data = self._get_json("/user")
+        login = data.get("login") if isinstance(data, dict) else None
+        if not isinstance(login, str) or not login:
+            raise CollectError("resposta do GitHub em /user sem login")
+        return login
 
 
 class GitHubCommentWriter:
@@ -336,7 +370,7 @@ class GitHubCommentWriter:
     def __exit__(self, *exc_info: object) -> None:
         self.close()
 
-    def create_commit_comment(self, repo: str, sha: str, body: str) -> tuple[int, str]:
+    def create_commit_comment(self, repo: str, sha: str, body: str) -> CreatedComment:
         if any(segment in {".", ".."} for segment in repo.split("/")):
             # O httpx normaliza "a/../b" antes do hook; recusa aqui para não mudar de repositório.
             raise ForbiddenRequest("repositório com segmento relativo")
@@ -354,6 +388,6 @@ class GitHubCommentWriter:
             raise CollectError(f"GitHub respondeu {response.status_code} em {response.url.path}")
         try:
             data = response.json()
-            return int(data["id"]), str(data["html_url"])
-        except (ValueError, KeyError, TypeError):
+            return CreatedComment(int(data["id"]), str(data["html_url"]), _login(data))
+        except (ValueError, KeyError, TypeError, AttributeError):
             raise CollectError("resposta do GitHub em formato inesperado") from None

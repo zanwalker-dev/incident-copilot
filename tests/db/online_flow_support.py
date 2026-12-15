@@ -28,6 +28,7 @@ JOB_ID = 1234567
 JOB_NAME = "test"
 SECRET = "segredo-fluxo-online"
 LOGS_HOST = "logs.example"
+BOT_LOGIN = "incident-copilot-bot"  # conta dona dos tokens de leitura e de escrita
 RECORDINGS_DIR = ROOT / "tests" / "data" / "recordings" / "online"
 
 # Caminhos do sandbox: os que o diff do f004 toca e alguns vizinhos.
@@ -54,6 +55,8 @@ def github_reader_handler(comments: list[str] | None = None) -> Handler:
             return httpx.Response(200, content=(FIXTURE / "log.txt").read_bytes())
         if request.method != "GET":
             return httpx.Response(405)
+        if path == "/user":
+            return httpx.Response(200, json={"login": BOT_LOGIN})
         if path == f"{base}/actions/runs/{RUN_ID}/attempts/{RUN_ATTEMPT}":
             return httpx.Response(
                 200,
@@ -80,7 +83,12 @@ def github_reader_handler(comments: list[str] | None = None) -> Handler:
             return httpx.Response(
                 200,
                 json=[
-                    {"id": i, "html_url": f"https://github.example/c/{i}", "body": body}
+                    {
+                        "id": i,
+                        "html_url": f"https://github.example/c/{i}",
+                        "body": body,
+                        "user": {"login": BOT_LOGIN},
+                    }
                     for i, body in enumerate(posted, start=1)
                 ],
             )
@@ -98,7 +106,12 @@ def commit_writer_handler(posts: list[str]) -> Handler:
         posts.append(json.loads(request.content)["body"])
         comment_id = len(posts)
         return httpx.Response(
-            201, json={"id": comment_id, "html_url": f"https://github.example/c/{comment_id}"}
+            201,
+            json={
+                "id": comment_id,
+                "html_url": f"https://github.example/c/{comment_id}",
+                "user": {"login": BOT_LOGIN},
+            },
         )
 
     return handler

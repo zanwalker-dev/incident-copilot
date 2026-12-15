@@ -6,7 +6,12 @@ from collections.abc import Callable
 import httpx
 import pytest
 
-from incident_copilot.online.github import CollectError, ForbiddenRequest, GitHubCommentWriter
+from incident_copilot.online.github import (
+    CollectError,
+    CreatedComment,
+    ForbiddenRequest,
+    GitHubCommentWriter,
+)
 
 SHA = "abcdef0123456789abcdef0123456789abcdef01"
 TOKEN = "ghs_writetoken_secret"
@@ -25,10 +30,12 @@ def make_writer(handler: Handler) -> tuple[GitHubCommentWriter, list[httpx.Reque
 
 def test_writer_posts_commit_comment() -> None:
     def handler(request: httpx.Request) -> httpx.Response:
-        return httpx.Response(201, json={"id": 99, "html_url": "https://github.com/o/r#c99"})
+        body = {"id": 99, "html_url": "https://github.com/o/r#c99", "user": {"login": "bot"}}
+        return httpx.Response(201, json=body)
 
     writer, seen = make_writer(handler)
-    assert writer.create_commit_comment("o/r", SHA, "oi") == (99, "https://github.com/o/r#c99")
+    created = writer.create_commit_comment("o/r", SHA, "oi")
+    assert created == CreatedComment(99, "https://github.com/o/r#c99", "bot")
     assert seen[0].method == "POST"
     assert seen[0].url.path == f"/repos/o/r/commits/{SHA}/comments"
     assert json.loads(seen[0].content) == {"body": "oi"}

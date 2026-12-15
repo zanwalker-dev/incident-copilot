@@ -90,12 +90,16 @@ class Worker:
         limiter: RateLimiter,
         settings: Settings,
         worker_id: str,
+        comment_author: str | None = None,
         clock: Callable[[], datetime] = _utc_now,
         sleep: Callable[[float], object] = time.sleep,
     ) -> None:
         self._publishing = settings.online.publish == "comment"
         if self._publishing and writer is None:
             raise ValueError("publish = 'comment' exige writer")
+        if self._publishing and not comment_author:
+            # Login da conta dos tokens: só comentários dela contam como marcador.
+            raise ValueError("publish = 'comment' exige comment_author")
         self._queue = queue
         self._repo_store = repo_store
         self._reader = reader
@@ -104,6 +108,7 @@ class Worker:
         self._limiter = limiter
         self._settings = settings
         self._worker_id = worker_id
+        self._comment_author = comment_author or ""
         self._clock = clock
         self._sleep = sleep
         self._current: Job | None = None
@@ -263,6 +268,7 @@ class Worker:
                 reader=self._reader,
                 writer=self._writer,
                 repo_store=self._repo_store,
+                author=self._comment_author,
             )
         except (CollectError, ForbiddenRequest, ValueError) as exc:
             # ValueError: o comentário recusou repo ou SHA fora do formato esperado.

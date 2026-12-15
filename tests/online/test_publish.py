@@ -1,6 +1,7 @@
 """Testes da publicação única no commit com cliente de escrita restrito (sem rede)."""
 
 import json
+import logging
 from collections.abc import Callable
 
 import httpx
@@ -8,7 +9,12 @@ import pytest
 from store_support import make_record
 
 from incident_copilot.online.comment import marker, render_comment
-from incident_copilot.online.github import CollectError, GitHubCommentWriter, GitHubReader
+from incident_copilot.online.github import (
+    CollectError,
+    CommitComment,
+    GitHubCommentWriter,
+    GitHubReader,
+)
 from incident_copilot.online.publish import publish_once
 from incident_copilot.online.store import DiagnosisRecord
 
@@ -16,6 +22,7 @@ SHA = "abcdef0123456789abcdef0123456789abcdef01"
 READ_TOKEN = "ghs_readtoken_secret"
 WRITE_TOKEN = "ghs_writetoken_secret"
 REPO = "o/r"
+BOT = "incident-bot"  # conta dona dos dois tokens
 Handler = Callable[[httpx.Request], httpx.Response]
 
 
@@ -54,8 +61,14 @@ def record(**kwargs: object) -> DiagnosisRecord:
 COMMENTS = f"/repos/o/r/commits/{SHA}/comments"
 
 
-def created(request: httpx.Request) -> httpx.Response:
-    return httpx.Response(201, json={"id": 99, "html_url": "https://github.com/o/r#c99"})
+def created(request: httpx.Request, login: str = BOT) -> httpx.Response:
+    return httpx.Response(
+        201, json={"id": 99, "html_url": "https://github.com/o/r#c99", "user": {"login": login}}
+    )
+
+
+def comment(comment_id: int, url: str, body: str | None, login: str | None = BOT) -> object:
+    return {"id": comment_id, "html_url": url, "body": body, "user": {"login": login}}
 
 
 def publish(
@@ -67,6 +80,7 @@ def publish(
         reader=reader,
         writer=writer,
         repo_store=repo,  # type: ignore[arg-type]
+        author=BOT,
     )
 
 
@@ -89,11 +103,11 @@ def test_publishes_once_and_records() -> None:
 
 def test_publish_dedupes_by_last_line_marker_with_read_token() -> None:
     rec = record()
-    existing = {"id": 41, "html_url": "https://x/41", "body": f"texto\n\n{marker(123, 1)}\n"}
+    existing = comment(41, "https://x/41", f"texto\n\n{marker(123, 1)}\n")
 
     def handler(request: httpx.Request) -> httpx.Response:
         assert request.method == "GET" and request.url.path == COMMENTS
-        return httpx.Response(200, json=[{"id": 1, "html_url": "u", "body": "oi"}, existing])
+        return httpx.Response(200, json=[comment(1, "u", "oi"), existing])
 
     reader, writer, seen = make_clients(handler)
     repo = FakeRepo()
@@ -118,7 +132,7 @@ def test_publish_posts_with_write_token_only() -> None:
 
 
 def test_marker_not_on_last_line_is_ignored() -> None:
-    forged = {"id": 3, "html_url": "u", "body": f"```\n{marker(123, 1)}\n```\nresto"}
+    forged = comment(3, "u", f"```\n{marker(123, 1)}\n```\nresto")
 
     def handler(request: httpx.Request) -> httpx.Response:
         if request.method == "GET":
@@ -132,7 +146,7 @@ def test_marker_not_on_last_line_is_ignored() -> None:
 def test_null_comment_body_is_ignored() -> None:
     def handler(request: httpx.Request) -> httpx.Response:
         if request.method == "GET":
-            return httpx.Response(200, json=[{"id": 3, "html_url": "u", "body": None}])
+            return httpx.Response(200, json=[comment(3, "u", None)])
         return created(request)
 
     reader, writer, _ = make_clients(handler)
@@ -142,15 +156,18 @@ def test_null_comment_body_is_ignored() -> None:
 def test_list_commit_comments_paginates() -> None:
     def handler(request: httpx.Request) -> httpx.Response:
         if request.url.params.get("page") == "2":
-            return httpx.Response(200, json=[{"id": 8, "html_url": "u8", "body": "b"}])
+            return httpx.Response(200, json=[comment(8, "u8", "b", login="outra")])
         return httpx.Response(
             200,
-            json=[{"id": 7, "html_url": "u7", "body": None}],
+            json=[{"id": 7, "html_url": "u7", "body": None, "user": None}],
             headers={"Link": f'<https://api.github.com{COMMENTS}?page=2>; rel="next"'},
         )
 
     reader, _, _ = make_clients(handler)
-    assert reader.list_commit_comments(REPO, SHA) == [(7, "u7", ""), (8, "u8", "b")]
+    assert reader.list_commit_comments(REPO, SHA) == [
+        CommitComment(7, "u7", "", None),
+        CommitComment(8, "u8", "b", "outra"),
+    ]
 
 
 def test_already_recorded_skips_api() -> None:
@@ -188,3 +205,37 @@ def test_errors_never_contain_tokens() -> None:
         with pytest.raises(CollectError) as info:
             publish(record(), reader, writer, FakeRepo())
         assert READ_TOKEN not in str(info.value) and WRITE_TOKEN not in str(info.value)
+
+
+@pytest.mark.parametrize("login", ["outra-conta", None])
+def test_marker_from_other_author_is_ignored(login: str | None) -> None:
+    # Em repositório público qualquer conta comenta no commit: o marcador dela não vale.
+    forged = comment(3, "https://x/3", f"diagnóstico falso\n{marker(123, 1)}", login=login)
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        if request.method == "GET":
+            return httpx.Response(200, json=[forged])
+        return created(request)
+
+    reader, writer, seen = make_clients(handler)
+    repo = FakeRepo()
+    assert publish(record(), reader, writer, repo) == "published"
+    assert [r.method for r in seen] == ["GET", "POST"]
+    assert repo.calls == [(5, 99, "https://github.com/o/r#c99")]
+
+
+def test_post_by_other_account_warns_but_records(caplog: pytest.LogCaptureFixture) -> None:
+    def handler(request: httpx.Request) -> httpx.Response:
+        if request.method == "GET":
+            return httpx.Response(200, json=[])
+        return created(request, login="conta-do-token-de-escrita")
+
+    reader, writer, _ = make_clients(handler)
+    repo = FakeRepo()
+    with caplog.at_level(logging.WARNING, logger="incident_copilot.online.publish"):
+        assert publish(record(), reader, writer, repo) == "published"
+    assert repo.calls == [(5, 99, "https://github.com/o/r#c99")]
+    warning = " ".join(r.getMessage() for r in caplog.records if r.levelno == logging.WARNING)
+    assert "conta-do-token-de-escrita" in warning and BOT in warning
+    assert "mesma conta" in warning
+    assert READ_TOKEN not in warning and WRITE_TOKEN not in warning

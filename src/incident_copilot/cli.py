@@ -50,6 +50,7 @@ from incident_copilot.llm.limits import RateLimiter
 from incident_copilot.llm.recordings import RecordingStore
 from incident_copilot.online.db import make_pool, migrate, pending_migrations
 from incident_copilot.online.github import (
+    CollectError,
     GitHubCommentWriter,
     GitHubReader,
 )
@@ -582,6 +583,17 @@ def worker_command(config: OnlineConfigOption = Path("incident-copilot.toml")) -
             per_day=settings.limits.requests_per_day,
         )
         reader = GitHubReader(env.read_token)
+        comment_author = None
+        if publishing:
+            # Login da conta dos tokens, lido com o token de leitura (o de escrita só faz o POST).
+            try:
+                comment_author = reader.authenticated_login()
+            except CollectError as exc:
+                raise _fail(
+                    f"não foi possível obter o login da conta do token de leitura (GET /user):"
+                    f" {exc}",
+                    2,
+                ) from exc
         # Em live sem RecordingStore: nenhum dado online vira gravação em disco.
         client = OpenRouterClient(settings.llm, None, limiter, api_key=key)
 
@@ -598,6 +610,7 @@ def worker_command(config: OnlineConfigOption = Path("incident-copilot.toml")) -
             limiter=limiter,
             settings=settings,
             worker_id=f"{socket.gethostname()}-{os.getpid()}",
+            comment_author=comment_author,
             sleep=stop.wait,
         )
         handler = make_signal_handler(stop, force)
