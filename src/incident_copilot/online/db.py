@@ -26,7 +26,7 @@ def make_pool(database_url: str, *, min_size: int = 1, max_size: int = 4) -> Con
         kwargs={"autocommit": True},
         open=False,
     )
-    pool.open(wait=True)
+    pool.open(wait=True, timeout=10)  # falha rápido com o banco fora do ar (padrão: 30 s)
     return pool
 
 
