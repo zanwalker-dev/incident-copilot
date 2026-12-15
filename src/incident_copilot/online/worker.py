@@ -261,6 +261,12 @@ class Worker:
 
     def _publish(self, job: Job, record: DiagnosisRecord, paths: frozenset[str]) -> None:
         assert self._writer is not None
+        if record.repo not in self._settings.online.allowed_repos:
+            # Defesa em profundidade: o writer aceita qualquer repo com formato válido. O job
+            # falha (com retry, sem gastar LLM): voltar o repo à lista e reiniciar publica.
+            logger.warning("job %s: repositório fora de allowed_repos; publicação recusada", job.id)
+            self._queue.fail(job.id, "publicação recusada: repositório fora de allowed_repos")
+            return
         try:
             outcome = publish_once(
                 record,

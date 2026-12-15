@@ -47,7 +47,10 @@ def github_handler(*, conclusion: str = "failure", log_status: int = 302) -> Han
     return handler
 
 
-def settings(publish: str = "off", **queue: object) -> Settings:
+def settings(
+    publish: str = "off", *, allowed_repos: list[str] | None = None, **queue: object
+) -> Settings:
     base = load_settings(CONFIG, env={})
-    online = base.online.model_copy(update={"publish": publish})
+    repos = [REPO] if allowed_repos is None else allowed_repos
+    online = base.online.model_copy(update={"publish": publish, "allowed_repos": repos})
     return base.model_copy(update={"online": online, "queue": base.queue.model_copy(update=queue)})

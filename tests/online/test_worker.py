@@ -44,8 +44,10 @@ class CommitApi:
     fail_next: int = 0
     posts: list[str] = field(default_factory=list)
     existing: list[dict[str, Any]] = field(default_factory=list)
+    methods: list[str] = field(default_factory=list)
 
     def __call__(self, request: httpx.Request) -> httpx.Response:
+        self.methods.append(request.method)
         if request.url.path != f"/repos/{REPO}/commits/{SHA}/comments":
             return httpx.Response(404)
         if request.method == "GET":
@@ -77,9 +79,10 @@ class Harness:
         handler: Handler | None = None,
         per_day: int = 50,
         sleep: Callable[[float], object] | None = None,
+        allowed_repos: list[str] | None = None,
     ) -> None:
         self.now = START
-        self.cfg = settings(publish)
+        self.cfg = settings(publish, allowed_repos=allowed_repos)
         self.queue = InMemoryJobQueue(self.cfg.queue, lambda: self.now)
         self.repo = InMemoryDiagnosisRepo(self.queue)
         self.commit_api = CommitApi()
@@ -410,6 +413,19 @@ def test_worker_requires_comment_author_to_publish(tmp_path: Path) -> None:
             settings=cfg,
             worker_id="w1",
         )
+
+
+def test_publish_refused_for_repo_outside_allowlist(tmp_path: Path) -> None:
+    # Defesa em profundidade: só o webhook e a recuperação filtram hoje; o writer não.
+    h = Harness(tmp_path, ok, publish="comment", allowed_repos=["outro/repo"])
+    assert h.worker.process_one() is True
+    job = h.job()
+    assert job.status == "pending"
+    assert job.last_error is not None and "allowed_repos" in job.last_error
+    assert h.commit_api.methods == []  # nem a busca do marcador nem o POST
+    record = h.repo.for_job(1)
+    assert record is not None and record.comment_id is None  # o diagnóstico fica salvo
+    assert len(h.calls) == 1
 
 
 def test_db_down_on_claim_backs_off_and_continues(tmp_path: Path) -> None:
