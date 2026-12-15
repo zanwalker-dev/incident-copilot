@@ -67,7 +67,8 @@ class _GitHubClient:
         base_url: str = "https://api.github.com",
     ) -> None:
         self._transport = transport
-        self._api_host = httpx.URL(base_url).host
+        api = httpx.URL(base_url)
+        self._api_origin = (api.scheme, api.host, _effective_port(api))
         self._client = httpx.Client(
             transport=transport,
             base_url=base_url,
@@ -142,6 +143,16 @@ class _GitHubClient:
         except ValueError:
             raise CollectError("resposta do GitHub não é JSON válido") from None
 
+    def _same_origin(self, url: str) -> bool:
+        """Esquema, host e porta efetiva iguais aos da API (o token nunca sai sem TLS)."""
+        try:
+            parsed = httpx.URL(url)
+            origin = (parsed.scheme, parsed.host, _effective_port(parsed))
+        except (httpx.InvalidURL, ValueError):
+            # IDNAError é ValueError; a URL nunca entra na mensagem.
+            raise CollectError("paginação do GitHub trouxe uma URL inválida") from None
+        return origin == self._api_origin
+
     def _paginate(self, url: str, key: str | None, params: dict[str, str]) -> list[dict[str, Any]]:
         items: list[dict[str, Any]] = []
         next_url: str | None = url
@@ -166,8 +177,8 @@ class _GitHubClient:
                 raise CollectError("resposta do GitHub em formato inesperado") from None
             link = response.links.get("next")
             next_url = link["url"] if link else None
-            if next_url is not None and httpx.URL(next_url).host != self._api_host:
-                raise CollectError("paginação do GitHub apontou para outro host")
+            if next_url is not None and not self._same_origin(next_url):
+                raise CollectError("paginação do GitHub apontou para outro destino")
             next_params = None  # a URL do Link já traz a query completa
         return items
 

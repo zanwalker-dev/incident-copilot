@@ -290,7 +290,7 @@ def test_pagination_rejects_foreign_host() -> None:
             200, json={"jobs": []}, headers={"Link": '<https://evil.example/x>; rel="next"'}
         )
     )
-    with pytest.raises(CollectError, match="outro host"):
+    with pytest.raises(CollectError, match="outro destino"):
         reader.failed_jobs(REPO, 7, 1)
     assert len(seen) == 1
 
@@ -330,3 +330,72 @@ def test_job_log_signed_url_never_reaches_logs(
     assert "SEGREDOASSINATURA" not in caplog.text
     assert "sig=" not in caplog.text
     assert "blob.example" not in caplog.text
+
+
+def _next_link(url: str) -> Handler:
+    def handler(request: httpx.Request) -> httpx.Response:
+        return httpx.Response(200, json={"jobs": []}, headers={"Link": f'<{url}>; rel="next"'})
+
+    return handler
+
+
+@pytest.mark.parametrize(
+    "url",
+    [
+        "http://api.github.com/repos/acme/app/actions/runs/7/attempts/1/jobs?page=2",
+        "https://api.github.com:8443/repos/acme/app/actions/runs/7/attempts/1/jobs?page=2",
+    ],
+)
+def test_pagination_rejects_other_scheme_or_port(url: str) -> None:
+    # O token de leitura nunca vai sem TLS nem para outra porta.
+    reader, seen = make_reader(_next_link(url))
+    with pytest.raises(CollectError, match="outro destino"):
+        reader.failed_jobs(REPO, 7, 1)
+    assert len(seen) == 1
+
+
+def test_pagination_accepts_explicit_default_port() -> None:
+    def handler(request: httpx.Request) -> httpx.Response:
+        if request.url.params.get("page") == "2":
+            return httpx.Response(200, json={"jobs": [{"id": 2, "name": "b", "conclusion": "x"}]})
+        url = "https://api.github.com:443/repos/acme/app/actions/runs/7/attempts/1/jobs?page=2"
+        return _next_link(url)(request)
+
+    reader, seen = make_reader(handler)
+    assert reader.failed_jobs(REPO, 7, 1) == []
+    assert len(seen) == 2
+
+
+@pytest.mark.parametrize(
+    "url", ["https://api.github.com:segredo/x", "https://xn--/segredo", "http://[::segredo"]
+)
+def test_pagination_invalid_next_url_is_collect_error_without_echo(url: str) -> None:
+    # httpx.URL levanta InvalidURL (porta) ou IDNAError (ValueError) para estas URLs.
+    reader, seen = make_reader(_next_link(url))
+    with pytest.raises(CollectError) as info:
+        reader.failed_jobs(REPO, 7, 1)
+    assert "segredo" not in str(info.value)
+    assert len(seen) == 1
+
+
+def test_recover_survives_invalid_next_url_and_goes_on() -> None:
+    from incident_copilot.online.queue import InMemoryJobQueue
+    from incident_copilot.online.settings import OnlineSettings, QueueSettings
+    from incident_copilot.online.webhook import recover
+
+    now = datetime(2026, 12, 12, 12, 0, tzinfo=UTC)
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        if request.url.path.startswith("/repos/acme/broken/"):
+            return httpx.Response(
+                200,
+                json={"workflow_runs": []},
+                headers={"Link": '<https://api.github.com:quebrado/x>; rel="next"'},
+            )
+        run = {**run_json(), "head_sha": "c" * 40}
+        return httpx.Response(200, json={"workflow_runs": [run]})
+
+    reader, _ = make_reader(handler)
+    queue = InMemoryJobQueue(QueueSettings(), lambda: now)
+    settings = OnlineSettings(allowed_repos=["acme/broken", REPO])
+    assert recover(reader, queue, settings, now=now) == 1
