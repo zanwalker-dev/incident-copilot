@@ -531,10 +531,10 @@ def serve_command(
         queue = PostgresJobQueue(pool, settings.queue)
         try:
             with GitHubReader(env.read_token) as reader:
-                created = recover(reader, queue, settings.online, now=datetime.now(UTC))
+                # O total de jobs criados sai só pelo log de `recover`, sem repetir aqui.
+                recover(reader, queue, settings.online, now=datetime.now(UTC))
         except psycopg.Error as exc:
             raise _fail(f"falha na recuperação ({type(exc).__name__})", 1) from exc
-        typer.echo(f"recuperação: {created} job(s) criado(s)")
         application = create_app(queue=queue, secret=secret, settings=settings.online)
         _run_server(application, host, port)
     finally:
@@ -741,9 +741,10 @@ def diagnoses_show_command(diagnosis_id: Annotated[int, typer.Argument(help="Id.
         for e in d.evidence:
             at = f" (linha {e.line})" if e.line is not None else ""
             head_line = f"evidência [{e.source}]{at}:"
-            quote_lines = e.quote.split("\n")  # só "\n": "\r" e demais controles seguem escapados
+            # Só "\n": "\r" e demais controles seguem escapados. O "\n" final não vira linha vazia.
+            quote_lines = e.quote.rstrip("\n").split("\n")
             if len(quote_lines) == 1:
-                out(f"{head_line} {_safe(e.quote)}")
+                out(f"{head_line} {_safe(quote_lines[0])}")
             else:
                 out(head_line)
                 for quote_line in quote_lines:

@@ -100,3 +100,18 @@ def test_cli_show_multiline_evidence_still_escapes_controls(repo: InMemoryDiagno
     shown = runner.invoke(app, ["diagnoses", "show", "1"]).output
     assert "\x1b" not in shown and "\r" not in shown
     assert "    \\x1b[31mvermelho\\r" in shown
+
+
+@pytest.mark.parametrize("quote", ["+import os\nfrom decimal import Decimal\n", "+import os\n"])
+def test_cli_show_evidence_trailing_newline_adds_no_blank_line(
+    repo: InMemoryDiagnosisRepo, quote: str
+) -> None:
+    _set_quote(repo, quote)
+    lines = runner.invoke(app, ["diagnoses", "show", "1"]).output.splitlines()
+    assert "    " not in lines and "" not in lines
+    at = next(i for i, line in enumerate(lines) if line.startswith("evidência [diff]"))
+    if quote.count("\n") == 1:
+        assert lines[at].endswith(": +import os")
+    else:
+        assert lines[at + 2] == "    from decimal import Decimal"
+        assert lines[at + 3].startswith("chamadas:")

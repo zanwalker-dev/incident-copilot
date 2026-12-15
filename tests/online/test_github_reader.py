@@ -6,6 +6,7 @@ from datetime import UTC, datetime
 
 import httpx
 import pytest
+from logging_support import saved_log_levels
 
 from incident_copilot import cli
 from incident_copilot.online import github
@@ -15,6 +16,8 @@ TOKEN = "ghs_supersecrettoken123"
 REPO = "acme/app"
 
 Handler = Callable[[httpx.Request], httpx.Response]
+
+restore_logging = pytest.fixture(saved_log_levels, name="restore_logging")
 
 
 def make_reader(handler: Handler) -> tuple[GitHubReader, list[httpx.Request]]:
@@ -301,16 +304,6 @@ def test_context_manager_closes_client() -> None:
         opened.attempt(REPO, 7, 1)
     with pytest.raises(RuntimeError):
         reader.attempt(REPO, 7, 1)
-
-
-@pytest.fixture
-def restore_logging() -> Iterator[None]:
-    """Devolve os níveis dos loggers ao fim do teste, para não vazar estado."""
-    names = ("", "httpx", "httpcore")
-    saved = {name: logging.getLogger(name).level for name in names}
-    yield
-    for name, level in saved.items():
-        logging.getLogger(name).setLevel(level)
 
 
 def test_job_log_signed_url_never_reaches_logs(

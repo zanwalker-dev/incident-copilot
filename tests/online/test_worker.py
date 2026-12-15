@@ -1,5 +1,6 @@
 """Testes do worker: fila e registro em memória, GitHub em MockTransport, LLM falso."""
 
+import logging
 import threading
 from collections.abc import Callable, Iterator
 from contextlib import contextmanager
@@ -11,6 +12,7 @@ from typing import Any
 import httpx
 import psycopg
 import pytest
+from logging_support import saved_log_levels
 from store_support import make_result
 from typer.testing import CliRunner
 from worker_support import CONFIG, REPO, SHA, Handler, github_handler, settings
@@ -35,6 +37,8 @@ from incident_copilot.online.worker import (
 
 START = datetime(2026, 1, 1, 12, 0, tzinfo=UTC)
 BOT = "incident-bot"  # conta dona dos dois tokens
+
+restore_logging = pytest.fixture(saved_log_levels, name="restore_logging")
 
 
 @dataclass
@@ -670,17 +674,24 @@ def test_cli_worker_exits_1_when_worker_dies(
 
 
 def test_cli_worker_configures_logging(
-    monkeypatch: pytest.MonkeyPatch, live_env: Path, tmp_path: Path
+    monkeypatch: pytest.MonkeyPatch, live_env: Path, tmp_path: Path, restore_logging: None
 ) -> None:
-    calls: list[str] = []
+    levels: dict[str, int] = {}
+
+    def fake_supervise(*args: object, **kwargs: object) -> int:
+        # Já configurado antes de o worker começar a fazer requisições.
+        levels.update({n: logging.getLogger(n).level for n in ("httpx", "httpcore")})
+        return 0
+
+    for name in ("httpx", "httpcore"):
+        logging.getLogger(name).setLevel(logging.NOTSET)
     monkeypatch.setattr(cli, "make_pool", lambda url: _OpenPool())
     monkeypatch.setattr(cli, "pending_migrations", lambda conn: [])
-    monkeypatch.setattr(cli, "supervise", lambda *args, **kwargs: 0)
-    monkeypatch.setattr(cli, "configure_logging", lambda: calls.append("configured"))
+    monkeypatch.setattr(cli, "supervise", fake_supervise)
     monkeypatch.chdir(tmp_path)
     result = CliRunner().invoke(cli.app, ["worker", "--config", str(live_env)])
     assert result.exit_code == 0
-    assert calls == ["configured"]
+    assert levels == {"httpx": logging.WARNING, "httpcore": logging.WARNING}
 
 
 def test_cli_worker_reads_config_from_env_var(
